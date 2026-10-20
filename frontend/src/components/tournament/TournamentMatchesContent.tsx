@@ -1053,6 +1053,7 @@ export default function TournamentMatchesContent({ tournamentId, tournament, vie
                     drawMode={tournament.ko_distribution}
                     tournamentId={tournamentId}
                     koDistribution={tournament.ko_distribution}
+                    koDrawMethod={tournament.ko_draw_method}
                     onRefresh={refreshKoMatches}
                   />
                 </div>

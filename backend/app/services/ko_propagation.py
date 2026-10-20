@@ -10,6 +10,21 @@ import random
 BRONZE_ROUND = 99
 
 
+def _enum_value(value) -> Optional[str]:
+    if value is None:
+        return None
+    return getattr(value, "value", value)
+
+
+def is_random_each_round(tournament: Optional[Tournament]) -> bool:
+    """True wenn nach jeder KO-Runde neu ausgelost wird (P7 / random_each_round)."""
+    if not tournament:
+        return False
+    if tournament.ko_distribution == "random_each_round":
+        return True
+    return _enum_value(tournament.ko_draw_method) == "random_each_round"
+
+
 def get_winners_of_round(db: Session, tournament_id: int, round_num: int) -> List[int]:
     """Return list of winner participant_ids for the given round (from scores or Bye)."""
     matches = db.query(KnockoutMatch).filter(
@@ -209,7 +224,7 @@ def save_ko_result_and_propagate(
     if max_round_result and match.round == max_round_result:
         return
 
-    if draw_mode == "random_each_round":
+    if draw_mode == "random_each_round" or is_random_each_round(tournament):
         # Bei "random_each_round" NICHT automatisch propagieren
         # Die Auslosung wird manuell über den /draw-next-round Endpoint ausgelöst
         return
@@ -670,8 +685,7 @@ def draw_next_round_manually(db: Session, tournament_id: int, current_round: int
     if not tournament:
         return {"status": "error", "message": "Turnier nicht gefunden"}
     
-    # Prüfe ob random_each_round aktiv ist
-    if tournament.ko_distribution != "random_each_round":
+    if not is_random_each_round(tournament):
         return {"status": "error", "message": "Turnier ist nicht auf 'Jede Runde neu auslosen' eingestellt"}
     
     # Finde die höchste Runde (Finale) - ohne Bronze-Match
@@ -796,8 +810,7 @@ def get_draw_status(db: Session, tournament_id: int) -> dict:
     if not tournament:
         return {"can_draw": False, "reason": "Turnier nicht gefunden"}
     
-    # Nur bei random_each_round relevant
-    if tournament.ko_distribution != "random_each_round":
+    if not is_random_each_round(tournament):
         return {"can_draw": False, "reason": "Nicht auf 'Jede Runde neu auslosen' eingestellt"}
     
     # Finde die höchste Runde mit Spielern (aktuelle Runde)

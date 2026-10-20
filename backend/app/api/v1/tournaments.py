@@ -1248,7 +1248,6 @@ async def generate_ko_bracket_matches(
             'pot_system',
             'overall_seeding',
             'predefined_bracket',
-            'bonus_draw_for_winners',
             'manual',
             'random_each_round',
         }
@@ -1258,10 +1257,14 @@ async def generate_ko_bracket_matches(
                 detail=f"KO-Auslosungsmethode '{draw_method}' ist im KO-Modus nicht unterstützt."
             )
 
-        if draw_method in {'fixed_cross', 'same_position_cross'}:
+        if draw_method in {'fixed_cross', 'same_position_cross', 'bonus_draw_for_winners'}:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Kreuzpaarung ist ohne Gruppenphase nicht gueltig. Bitte Seeding, Zufall oder manuell verwenden."
+                detail=(
+                    "Diese Auslosungsmethode setzt eine Gruppenphase voraus "
+                    "(Kreuzpaarung oder Bonus fuer Gruppensieger). "
+                    "Bitte Seeding, Zufall oder manuell verwenden."
+                ),
             )
 
         generation_draw_method = 'full_random' if random_each_round_active else draw_method
@@ -2096,6 +2099,73 @@ async def set_ko_round_pairings(
         match_row.player2_id = item.player2_id
     db.commit()
     return {"message": f"Paarungen Runde {round} gespeichert", "round": round}
+
+
+@router.get("/{tournament_id}/draw-status")
+async def get_tournament_draw_status(
+    tournament_id: int,
+    current_user=Depends(require_user_or_admin),
+    db: Session = Depends(get_db),
+):
+    """
+    Prüft ob eine manuelle Auslosung für die nächste Runde möglich ist.
+    Nur relevant bei ko_distribution / ko_draw_method = random_each_round.
+    """
+    from app.services.ko_propagation import get_draw_status
+
+    tournament = db.query(Tournament).filter(Tournament.id == tournament_id).first()
+    if not tournament:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Tournament with ID {tournament_id} not found",
+        )
+
+    return get_draw_status(db, tournament_id)
+
+
+@router.post("/{tournament_id}/draw-next-round")
+async def draw_next_round(
+    tournament_id: int,
+    current_user=Depends(require_user_or_admin),
+    db: Session = Depends(get_db),
+):
+    """
+    Führt die manuelle Auslosung für die nächste KO-Runde durch.
+    Nur verfügbar wenn random_each_round aktiv ist und die aktuelle Runde abgeschlossen ist.
+    """
+    from app.services.ko_propagation import draw_next_round_manually, get_draw_status
+
+    tournament = db.query(Tournament).filter(Tournament.id == tournament_id).first()
+    if not tournament:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Tournament with ID {tournament_id} not found",
+        )
+
+    status_result = get_draw_status(db, tournament_id)
+
+    if not status_result.get("can_draw"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=status_result.get("reason", "Auslosung nicht möglich"),
+        )
+
+    current_round = status_result.get("current_round")
+    if current_round is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Aktuelle Runde konnte nicht ermittelt werden",
+        )
+
+    result = draw_next_round_manually(db, tournament_id, current_round)
+
+    if result.get("status") == "error":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=result.get("message", "Auslosung fehlgeschlagen"),
+        )
+
+    return result
 
 
 @router.post("/{tournament_id}/duplicate", response_model=TournamentResponse, status_code=status.HTTP_201_CREATED)

@@ -15,11 +15,17 @@ interface KOBracketProps {
   drawMode?: string | null;
   tournamentId?: number;
   koDistribution?: string | null;
+  koDrawMethod?: string | null;
   onRefresh?: () => void;
   presentationMode?: boolean;
 }
 
-export default function KOBracket({ matches, participants, onMatchEdit, editingMatchId: _editingMatchId, drawMode, tournamentId, koDistribution, onRefresh, presentationMode }: KOBracketProps) {
+function isRandomEachRoundMode(koDistribution?: string | null, koDrawMethod?: string | null): boolean {
+  return koDistribution === 'random_each_round' || koDrawMethod === 'random_each_round';
+}
+
+export default function KOBracket({ matches, participants, onMatchEdit, editingMatchId: _editingMatchId, drawMode, tournamentId, koDistribution, koDrawMethod, onRefresh, presentationMode }: KOBracketProps) {
+  const randomEachRoundActive = isRandomEachRoundMode(koDistribution, koDrawMethod);
   // Layout toggle state (default to linear for brackets with >4 rounds)
   const [useLinearLayout, setUseLinearLayout] = useState<boolean | null>(null);
   // View mode: 'main' | 'consolation' | 'both' | 'left' | 'right' | 'full'
@@ -112,7 +118,7 @@ export default function KOBracket({ matches, participants, onMatchEdit, editingM
 
   // Check draw status for random_each_round mode
   const checkDrawStatus = useCallback(async () => {
-    if (!tournamentId || koDistribution !== 'random_each_round') {
+    if (!tournamentId || !randomEachRoundActive) {
       setDrawStatus(null);
       return;
     }
@@ -125,7 +131,7 @@ export default function KOBracket({ matches, participants, onMatchEdit, editingM
       console.error('Failed to check draw status:', err);
       setDrawStatus(null);
     }
-  }, [tournamentId, koDistribution]);
+  }, [tournamentId, randomEachRoundActive]);
 
   useEffect(() => {
     checkDrawStatus();
@@ -532,7 +538,7 @@ export default function KOBracket({ matches, participants, onMatchEdit, editingM
       </div>
 
       {/* Draw Next Round Button (for random_each_round mode) */}
-      {koDistribution === 'random_each_round' && drawStatus && (
+      {randomEachRoundActive && drawStatus && (
         <div className={cn(
           "mb-4 p-4 rounded-lg border",
           drawStatus.can_draw ? "bg-success/20 border-success" : "bg-muted border-border"

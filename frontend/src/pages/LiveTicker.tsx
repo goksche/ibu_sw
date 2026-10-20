@@ -583,6 +583,7 @@ export default function LiveTicker() {
             tournamentId={tournamentId}
             drawMode={tournament?.ko_draw_method ?? null}
             koDistribution={tournament?.ko_distribution ?? null}
+            koDrawMethod={tournament?.ko_draw_method ?? null}
             presentationMode
           />
         </div>
