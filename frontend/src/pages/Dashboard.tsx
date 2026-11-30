@@ -120,7 +120,7 @@ export default function Dashboard() {
     return (
       <div className="space-y-8">
         <div>
-          <h1 className="kickoff-display m-0 text-[clamp(2rem,4vw,3.25rem)] text-foreground">Dashboard</h1>
+          <h1 className="kickoff-display m-0 text-foreground">Dashboard</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Spielfeld — FinalStage {appVersion}
           </p>

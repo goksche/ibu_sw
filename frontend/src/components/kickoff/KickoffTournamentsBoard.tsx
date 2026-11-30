@@ -1,7 +1,7 @@
 import { Tournament } from '@/types';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { ArrowSquareOut, Plus, Trash, MagnifyingGlass } from 'phosphor-react';
+import { ArrowSquareOut, Plus, Trash, MagnifyingGlass, Play } from 'phosphor-react';
 
 type BoardColumn = 'planned' | 'running' | 'completed';
 
@@ -28,6 +28,19 @@ function modeLabel(mode?: string): string {
   if (mode === 'knockout') return 'KO';
   if (mode === 'combined') return 'Kombi';
   return mode || '—';
+}
+
+function readinessHint(t: Tournament, col: BoardColumn): string {
+  if (col === 'completed') return 'Abgeschlossen';
+  if (col === 'running') {
+    if (t.has_group_phase && t.has_ko_phase) return 'Gruppen- / KO-Phase aktiv';
+    if (t.has_ko_phase) return 'KO-Phase aktiv';
+    if (t.has_group_phase) return 'Gruppenphase aktiv';
+    return 'Laufend';
+  }
+  const bits = [t.name ? 1 : 0, t.mode ? 1 : 0, t.start_date ? 1 : 0, t.location_id ? 1 : 0];
+  const ready = bits.reduce((a, b) => a + b, 0);
+  return `${ready} von 4 Schritten bereit`;
 }
 
 const COLUMNS: BoardColumn[] = ['planned', 'running', 'completed'];
@@ -74,7 +87,7 @@ export default function KickoffTournamentsBoard({
     <div>
       <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <div>
-          <h1 className="kickoff-display m-0 text-[clamp(2rem,4vw,3rem)] text-foreground">Turniere</h1>
+          <h1 className="kickoff-display m-0 text-foreground">Turniere</h1>
           <p className="mt-1 text-sm text-muted-foreground">Board — Status per Klick verschieben</p>
         </div>
         {canEdit && (
@@ -96,21 +109,34 @@ export default function KickoffTournamentsBoard({
             value={searchTerm}
             onChange={(e) => onSearchTerm(e.target.value)}
             placeholder="Suche…"
-            className="w-full pl-10 pr-3 rounded-md border border-input bg-background text-foreground"
+            className="w-full pl-10 pr-3 border border-input bg-background text-foreground"
             aria-label="Turniere suchen"
           />
         </div>
-        <select
-          value={modeFilter}
-          onChange={(e) => onModeFilter(e.target.value)}
-          className="rounded-md border border-input bg-background text-foreground px-3"
-          aria-label="Modus filtern"
-        >
-          <option value="all">Alle Modi</option>
-          <option value="round_robin">Liga</option>
-          <option value="knockout">KO</option>
-          <option value="combined">Kombi</option>
-        </select>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Modus filtern">
+          {[
+            { value: 'all', label: 'Alle' },
+            { value: 'round_robin', label: 'Liga' },
+            { value: 'knockout', label: 'KO' },
+            { value: 'combined', label: 'Kombi' },
+          ].map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={modeFilter === opt.value}
+              onClick={() => onModeFilter(opt.value)}
+              className={cn(
+                'min-h-9 px-3 text-xs font-bold uppercase tracking-wide border-2 cursor-pointer',
+                modeFilter === opt.value
+                  ? 'border-[var(--fs-info)] bg-[var(--fs-info)] text-[#0a0c12]'
+                  : 'border-border bg-transparent text-muted-foreground'
+              )}
+              style={{ clipPath: 'polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)' }}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {tournaments.length === 0 ? (
@@ -130,53 +156,59 @@ export default function KickoffTournamentsBoard({
               <section
                 key={col}
                 className={cn(
-                  'kickoff-board-col rounded-sm p-3',
+                  'kickoff-board-col p-3',
                   col === 'planned' && 'kickoff-board-col-planned',
                   col === 'running' && 'kickoff-board-col-running',
                   col === 'completed' && 'kickoff-board-col-completed'
                 )}
                 aria-label={columnLabel(col)}
               >
-                <div className="flex items-center justify-between mb-3 px-1">
-                  <span
+                <div className="flex items-baseline justify-between mb-3 px-1 gap-2">
+                  <h2
                     className={cn(
-                      'kickoff-chip',
-                      col === 'planned' && 'kickoff-chip-planned',
-                      col === 'running' && 'kickoff-chip-running',
-                      col === 'completed' && 'kickoff-chip-completed'
+                      'kickoff-col-title',
+                      col === 'planned' && 'kickoff-col-title-planned',
+                      col === 'running' && 'kickoff-col-title-running',
+                      col === 'completed' && 'kickoff-col-title-completed'
                     )}
                   >
                     {columnLabel(col)}
-                  </span>
+                  </h2>
                   <span className="text-sm text-muted-foreground font-semibold">{items.length}</span>
                 </div>
 
                 <div className="space-y-3 min-h-[200px]">
                   {items.length === 0 ? (
-                    <p className="text-xs text-muted-foreground px-1 py-6 text-center">Leer</p>
+                    <p className="text-xs text-muted-foreground px-1 py-6 text-center border border-dashed border-border">
+                      Leer
+                    </p>
                   ) : (
                     items.map((tournament) => {
                       const statusKey = normalizeStatus(tournament.status);
+                      const colKey = statusKey === 'other' ? col : statusKey;
                       return (
                         <article
                           key={tournament.id}
                           className="kickoff-card p-3"
-                          data-status={statusKey === 'other' ? col : statusKey}
+                          data-status={colKey}
                         >
                           <button
                             type="button"
                             className="w-full text-left bg-transparent border-0 p-0 cursor-pointer"
                             onClick={() => onOpen(tournament.id)}
                           >
-                            <h3 className="m-0 text-base font-bold text-foreground leading-tight">
+                            <h3 className="m-0 mt-1 text-base font-bold text-foreground leading-tight">
                               {tournament.name}
                             </h3>
-                            <div className="mt-2 text-xs text-muted-foreground space-y-0.5">
-                              <div>{tournament.start_date || '—'}</div>
-                              {tournament.location_id && locationNames[tournament.location_id] && (
-                                <div>{locationNames[tournament.location_id]}</div>
-                              )}
-                              <div>Modus: {modeLabel(tournament.mode)}</div>
+                            <div className="mt-2 text-xs text-muted-foreground leading-relaxed">
+                              {modeLabel(tournament.mode)}
+                              {tournament.start_date ? ` · ${tournament.start_date}` : ''}
+                              {tournament.location_id && locationNames[tournament.location_id]
+                                ? ` · ${locationNames[tournament.location_id]}`
+                                : ''}
+                            </div>
+                            <div className="mt-2 text-xs text-[var(--fs-text-2)] bg-white/[0.04] px-2 py-1.5">
+                              {readinessHint(tournament, colKey)}
                             </div>
                           </button>
 
@@ -197,16 +229,28 @@ export default function KickoffTournamentsBoard({
                             </div>
                           )}
 
-                          <div className="mt-3 flex gap-2">
+                          <div className="mt-3 flex gap-2 items-center">
                             <Button
                               variant="primary"
                               size="sm"
-                              className="flex-1 kickoff-btn-skew min-h-[38px] h-[38px]"
+                              className="flex-1 kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
                               onClick={() => onOpen(tournament.id)}
                             >
                               <ArrowSquareOut size={16} className="mr-1" />
                               Öffnen
                             </Button>
+                            {canEdit && colKey === 'planned' && (
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                                onClick={() => onMoveStatus(tournament, 'running')}
+                                disabled={statusMovingId === tournament.id}
+                              >
+                                <Play size={14} className="mr-1" weight="fill" />
+                                Start
+                              </Button>
+                            )}
                             {canEdit && (
                               <Button
                                 variant="danger"

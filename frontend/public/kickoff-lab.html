@@ -6,110 +6,378 @@
   <title>Kickoff Lab — FinalStage</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #0a0c12; --card: #141824; --surface: #1e2433; --border: #3a4157;
-      --lime: #c6ff00; --cyan: #19e3ff; --amber: #ffb800; --magenta: #ff2e88;
-      --text: #f2f5fa; --muted: #9aa3b8;
+    /* Spec Abschnitt 5 — gleiche Namen wie data-layout="kickoff" */
+    :root[data-layout="kickoff"], :root {
+      --background: #0A0C12;
+      --card: #141824;
+      --secondary: #1E2433;
+      --fs-surface-3: #2A3042;
+      --border: #3A4157;
+      --primary: #C6FF00;
+      --fs-info: #19E3FF;
+      --fs-warn: #FFB800;
+      --destructive: #FF2E88;
+      --foreground: #F2F5FA;
+      --fs-text-2: #C9D0E0;
+      --muted-foreground: #9AA3B8;
+      --fs-font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      --fs-font-body: 'Barlow', sans-serif;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100vh; color: var(--text);
-      font-family: Barlow, sans-serif;
+      margin: 0; min-height: 100vh; color: var(--foreground);
+      font-family: var(--fs-font-body);
       background:
-        radial-gradient(ellipse 70% 50% at 15% 0%, rgba(25,227,255,.12), transparent 55%),
-        radial-gradient(ellipse 55% 45% at 90% 85%, rgba(198,255,0,.08), transparent 50%),
-        var(--bg);
+        radial-gradient(ellipse 65% 48% at 12% 8%, rgba(25, 227, 255, 0.28), transparent 58%),
+        radial-gradient(ellipse 55% 42% at 88% 78%, rgba(198, 255, 0, 0.2), transparent 55%),
+        var(--background);
     }
     body::before {
-      content: ''; position: fixed; inset: -20%; pointer-events: none; opacity: .07; z-index: -1;
-      background: repeating-linear-gradient(-28deg, transparent 0 18px, rgba(25,227,255,.45) 18px 19px, transparent 19px 38px);
+      content: ''; position: fixed; inset: -25%; pointer-events: none; z-index: -1; opacity: 0.14;
+      background: repeating-linear-gradient(
+        -28deg,
+        transparent 0 16px,
+        rgba(25, 227, 255, 0.55) 16px 17px,
+        transparent 17px 34px
+      );
     }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem 4rem; }
-    h1, h2 {
-      font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800;
-      text-transform: uppercase; letter-spacing: .04em; margin: 0 0 .5rem;
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 2rem 16px 4rem; }
+    @media (min-width: 900px) { .wrap { padding-left: 24px; padding-right: 24px; } }
+    h1, h2, .display {
+      font-family: var(--fs-font-display);
+      font-style: italic; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.04em; margin: 0 0 0.5rem; line-height: 1.05;
     }
-    h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
-    p { color: var(--muted); }
-    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin: 1.5rem 0; }
-    .swatch { height: 72px; border: 1px solid var(--border); display: flex; align-items: flex-end; padding: .5rem; font-size: .75rem; font-weight: 700; color: #0a0c12; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
-      padding: 1rem; position: relative; overflow: hidden;
+    h1 { font-size: clamp(38px, 4vw, 54px); }
+    h2 { font-size: 1.5rem; margin-top: 2.25rem; }
+    p, .muted { color: var(--muted-foreground); }
+    code { color: var(--fs-info); }
+
+    .swatch-grid {
+      display: grid; gap: 0.75rem;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      margin: 1rem 0 0;
     }
-    .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent, var(--lime)); }
+    .swatch {
+      min-height: 88px; border: 2px solid var(--border);
+      display: flex; flex-direction: column; justify-content: flex-end; gap: 0.15rem;
+      padding: 0.55rem 0.65rem; font-size: 0.7rem; font-weight: 700;
+    }
+    .swatch .hex { opacity: 0.85; font-weight: 500; }
+    .swatch.on-dark { color: var(--foreground); }
+    .swatch.on-light { color: #0A0C12; }
+
     .chip {
-      display: inline-flex; align-items: center; min-height: 28px; padding: .2rem .75rem;
-      font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #0a0c12;
+      display: inline-flex; align-items: center; min-height: 28px; padding: 0.2rem 0.85rem;
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      color: #0A0C12;
       clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
     }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.25rem;
-      background: var(--lime); color: #0a0c12; font-weight: 700; text-transform: uppercase;
-      border: 0; cursor: pointer;
-      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-      text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 48px; padding: 0 1.35rem; border: 0; cursor: pointer; text-decoration: none;
+      background: var(--primary); color: #0A0C12;
+      font-family: var(--fs-font-display); font-style: italic; font-weight: 800;
+      font-size: 19px; text-transform: uppercase; letter-spacing: 0.03em;
+      clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
     }
-    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-    @media (max-width: 800px) { .board { grid-template-columns: 1fr; } }
-    .col { background: rgba(30,36,51,.55); border: 1px solid var(--border); padding: .75rem; min-height: 180px; }
-    .note { margin-top: 2rem; padding: 1rem; border: 1px dashed var(--border); color: var(--muted); font-size: .9rem; }
+    .btn-sm {
+      height: 38px; font-size: 15px; padding: 0 1rem;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    }
+    .btn-secondary {
+      background: var(--secondary); color: var(--foreground); border: 2px solid var(--border);
+    }
+    .btn-danger { background: var(--destructive); color: #fff; }
+
+    .field {
+      display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.85rem;
+    }
+    .field label { font-size: 0.8rem; color: var(--fs-text-2); text-transform: uppercase; letter-spacing: 0.06em; }
+    .field input, .field select, .field textarea {
+      height: 48px; border: 2px solid var(--border); background: var(--secondary);
+      color: var(--foreground); padding: 0 0.85rem; font: inherit; border-radius: 0;
+    }
+    .field textarea { height: auto; min-height: 96px; padding: 0.75rem 0.85rem; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(25, 227, 255, 0.45);
+    }
+    .field.error input { border-color: var(--destructive); }
+    .field .err { color: var(--destructive); font-size: 0.8rem; }
+
+    .pills { display: flex; flex-wrap: gap: 0.5rem; margin: 0.75rem 0; }
+    .pill {
+      min-height: 36px; padding: 0 0.9rem; border: 2px solid var(--border);
+      background: transparent; color: var(--fs-text-2); cursor: pointer;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      font-weight: 700; text-transform: uppercase; font-size: 0.72rem;
+    }
+    .pill[aria-pressed="true"] {
+      border-color: var(--fs-info); color: #0A0C12; background: var(--fs-info);
+    }
+
+    .states { display: grid; gap: 0.65rem; margin-top: 0.75rem; }
+    .banner { padding: 0.75rem 1rem; font-size: 0.9rem; }
+    .banner.empty { border: 2px dashed var(--border); color: var(--muted-foreground); }
+    .banner.loading { background: var(--fs-surface-3); color: var(--muted-foreground); }
+    .banner.error { background: rgba(255, 46, 136, 0.18); border-left: 4px solid var(--destructive); }
+    .banner.success { background: rgba(198, 255, 0, 0.14); border-left: 4px solid var(--primary); color: var(--foreground); }
+
+    .dialog {
+      max-width: 420px; background: var(--card); border: 2px solid var(--border);
+      padding: 1.25rem; margin-top: 0.75rem;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+    }
+    .dialog h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+    .dialog .actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }
+
+    /* Board: Spalte ohne farbigen Innen-Doppelrahmen; Karte trägt 4px-Kopfrand */
+    .board {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem;
+    }
+    @media (max-width: 899px) { .board { grid-template-columns: 1fr; } }
+    .col {
+      background: rgba(30, 36, 51, 0.45); border: 1px solid var(--border);
+      padding: 0.85rem; min-height: 280px;
+    }
+    .col-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin-bottom: 0.85rem; gap: 0.5rem;
+    }
+    .col-title {
+      font-family: var(--fs-font-display); font-style: italic; font-weight: 800;
+      text-transform: uppercase; font-size: 1.55rem; margin: 0; letter-spacing: 0.03em;
+    }
+    .col-title.planned { color: var(--fs-info); }
+    .col-title.running { color: var(--fs-warn); }
+    .col-title.completed { color: var(--primary); }
+    .col-count { color: var(--muted-foreground); font-weight: 700; font-size: 0.95rem; }
+
+    .board-card {
+      background: var(--card); border: 1px solid var(--border);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+      padding: 0.85rem 0.85rem 0.95rem; position: relative; overflow: hidden;
+      margin-bottom: 0.75rem;
+    }
+    .board-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: var(--accent, var(--primary));
+    }
+    .board-card h4 {
+      margin: 0.35rem 0 0.45rem; font-size: 1.05rem; font-weight: 700; color: var(--foreground);
+    }
+    .meta { color: var(--muted-foreground); font-size: 0.8rem; line-height: 1.45; }
+    .progress {
+      margin-top: 0.55rem; font-size: 0.78rem; color: var(--fs-text-2);
+      padding: 0.35rem 0.5rem; background: rgba(255,255,255,0.04);
+    }
+    .card-actions { display: flex; gap: 0.4rem; margin-top: 0.75rem; align-items: center; }
+
+    .shell-demo {
+      display: grid; grid-template-columns: 272px 1fr; gap: 0; margin-top: 1rem;
+      border: 1px solid var(--border); min-height: 220px; overflow: hidden;
+    }
+    @media (max-width: 899px) {
+      .shell-demo { grid-template-columns: 1fr; }
+      .shell-side { display: none; }
+      .shell-side.drawer-open { display: block; }
+    }
+    .shell-side {
+      width: 272px; background: rgba(10,12,18,0.96); border-right: 1px solid var(--border);
+      padding: 0.75rem;
+    }
+    .shell-main { padding: 1rem 16px; background: rgba(20,24,36,0.35); }
+    .nav-item {
+      display: block; width: 100%; text-align: left; padding: 0.55rem 0.75rem; margin-bottom: 0.25rem;
+      background: transparent; border: 0; color: var(--muted-foreground); cursor: pointer;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      font: inherit;
+    }
+    .nav-item.active { background: rgba(198,255,0,0.14); color: var(--primary); font-weight: 700; }
+    .user-line { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border);
+      font-size: 0.8rem; color: var(--muted-foreground); }
+
+    .note {
+      margin-top: 2rem; padding: 1rem; border: 1px dashed var(--border);
+      color: var(--muted-foreground); font-size: 0.9rem;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0.75rem 0; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>Kickoff Lab</h1>
-    <p>Statischer Token-/Form-Check ohne Login. App-Test: nach Login <code>?layout=kickoff</code> oder Settings → Layout «Kickoff (neu)».</p>
-
-    <h2>Farben</h2>
-    <div class="grid">
-      <div class="swatch" style="background:var(--lime)">Lime Primary</div>
-      <div class="swatch" style="background:var(--cyan)">Cyan Geplant</div>
-      <div class="swatch" style="background:var(--amber)">Amber Laufend</div>
-      <div class="swatch" style="background:var(--magenta);color:#fff">Magenta Danger</div>
-      <div class="swatch" style="background:var(--card);color:var(--text)">Card #141824</div>
-      <div class="swatch" style="background:var(--surface);color:var(--text)">Surface 2</div>
-    </div>
-
-    <h2>Chips & Button</h2>
-    <p>
-      <span class="chip" style="background:var(--cyan)">Geplant</span>
-      <span class="chip" style="background:var(--amber)">Laufend</span>
-      <span class="chip" style="background:var(--lime)">Abgeschlossen</span>
-      <a class="btn" href="/?layout=kickoff">Zur App (?layout=kickoff)</a>
+    <p class="muted">
+      Token-/Komponenten-Check gegen DESIGN_SPEC (ohne Login).
+      App: nach Login <code>?layout=kickoff</code> oder Settings → «Kickoff (neu)».
+      Viewport-Checks: 1440px / 390px.
     </p>
 
-    <h2>Board-Mock</h2>
+    <h2>1 · Tokens (Spec §5)</h2>
+    <div class="swatch-grid">
+      <div class="swatch on-dark" style="background:var(--background)"><span>--background</span><span class="hex">#0A0C12</span></div>
+      <div class="swatch on-dark" style="background:var(--card)"><span>--card</span><span class="hex">#141824</span></div>
+      <div class="swatch on-dark" style="background:var(--secondary)"><span>--secondary</span><span class="hex">#1E2433</span></div>
+      <div class="swatch on-dark" style="background:var(--fs-surface-3)"><span>--fs-surface-3</span><span class="hex">#2A3042</span></div>
+      <div class="swatch on-dark" style="background:var(--border)"><span>--border</span><span class="hex">#3A4157</span></div>
+      <div class="swatch on-light" style="background:var(--primary)"><span>--primary</span><span class="hex">#C6FF00</span></div>
+      <div class="swatch on-light" style="background:var(--fs-info)"><span>--fs-info</span><span class="hex">#19E3FF</span></div>
+      <div class="swatch on-light" style="background:var(--fs-warn)"><span>--fs-warn</span><span class="hex">#FFB800</span></div>
+      <div class="swatch on-light" style="background:var(--destructive);color:#fff"><span>--destructive</span><span class="hex">#FF2E88</span></div>
+      <div class="swatch on-dark" style="background:#1a1d28"><span>--foreground</span><span class="hex" style="color:var(--foreground)">#F2F5FA</span></div>
+      <div class="swatch on-dark" style="background:#1a1d28"><span>--fs-text-2</span><span class="hex" style="color:var(--fs-text-2)">#C9D0E0</span></div>
+      <div class="swatch on-dark" style="background:#1a1d28"><span>--muted-foreground</span><span class="hex" style="color:var(--muted-foreground)">#9AA3B8</span></div>
+    </div>
+    <p class="muted" style="margin-top:0.75rem;font-size:0.85rem">
+      Fonts: <code>--fs-font-display</code> = Barlow Condensed Italic 800 ·
+      <code>--fs-font-body</code> = Barlow
+    </p>
+
+    <h2>2 · Komponenten (K23-Ausschnitt)</h2>
+    <div class="row">
+      <span class="chip" style="background:var(--fs-info)">Geplant</span>
+      <span class="chip" style="background:var(--fs-warn)">Laufend</span>
+      <span class="chip" style="background:var(--primary)">Abgeschlossen</span>
+      <a class="btn" href="/?layout=kickoff">Zur App</a>
+      <button type="button" class="btn btn-secondary btn-sm">Sekundär</button>
+      <button type="button" class="btn btn-danger btn-sm">Löschen</button>
+    </div>
+
+    <div class="pills" role="group" aria-label="Filter">
+      <button type="button" class="pill" aria-pressed="true">Alle</button>
+      <button type="button" class="pill" aria-pressed="false">Liga</button>
+      <button type="button" class="pill" aria-pressed="false">KO</button>
+      <button type="button" class="pill" aria-pressed="false">Kombi</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;">
+      <div>
+        <div class="field">
+          <label for="name">Turniername</label>
+          <input id="name" type="text" placeholder="Name…" />
+        </div>
+        <div class="field">
+          <label for="mode">Modus</label>
+          <select id="mode">
+            <option>Liga</option>
+            <option>KO</option>
+            <option>Kombi</option>
+          </select>
+        </div>
+        <div class="field error">
+          <label for="bad">Fehlerbeispiel</label>
+          <input id="bad" type="text" value="" />
+          <span class="err">Pflichtfeld fehlt</span>
+        </div>
+      </div>
+      <div>
+        <div class="states">
+          <div class="banner empty" role="status">Leer — noch keine Einträge. <a href="#" style="color:var(--fs-info)">Anlegen</a></div>
+          <div class="banner loading" role="status">Laden …</div>
+          <div class="banner error" role="alert">Fehler — Speichern fehlgeschlagen</div>
+          <div class="banner success" role="status">Erfolg — gespeichert</div>
+        </div>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+          <h3 id="dlg-title">Turnier löschen</h3>
+          <p class="muted" style="margin:0">Zum Bestätigen «Ja» eingeben.</p>
+          <div class="field" style="margin-top:0.75rem;margin-bottom:0">
+            <input type="text" placeholder="Ja" aria-label="Bestätigung" />
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary btn-sm">Abbrechen</button>
+            <button type="button" class="btn btn-danger btn-sm">Löschen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>3 · Board (K2) — Spaltenkopf + Karte Spec</h2>
+    <p class="muted" style="font-size:0.85rem;margin:0">
+      Karte: 4px Kopfrand Statusfarbe + abgeschnittene Ecke unten rechts. Spaltenkopf: grosser Status-Titel + Count.
+    </p>
     <div class="board">
-      <div class="col" style="border-top:3px solid var(--cyan)">
-        <span class="chip" style="background:var(--cyan)">Geplant</span>
-        <div class="card" style="--accent:var(--cyan);margin-top:.75rem">
-          <strong>Frühjahrs-Cup</strong>
-          <div style="color:var(--muted);font-size:.8rem;margin-top:.35rem">Kombi · 12.04.</div>
+      <section class="col" aria-label="Geplant">
+        <div class="col-head">
+          <h3 class="col-title planned">Geplant</h3>
+          <span class="col-count">1</span>
         </div>
-      </div>
-      <div class="col" style="border-top:3px solid var(--amber)">
-        <span class="chip" style="background:var(--amber)">Laufend</span>
-        <div class="card" style="--accent:var(--amber);margin-top:.75rem">
-          <strong>Abendliga Runde 3</strong>
-          <div style="color:var(--muted);font-size:.8rem;margin-top:.35rem">Liga · heute</div>
+        <article class="board-card" style="--accent:var(--fs-info)">
+          <h4>Frühjahrs-Cup</h4>
+          <div class="meta">Kombi · 12.04.2026 · Halle Nord</div>
+          <div class="progress">3 von 4 Schritten bereit</div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-sm">Öffnen</button>
+            <button type="button" class="btn btn-secondary btn-sm">Start</button>
+            <button type="button" class="btn btn-danger btn-sm" aria-label="Löschen">🗑</button>
+          </div>
+        </article>
+      </section>
+      <section class="col" aria-label="Laufend">
+        <div class="col-head">
+          <h3 class="col-title running">Laufend</h3>
+          <span class="col-count">1</span>
         </div>
-      </div>
-      <div class="col" style="border-top:3px solid var(--lime)">
-        <span class="chip" style="background:var(--lime)">Abgeschlossen</span>
-        <div class="card" style="--accent:var(--lime);margin-top:.75rem">
-          <strong>Winter-Finale</strong>
-          <div style="color:var(--muted);font-size:.8rem;margin-top:.35rem">KO · 02.02.</div>
+        <article class="board-card" style="--accent:var(--fs-warn)">
+          <h4>Abendliga Runde 3</h4>
+          <div class="meta">Liga · heute · Vereinsheim</div>
+          <div class="progress">Gruppenphase aktiv</div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-sm">Öffnen</button>
+            <button type="button" class="btn btn-danger btn-sm" aria-label="Löschen">🗑</button>
+          </div>
+        </article>
+      </section>
+      <section class="col" aria-label="Abgeschlossen">
+        <div class="col-head">
+          <h3 class="col-title completed">Abgeschlossen</h3>
+          <span class="col-count">1</span>
         </div>
+        <article class="board-card" style="--accent:var(--primary)">
+          <h4>Winter-Finale</h4>
+          <div class="meta">KO · 02.02.2026 · Arena</div>
+          <div class="progress">Sieger: Team Cyan</div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-sm">Öffnen</button>
+            <button type="button" class="btn btn-danger btn-sm" aria-label="Löschen">🗑</button>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <h2>4 · Gerüst (Sidebar 272px · Drawer &lt;900px)</h2>
+    <div class="shell-demo">
+      <aside class="shell-side" aria-label="Navigation">
+        <div class="chip" style="background:var(--primary);margin-bottom:0.75rem">FS</div>
+        <button type="button" class="nav-item active">Dashboard</button>
+        <button type="button" class="nav-item">Turniere</button>
+        <button type="button" class="nav-item">Wiki</button>
+        <button type="button" class="nav-item">Meisterschaften</button>
+        <div class="user-line">Angemeldet als demo · Logout</div>
+      </aside>
+      <div class="shell-main">
+        <h3 class="display" style="font-size:clamp(38px,4vw,54px);margin:0">Dashboard</h3>
+        <p class="muted" style="margin:0.35rem 0 0;font-size:0.85rem">
+          Unter 900px: Sidebar = Drawer. Seitenrand 16px. H1 38–54px.
+        </p>
       </div>
     </div>
 
     <div class="note">
-      Login/Auth bleibt FinalStage-Cyber (unverändert). Dieses Lab ist nur Design-Smoke.
+      <strong style="color:var(--foreground)">Dokumentiert:</strong>
+      Barlow statt Source Sans 3 · Icons vorerst Phosphor (Custom-Mapping später) ·
+      Login/Auth FinalStage-Cyber unverändert · Priorität K1/K2 vor K3–K23.
     </div>
   </div>
+  <script>
+    document.querySelectorAll('.pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pill').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+      });
+    });
+  </script>
 </body>
 </html>
