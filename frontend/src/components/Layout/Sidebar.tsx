@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import LanguageSwitcher from '../LanguageSwitcher';
+import { useIsKickoffLayout } from '@/hooks/useLayoutPreset';
 import {
   House,
   Trophy,
@@ -20,6 +21,7 @@ import {
   CaretRight,
   Info,
   ChatCircle,
+  SignOut,
 } from 'phosphor-react';
 
 interface NavItem {
@@ -33,13 +35,15 @@ interface NavItem {
 interface SidebarProps {
   collapsed: boolean;
   onToggle: () => void;
+  onNavigate?: () => void;
 }
 
-export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
+export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isAdmin, isPowerAdmin } = useAuth();
+  const { isAdmin, isPowerAdmin, user, logout } = useAuth();
+  const isKickoff = useIsKickoffLayout();
 
   const navItems: NavItem[] = [
     { path: '/dashboard', label: t('sidebar.dashboard'), icon: <House size={22} weight="bold" /> },
@@ -67,6 +71,17 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
     return location.pathname.startsWith(path);
   };
 
+  const go = (path: string) => {
+    navigate(path);
+    onNavigate?.();
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+    onNavigate?.();
+  };
+
   const filteredItems = navItems.filter(item => {
     if (item.powerAdminOnly) return isPowerAdmin;
     if (item.adminOnly) return isAdmin;
@@ -75,6 +90,100 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const regularItems = filteredItems.filter(item => !item.adminOnly && !item.powerAdminOnly);
   const adminItems = filteredItems.filter(item => item.adminOnly || item.powerAdminOnly);
 
+  // Kickoff-Prototyp: Header → Navigation → «Angemeldet als» (Feedback Gerüst)
+  const brandBlock = (
+    <div
+      className={cn(
+        'h-[var(--topbar-height)] flex items-center border-b border-border cursor-pointer shrink-0 gap-3 overflow-hidden whitespace-nowrap',
+        collapsed ? 'px-3' : 'px-5'
+      )}
+      onClick={() => go('/dashboard')}
+    >
+      <div className="sidebar-brand-mark w-9 h-9 min-w-[36px] bg-primary rounded-lg flex items-center justify-center font-bold text-sm text-primary-foreground">
+        FS
+      </div>
+      {!collapsed && (
+        <div className="overflow-hidden">
+          <div className="text-base font-bold text-foreground tracking-wide leading-tight">
+            {t('sidebar.brandName')}
+          </div>
+          <div className="text-[0.7rem] text-muted-foreground tracking-wide">
+            {t('sidebar.brandSubtitle')}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const navBlock = (
+    <nav className="flex-1 p-2 overflow-y-auto overflow-x-hidden">
+      {regularItems.map((item) => (
+        <SidebarNavItem
+          key={item.path}
+          item={item}
+          active={isActive(item.path)}
+          collapsed={collapsed}
+          onClick={() => go(item.path)}
+        />
+      ))}
+
+      {adminItems.length > 0 && (
+        <div className="mx-2 my-3 border-t border-border">
+          {!collapsed && (
+            <div className="text-[0.65rem] text-muted-foreground uppercase tracking-widest px-3 pt-3 pb-1">
+              {t('sidebar.admin')}
+            </div>
+          )}
+        </div>
+      )}
+
+      {adminItems.map((item) => (
+        <SidebarNavItem
+          key={item.path}
+          item={item}
+          active={isActive(item.path)}
+          collapsed={collapsed}
+          onClick={() => go(item.path)}
+        />
+      ))}
+    </nav>
+  );
+
+  const userBlock = isKickoff && user ? (
+    <div
+      className={cn(
+        'border-t border-border shrink-0',
+        collapsed ? 'px-2 py-2' : 'px-3 py-3'
+      )}
+    >
+      {!collapsed ? (
+        <div className="space-y-2">
+          <div className="text-xs text-muted-foreground leading-snug">
+            Angemeldet als{' '}
+            <span className="text-foreground font-semibold">{user.username}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="sidebar-nav-item w-full flex items-center gap-2 py-2 px-2 bg-transparent border border-border text-muted-foreground cursor-pointer text-sm hover:border-destructive hover:text-destructive"
+          >
+            <SignOut size={16} />
+            Logout
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          title={`Angemeldet als ${user.username} — Logout`}
+          onClick={handleLogout}
+          className="w-full flex justify-center py-2 bg-transparent border-none text-muted-foreground cursor-pointer hover:text-destructive"
+        >
+          <SignOut size={18} />
+        </button>
+      )}
+    </div>
+  ) : null;
+
   return (
     <aside
       className={cn(
@@ -82,69 +191,14 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
         collapsed ? 'w-[var(--sidebar-collapsed-width)]' : 'w-[var(--sidebar-width)]'
       )}
     >
-      {/* Logo / Brand */}
-      <div
-        className={cn(
-          'h-[var(--topbar-height)] flex items-center border-b border-border cursor-pointer shrink-0 gap-3 overflow-hidden whitespace-nowrap',
-          collapsed ? 'px-3' : 'px-5'
-        )}
-        onClick={() => navigate('/dashboard')}
-      >
-        <div className="sidebar-brand-mark w-9 h-9 min-w-[36px] bg-primary rounded-lg flex items-center justify-center font-bold text-sm text-primary-foreground">
-          FS
-        </div>
-        {!collapsed && (
-          <div className="overflow-hidden">
-            <div className="text-base font-bold text-foreground tracking-wide leading-tight">
-              {t('sidebar.brandName')}
-            </div>
-            <div className="text-[0.7rem] text-muted-foreground tracking-wide">
-              {t('sidebar.brandSubtitle')}
-            </div>
-          </div>
-        )}
-      </div>
+      {brandBlock}
+      {navBlock}
+      {userBlock}
 
-      {/* Navigation Items */}
-      <nav className="flex-1 p-2 overflow-y-auto overflow-x-hidden">
-        {regularItems.map((item) => (
-          <SidebarNavItem
-            key={item.path}
-            item={item}
-            active={isActive(item.path)}
-            collapsed={collapsed}
-            onClick={() => navigate(item.path)}
-          />
-        ))}
-
-        {/* Admin Separator */}
-        {adminItems.length > 0 && (
-          <div className="mx-2 my-3 border-t border-border">
-            {!collapsed && (
-              <div className="text-[0.65rem] text-muted-foreground uppercase tracking-widest px-3 pt-3 pb-1">
-                {t('sidebar.admin')}
-              </div>
-            )}
-          </div>
-        )}
-
-        {adminItems.map((item) => (
-          <SidebarNavItem
-            key={item.path}
-            item={item}
-            active={isActive(item.path)}
-            collapsed={collapsed}
-            onClick={() => navigate(item.path)}
-          />
-        ))}
-      </nav>
-
-      {/* Language Switcher */}
       <div className="border-t border-border px-1 py-1.5 shrink-0">
         <LanguageSwitcher collapsed={collapsed} />
       </div>
 
-      {/* Collapse Toggle */}
       <div className="border-t border-border p-2 shrink-0">
         <button
           onClick={onToggle}
@@ -169,7 +223,6 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   );
 }
 
-/* Individual nav item */
 function SidebarNavItem({
   item,
   active,

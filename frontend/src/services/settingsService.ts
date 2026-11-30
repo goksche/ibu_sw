@@ -3,7 +3,7 @@ import { AppSettings } from '../types';
 import { formatApiErrorMessage } from '../utils/apiErrors';
 
 export interface UserSettings {
-  layout: 'standard' | 'neon' | 'neon_yellow' | 'neon_cyan' | 'neon_blue' | 'arena' | 'gsmartsol';
+  layout: 'standard' | 'neon' | 'neon_yellow' | 'neon_cyan' | 'neon_blue' | 'arena' | 'gsmartsol' | 'kickoff';
   font_family: string;
   dashboard_sort: 'date' | 'name' | 'status';
   language: string;
@@ -53,6 +53,7 @@ const ALLOWED_LAYOUTS: UserSettings['layout'][] = [
   'neon_blue',
   'arena',
   'gsmartsol',
+  'kickoff',
 ];
 
 function normalizeUserSettingsPayload(payload: UserSettings): UserSettings {

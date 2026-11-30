@@ -33,7 +33,7 @@ import Layout from './components/Layout/Layout';
 import { useAuth } from './contexts/AuthContext';
 import { logsService } from './services/logsService';
 import { settingsService } from './services/settingsService';
-import { applyLayoutPreset } from './utils/layout';
+import { applyLayoutPreset, getStoredLayoutPreset } from './utils/layout';
 import { applyFontFamily, DEFAULT_FONT_FAMILY } from './utils/typography';
 
 // BASE_PATH fuer Plattform-Integration (fuer React Router basename)
@@ -69,12 +69,35 @@ function AppRoutes() {
     }
 
     const loadLayout = async () => {
+      // Local/dev override: ?layout=kickoff (also persisted via applyLayoutPreset)
+      try {
+        const urlLayout = new URLSearchParams(window.location.search).get('layout');
+        if (urlLayout) {
+          applyLayoutPreset(urlLayout);
+        }
+      } catch {
+        // ignore
+      }
+
       try {
         const userSettings = await settingsService.getUserSettings();
-        applyLayoutPreset(userSettings.layout as any);
+        const urlLayout = new URLSearchParams(window.location.search).get('layout');
+        applyLayoutPreset(urlLayout || (userSettings.layout as any));
         applyFontFamily(userSettings.font_family as any);
+        return;
       } catch {
-        applyLayoutPreset('standard');
+        // /settings/user may be unavailable — fall through
+      }
+      try {
+        const appSettings = await settingsService.getSettings();
+        const urlLayout = new URLSearchParams(window.location.search).get('layout');
+        applyLayoutPreset(
+          urlLayout || appSettings.placeholders?.layout || getStoredLayoutPreset()
+        );
+        applyFontFamily((appSettings.placeholders?.font_family as any) || DEFAULT_FONT_FAMILY);
+      } catch {
+        const urlLayout = new URLSearchParams(window.location.search).get('layout');
+        applyLayoutPreset(urlLayout || getStoredLayoutPreset());
         applyFontFamily(DEFAULT_FONT_FAMILY);
       }
     };

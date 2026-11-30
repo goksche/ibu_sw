@@ -1,0 +1,308 @@
+/* ============================================================
+   FinalStage «Kickoff» — DESIGN_SPEC.md Tokens + Komponenten
+   ============================================================ */
+
+:root[data-layout="kickoff"] {
+  /* Spec §5 — canonical names (Hex wie DESIGN_SPEC) */
+  --background: #0A0C12;
+  --card: #141824;
+  --secondary: #1E2433;
+  --fs-surface-3: #2A3042;
+  --border: #3A4157;
+  --primary: #C6FF00;
+  --fs-info: #19E3FF;
+  --fs-warn: #FFB800;
+  --destructive: #FF2E88;
+  --foreground: #F2F5FA;
+  --fs-text-2: #C9D0E0;
+  --muted-foreground: #9AA3B8;
+  --fs-font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --fs-font-body: 'Barlow', 'Source Sans 3', sans-serif;
+
+  /* aliases used by earlier kickoff helpers */
+  --fs-kickoff-bg: var(--background);
+  --fs-kickoff-card: var(--card);
+  --fs-kickoff-surface-2: var(--secondary);
+  --fs-kickoff-surface-3: var(--fs-surface-3);
+  --fs-kickoff-border: var(--border);
+  --fs-kickoff-lime: var(--primary);
+  --fs-kickoff-cyan: var(--fs-info);
+  --fs-kickoff-amber: var(--fs-warn);
+  --fs-kickoff-magenta: var(--destructive);
+  --fs-kickoff-text: var(--foreground);
+  --fs-kickoff-text-2: var(--fs-text-2);
+  --fs-kickoff-muted: var(--muted-foreground);
+
+  --bg-primary: var(--background);
+  --bg-secondary: var(--secondary);
+  --bg-card: var(--card);
+  --bg-accent: rgba(198, 255, 0, 0.1);
+  --text-primary: var(--foreground);
+  --text-secondary: var(--fs-text-2);
+  --text-disabled: var(--muted-foreground);
+  --accent-primary: var(--primary);
+  --accent-success: var(--primary);
+  --accent-warning: var(--fs-warn);
+  --accent-error: var(--destructive);
+  --accent-info: var(--fs-info);
+  --border-standard: var(--border);
+  --border-hover: #4d5673;
+  --border-focus: var(--fs-info);
+  --button-text-primary: #0a0c12;
+  --button-text-success: #0a0c12;
+  --button-text-info: #0a0c12;
+  --button-text-danger: #ffffff;
+  --button-text-warning: #0a0c12;
+  --sidebar-bg: rgba(10, 12, 18, 0.96);
+  --sidebar-active-bg: rgba(198, 255, 0, 0.14);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.05);
+  --sidebar-width: 272px;
+  --font-family-base: var(--fs-font-body);
+
+  --card-foreground: var(--foreground);
+  --popover: var(--secondary);
+  --popover-foreground: var(--foreground);
+  --primary-foreground: #0a0c12;
+  --secondary-foreground: var(--foreground);
+  --muted: var(--fs-surface-3);
+  --accent: rgba(25, 227, 255, 0.12);
+  --accent-foreground: var(--foreground);
+  --destructive-foreground: #ffffff;
+  --input: var(--border);
+  --ring: var(--fs-info);
+  --radius: 0.35rem;
+  --success: var(--primary);
+  --success-foreground: #0a0c12;
+  --warning: var(--fs-warn);
+  --warning-foreground: #0a0c12;
+  --info: var(--fs-info);
+  --info-foreground: #0a0c12;
+
+  color-scheme: dark;
+}
+
+@keyframes kickoff-stripe-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(48px, 48px, 0); }
+}
+
+:root[data-layout="kickoff"] body {
+  background:
+    radial-gradient(ellipse 70% 52% at 10% 0%, rgba(25, 227, 255, 0.38), transparent 60%),
+    radial-gradient(ellipse 58% 48% at 92% 88%, rgba(198, 255, 0, 0.28), transparent 58%),
+    radial-gradient(ellipse 40% 35% at 70% 20%, rgba(255, 184, 0, 0.08), transparent 70%),
+    var(--background);
+  color: var(--foreground);
+  font-family: var(--fs-font-body);
+}
+
+:root[data-layout="kickoff"] body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.2;
+  background: repeating-linear-gradient(
+    -28deg,
+    transparent 0 14px,
+    rgba(25, 227, 255, 0.65) 14px 15px,
+    transparent 15px 30px
+  );
+  animation: kickoff-stripe-drift 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-layout="kickoff"] body::before {
+    animation: none;
+  }
+}
+
+:root[data-layout="kickoff"] .kickoff-display {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+:root[data-layout="kickoff"] h1.kickoff-display {
+  font-size: clamp(38px, 4vw, 54px);
+}
+
+:root[data-layout="kickoff"] .kickoff-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+:root[data-layout="kickoff"] .kickoff-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--kickoff-accent, var(--primary));
+}
+
+:root[data-layout="kickoff"] .kickoff-card[data-status='planned'],
+:root[data-layout="kickoff"] .kickoff-card[data-status='geplant'] {
+  --kickoff-accent: var(--fs-info);
+}
+
+:root[data-layout="kickoff"] .kickoff-card[data-status='running'],
+:root[data-layout="kickoff"] .kickoff-card[data-status='laufend'] {
+  --kickoff-accent: var(--fs-warn);
+}
+
+:root[data-layout="kickoff"] .kickoff-card[data-status='completed'],
+:root[data-layout="kickoff"] .kickoff-card[data-status='abgeschlossen'] {
+  --kickoff-accent: var(--primary);
+}
+
+:root[data-layout="kickoff"] .kickoff-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0a0c12;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+:root[data-layout="kickoff"] .kickoff-chip-planned { background: var(--fs-info); }
+:root[data-layout="kickoff"] .kickoff-chip-running { background: var(--fs-warn); }
+:root[data-layout="kickoff"] .kickoff-chip-completed { background: var(--primary); }
+
+:root[data-layout="kickoff"] .kickoff-col-title {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 1.55rem;
+  margin: 0;
+  line-height: 1.1;
+}
+
+:root[data-layout="kickoff"] .kickoff-col-title-planned { color: var(--fs-info); }
+:root[data-layout="kickoff"] .kickoff-col-title-running { color: var(--fs-warn); }
+:root[data-layout="kickoff"] .kickoff-col-title-completed { color: var(--primary); }
+
+:root[data-layout="kickoff"] .kickoff-btn-skew {
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  border-radius: 0 !important;
+  min-height: 48px;
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 19px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+:root[data-layout="kickoff"] .kickoff-btn-skew.kickoff-btn-sm,
+:root[data-layout="kickoff"] .kickoff-btn-skew.h-\[38px\],
+:root[data-layout="kickoff"] .kickoff-btn-skew.min-h-\[38px\] {
+  min-height: 38px;
+  font-size: 15px;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+:root[data-layout="kickoff"] .kickoff-btn-skew:hover {
+  transform: translateY(-1px);
+}
+
+:root[data-layout="kickoff"] .sidebar-shell {
+  background: var(--sidebar-bg);
+  border-right-color: var(--border);
+  backdrop-filter: blur(10px);
+}
+
+:root[data-layout="kickoff"] .sidebar-brand-mark {
+  background: var(--primary);
+  color: #0a0c12;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  border-radius: 0;
+}
+
+:root[data-layout="kickoff"] .sidebar-nav-item {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  border-radius: 0;
+}
+
+:root[data-layout="kickoff"] .sidebar-nav-item.bg-sidebar-active,
+:root[data-layout="kickoff"] .sidebar-nav-item[class*='bg-sidebar-active'] {
+  background: var(--sidebar-active-bg);
+  color: var(--primary);
+}
+
+:root[data-layout="kickoff"] .topbar-shell,
+:root[data-layout="kickoff"] header.sticky {
+  background: rgba(20, 24, 36, 0.92);
+  border-bottom-color: var(--border);
+  backdrop-filter: blur(10px);
+}
+
+:root[data-layout="kickoff"] button[class*='bg-primary'] {
+  background: var(--primary) !important;
+  color: #0a0c12 !important;
+}
+
+:root[data-layout="kickoff"] button[class*='bg-primary']:hover {
+  filter: brightness(1.05);
+}
+
+:root[data-layout="kickoff"] input:not([type='checkbox']):not([type='radio']):not([type='range']),
+:root[data-layout="kickoff"] textarea,
+:root[data-layout="kickoff"] select {
+  border-width: 2px !important;
+  border-color: var(--border) !important;
+  background-color: var(--secondary) !important;
+  color: var(--foreground) !important;
+  min-height: 48px;
+  border-radius: 0 !important;
+}
+
+:root[data-layout="kickoff"] input:focus-visible,
+:root[data-layout="kickoff"] textarea:focus-visible,
+:root[data-layout="kickoff"] select:focus-visible {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(25, 227, 255, 0.45);
+  outline: none;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-col {
+  background: rgba(30, 36, 51, 0.45);
+  border: 1px solid var(--border);
+  min-height: 320px;
+}
+
+/* Spaltenrahmen ohne zweiten Status-Streifen — Farbe sitzt auf der Karte */
+:root[data-layout="kickoff"] .kickoff-board-col-planned,
+:root[data-layout="kickoff"] .kickoff-board-col-running,
+:root[data-layout="kickoff"] .kickoff-board-col-completed {
+  border-top: 1px solid var(--border);
+}
+
+:root[data-layout="kickoff"] .kickoff-shell main,
+:root[data-layout="kickoff"] .kickoff-main > main {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+@media (min-width: 900px) {
+  :root[data-layout="kickoff"] .kickoff-shell main,
+  :root[data-layout="kickoff"] .kickoff-main > main {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}

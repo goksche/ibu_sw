@@ -42,7 +42,16 @@ class DashboardSettings(BaseModel):
 class PlaceholderSettings(BaseModel):
     language: str = "de-CH"
     timezone: str = "Europe/Zurich"
-    layout: Literal["standard", "neon", "neon_yellow", "neon_cyan", "neon_blue"] = "standard"
+    layout: Literal[
+        "standard",
+        "neon",
+        "neon_yellow",
+        "neon_cyan",
+        "neon_blue",
+        "arena",
+        "gsmartsol",
+        "kickoff",
+    ] = "standard"
     font_family: Literal[
         "Protest Guerilla",
         "Source Sans 3",

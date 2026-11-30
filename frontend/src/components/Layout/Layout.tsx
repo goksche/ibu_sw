@@ -4,6 +4,7 @@ import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 import Footer from '../Footer';
 import { cn } from '@/lib/utils';
+import { useIsKickoffLayout } from '@/hooks/useLayoutPreset';
 
 const SIDEBAR_STORAGE_KEY = 'sidebar-collapsed';
 
@@ -12,6 +13,7 @@ interface LayoutProps {
 }
 
 export default function Layout({ children }: LayoutProps) {
+  const isKickoff = useIsKickoffLayout();
   const [collapsed, setCollapsed] = useState(() => {
     try {
       const stored = localStorage.getItem(SIDEBAR_STORAGE_KEY);
@@ -20,20 +22,30 @@ export default function Layout({ children }: LayoutProps) {
       return false;
     }
   });
+  const [narrow, setNarrow] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Responsive: auto-collapse on small screens
+  // Responsive: Kickoff drawer at 900px (Spec), sonst 768px
   useEffect(() => {
+    const breakpoint = isKickoff ? 900 : 768;
     const handleResize = () => {
-      if (window.innerWidth < 768) {
+      const isNarrow = window.innerWidth < breakpoint;
+      setNarrow(isNarrow);
+      if (isNarrow) {
         setCollapsed(true);
+        setDrawerOpen(false);
       }
     };
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [isKickoff]);
 
   const toggleCollapsed = () => {
+    if (isKickoff && narrow) {
+      setDrawerOpen((prev) => !prev);
+      return;
+    }
     setCollapsed((prev) => {
       const next = !prev;
       try {
@@ -45,19 +57,52 @@ export default function Layout({ children }: LayoutProps) {
     });
   };
 
+  const kickoffDrawer = isKickoff && narrow;
+  const sidebarCollapsed = kickoffDrawer ? false : collapsed;
+  const mainOffsetCollapsed = kickoffDrawer ? true : collapsed;
+
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <Sidebar collapsed={collapsed} onToggle={toggleCollapsed} />
-      <TopBar sidebarCollapsed={collapsed} />
+    <div className={cn('min-h-screen bg-background text-foreground flex flex-col', isKickoff && 'kickoff-shell')}>
+      {kickoffDrawer && drawerOpen && (
+        <button
+          type="button"
+          aria-label="Navigation schliessen"
+          className="fixed inset-0 z-[1090] bg-black/70 border-0 cursor-pointer"
+          onClick={() => setDrawerOpen(false)}
+        />
+      )}
 
       <div
         className={cn(
-          'flex-1 flex flex-col transition-[margin-left] duration-300 ease-in-out',
-          collapsed ? 'ml-[var(--sidebar-collapsed-width)]' : 'ml-[var(--sidebar-width)]'
+          kickoffDrawer && 'fixed inset-y-0 left-0 z-[1100] transition-transform duration-200 ease-out',
+          kickoffDrawer && (drawerOpen ? 'translate-x-0' : '-translate-x-full')
+        )}
+      >
+        <Sidebar
+          collapsed={sidebarCollapsed && !kickoffDrawer}
+          onToggle={toggleCollapsed}
+          onNavigate={() => setDrawerOpen(false)}
+        />
+      </div>
+
+      <TopBar
+        sidebarCollapsed={mainOffsetCollapsed}
+        showDrawerMenu={kickoffDrawer}
+        onMenuClick={() => setDrawerOpen(true)}
+      />
+
+      <div
+        className={cn(
+          'kickoff-main flex-1 flex flex-col transition-[margin-left] duration-300 ease-in-out',
+          kickoffDrawer
+            ? 'ml-0'
+            : mainOffsetCollapsed
+              ? 'ml-[var(--sidebar-collapsed-width)]'
+              : 'ml-[var(--sidebar-width)]'
         )}
         style={{ minHeight: 'calc(100vh - var(--topbar-height))' }}
       >
-        <main className="flex-1 p-6 max-w-[1400px] w-full mx-auto">
+        <main className={cn('flex-1 p-6 max-w-[1400px] w-full mx-auto', isKickoff && 'px-4 md:px-6')}>
           {children}
         </main>
         <Footer />

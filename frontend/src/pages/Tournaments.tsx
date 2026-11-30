@@ -20,11 +20,17 @@ import {
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { Plus, Trash, ArrowSquareOut, Trophy, PlayCircle, CheckCircle, Calendar, MagnifyingGlass, Funnel, MapPin } from 'phosphor-react';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import KickoffTournamentsBoard, {
+  BoardColumn,
+  toApiStatus,
+} from '../components/kickoff/KickoffTournamentsBoard';
 
 export default function Tournaments() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { canEdit } = useAuth();
+  const isKickoff = useIsKickoffLayout();
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
   const [loading, setLoading] = useState(true);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -37,6 +43,8 @@ export default function Tournaments() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>(searchParams.get('status') || 'all');
+  const [modeFilter, setModeFilter] = useState('all');
+  const [statusMovingId, setStatusMovingId] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<'name' | 'date' | 'status'>(DEFAULT_APP_SETTINGS.dashboard.default_sort);
   const [locationNames, setLocationNames] = useState<Record<number, string>>({});
 
@@ -239,7 +247,134 @@ export default function Tournaments() {
       }
     });
 
+  const handleMoveStatus = async (tournament: Tournament, next: BoardColumn) => {
+    if (!canEdit) return;
+    setStatusMovingId(tournament.id);
+    const previous = tournament.status;
+    // Optimistic UI for local Kickoff board testing
+    setTournaments((prev) =>
+      prev.map((t) => (t.id === tournament.id ? { ...t, status: toApiStatus(next) } : t))
+    );
+    try {
+      const updated = await tournamentService.update(tournament.id, {
+        ...tournament,
+        status: toApiStatus(next),
+      } as Partial<Tournament>);
+      setTournaments((prev) =>
+        prev.map((t) =>
+          t.id === tournament.id
+            ? { ...t, ...updated, status: updated.status || toApiStatus(next) }
+            : t
+        )
+      );
+    } catch (err) {
+      console.warn('Status-Update API fehlgeschlagen — UI bleibt lokal', err);
+      // Keep optimistic state for local design testing without full API parity
+      void previous;
+    } finally {
+      setStatusMovingId(null);
+    }
+  };
+
+  const deleteDialog = (
+    <Dialog
+      open={showDeleteDialog && !!deleteTournamentId}
+      onOpenChange={(open) => {
+        if (!open) handleDeleteCancel();
+      }}
+    >
+      <DialogContent className="max-w-[400px] w-[90%]">
+        <DialogHeader>
+          <DialogTitle className="text-foreground">Turnier löschen</DialogTitle>
+        </DialogHeader>
+        <DialogDescription className="mb-4 text-muted-foreground">
+          Möchten Sie das Turnier "<strong className="text-foreground">{deleteTournamentName}</strong>" wirklich löschen?
+          Diese Aktion kann nicht rückgängig gemacht werden.
+        </DialogDescription>
+        <p className="mb-2 font-bold text-foreground">
+          Geben Sie "Ja" ein, um zu bestätigen:
+        </p>
+        <Input
+          type="text"
+          value={deleteConfirmText}
+          onChange={(e) => setDeleteConfirmText(e.target.value)}
+          placeholder="Ja"
+          disabled={deleting}
+          onKeyPress={(e) => {
+            if (e.key === 'Enter' && deleteConfirmText.trim().toLowerCase() === 'ja') {
+              handleDeleteConfirm();
+            }
+          }}
+          className="mb-4"
+        />
+        {deleteTournamentStatus?.toLowerCase() === 'completed' && (
+          <>
+            <p className="mt-4 mb-2 font-bold text-foreground">
+              Passwort für abgeschlossenes Turnier:
+            </p>
+            <Input
+              type="password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              placeholder="Passwort"
+              disabled={deleting}
+              onKeyPress={(e) => {
+                if (e.key === 'Enter' && deleteConfirmText.trim().toLowerCase() === 'ja') {
+                  handleDeleteConfirm();
+                }
+              }}
+              className="mb-4"
+            />
+          </>
+        )}
+        {deleteError && (
+          <div className="p-3 bg-destructive/20 text-destructive border border-destructive rounded-lg mb-4">
+            {deleteError}
+          </div>
+        )}
+        <DialogFooter className="flex gap-2 justify-end">
+          <Button
+            variant="secondary"
+            onClick={handleDeleteCancel}
+            disabled={deleting}
+          >
+            Abbrechen
+          </Button>
+          <Button
+            variant="danger"
+            onClick={handleDeleteConfirm}
+            disabled={deleting || deleteConfirmText.trim().toLowerCase() !== 'ja'}
+          >
+            {deleting ? 'Lösche...' : 'Löschen'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
   if (loading) return <div className="p-8 text-foreground">Wird geladen...</div>;
+
+  if (isKickoff) {
+    return (
+      <>
+        <KickoffTournamentsBoard
+          tournaments={tournaments}
+          locationNames={locationNames}
+          canEdit={canEdit}
+          searchTerm={searchTerm}
+          onSearchTerm={setSearchTerm}
+          modeFilter={modeFilter}
+          onModeFilter={setModeFilter}
+          statusMovingId={statusMovingId}
+          onOpen={(id) => navigate(`/tournaments/${id}`)}
+          onCreate={() => navigate('/tournaments/create')}
+          onDelete={handleDeleteClick}
+          onMoveStatus={handleMoveStatus}
+        />
+        {deleteDialog}
+      </>
+    );
+  }
 
   return (
     <div>
@@ -482,80 +617,7 @@ export default function Tournaments() {
         </div>
       )}
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog
-        open={showDeleteDialog && !!deleteTournamentId}
-        onOpenChange={(open) => {
-          if (!open) handleDeleteCancel();
-        }}
-      >
-        <DialogContent className="max-w-[400px] w-[90%]">
-          <DialogHeader>
-            <DialogTitle className="text-foreground">Turnier löschen</DialogTitle>
-          </DialogHeader>
-          <DialogDescription className="mb-4 text-muted-foreground">
-            Möchten Sie das Turnier "<strong className="text-foreground">{deleteTournamentName}</strong>" wirklich löschen?
-            Diese Aktion kann nicht rückgängig gemacht werden.
-          </DialogDescription>
-          <p className="mb-2 font-bold text-foreground">
-            Geben Sie "Ja" ein, um zu bestätigen:
-          </p>
-          <Input
-            type="text"
-            value={deleteConfirmText}
-            onChange={(e) => setDeleteConfirmText(e.target.value)}
-            placeholder="Ja"
-            disabled={deleting}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter' && deleteConfirmText.trim().toLowerCase() === 'ja') {
-                handleDeleteConfirm();
-              }
-            }}
-            className="mb-4"
-          />
-          {deleteTournamentStatus?.toLowerCase() === 'completed' && (
-            <>
-              <p className="mt-4 mb-2 font-bold text-foreground">
-                Passwort für abgeschlossenes Turnier:
-              </p>
-              <Input
-                type="password"
-                value={deletePassword}
-                onChange={(e) => setDeletePassword(e.target.value)}
-                placeholder="Passwort"
-                disabled={deleting}
-                onKeyPress={(e) => {
-                  if (e.key === 'Enter' && deleteConfirmText.trim().toLowerCase() === 'ja') {
-                    handleDeleteConfirm();
-                  }
-                }}
-                className="mb-4"
-              />
-            </>
-          )}
-          {deleteError && (
-            <div className="p-3 bg-destructive/20 text-destructive border border-destructive rounded-lg mb-4">
-              {deleteError}
-            </div>
-          )}
-          <DialogFooter className="flex gap-2 justify-end">
-            <Button
-              variant="secondary"
-              onClick={handleDeleteCancel}
-              disabled={deleting}
-            >
-              Abbrechen
-            </Button>
-            <Button
-              variant="danger"
-              onClick={handleDeleteConfirm}
-              disabled={deleting || deleteConfirmText.trim().toLowerCase() !== 'ja'}
-            >
-              {deleting ? 'Lösche...' : 'Löschen'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {deleteDialog}
     </div>
   );
 }
