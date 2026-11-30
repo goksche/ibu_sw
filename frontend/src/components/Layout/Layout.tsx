@@ -78,14 +78,22 @@ export default function Layout({ children }: LayoutProps) {
           kickoffDrawer && (drawerOpen ? 'translate-x-0' : '-translate-x-full')
         )}
       >
-        <Sidebar collapsed={sidebarCollapsed && !kickoffDrawer} onToggle={toggleCollapsed} />
+        <Sidebar
+          collapsed={sidebarCollapsed && !kickoffDrawer}
+          onToggle={toggleCollapsed}
+          onNavigate={() => setDrawerOpen(false)}
+        />
       </div>
 
-      <TopBar sidebarCollapsed={mainOffsetCollapsed} />
+      <TopBar
+        sidebarCollapsed={mainOffsetCollapsed}
+        showDrawerMenu={kickoffDrawer}
+        onMenuClick={() => setDrawerOpen(true)}
+      />
 
       <div
         className={cn(
-          'flex-1 flex flex-col transition-[margin-left] duration-300 ease-in-out',
+          'kickoff-main flex-1 flex flex-col transition-[margin-left] duration-300 ease-in-out',
           kickoffDrawer
             ? 'ml-0'
             : mainOffsetCollapsed
@@ -94,7 +102,7 @@ export default function Layout({ children }: LayoutProps) {
         )}
         style={{ minHeight: 'calc(100vh - var(--topbar-height))' }}
       >
-        <main className={cn('flex-1 p-6 max-w-[1400px] w-full mx-auto', isKickoff && narrow && 'px-4')}>
+        <main className={cn('flex-1 p-6 max-w-[1400px] w-full mx-auto', isKickoff && 'px-4 md:px-6')}>
           {children}
         </main>
         <Footer />

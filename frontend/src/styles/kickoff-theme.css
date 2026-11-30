@@ -3,19 +3,19 @@
    ============================================================ */
 
 :root[data-layout="kickoff"] {
-  /* Spec §5 — canonical names */
-  --background: #0a0c12;
+  /* Spec §5 — canonical names (Hex wie DESIGN_SPEC) */
+  --background: #0A0C12;
   --card: #141824;
-  --secondary: #1e2433;
-  --fs-surface-3: #2a3042;
-  --border: #3a4157;
-  --primary: #c6ff00;
-  --fs-info: #19e3ff;
-  --fs-warn: #ffb800;
-  --destructive: #ff2e88;
-  --foreground: #f2f5fa;
-  --fs-text-2: #c9d0e0;
-  --muted-foreground: #9aa3b8;
+  --secondary: #1E2433;
+  --fs-surface-3: #2A3042;
+  --border: #3A4157;
+  --primary: #C6FF00;
+  --fs-info: #19E3FF;
+  --fs-warn: #FFB800;
+  --destructive: #FF2E88;
+  --foreground: #F2F5FA;
+  --fs-text-2: #C9D0E0;
+  --muted-foreground: #9AA3B8;
   --fs-font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --fs-font-body: 'Barlow', 'Source Sans 3', sans-serif;
 
@@ -88,8 +88,9 @@
 
 :root[data-layout="kickoff"] body {
   background:
-    radial-gradient(ellipse 65% 48% at 12% 8%, rgba(25, 227, 255, 0.28), transparent 58%),
-    radial-gradient(ellipse 55% 42% at 88% 78%, rgba(198, 255, 0, 0.2), transparent 55%),
+    radial-gradient(ellipse 70% 52% at 10% 0%, rgba(25, 227, 255, 0.38), transparent 60%),
+    radial-gradient(ellipse 58% 48% at 92% 88%, rgba(198, 255, 0, 0.28), transparent 58%),
+    radial-gradient(ellipse 40% 35% at 70% 20%, rgba(255, 184, 0, 0.08), transparent 70%),
     var(--background);
   color: var(--foreground);
   font-family: var(--fs-font-body);
@@ -101,12 +102,12 @@
   inset: -20%;
   pointer-events: none;
   z-index: -1;
-  opacity: 0.14;
+  opacity: 0.2;
   background: repeating-linear-gradient(
     -28deg,
-    transparent 0 16px,
-    rgba(25, 227, 255, 0.55) 16px 17px,
-    transparent 17px 34px
+    transparent 0 14px,
+    rgba(25, 227, 255, 0.65) 14px 15px,
+    transparent 15px 30px
   );
   animation: kickoff-stripe-drift 28s linear infinite;
 }

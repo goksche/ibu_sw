@@ -30,17 +30,18 @@
       margin: 0; min-height: 100vh; color: var(--foreground);
       font-family: var(--fs-font-body);
       background:
-        radial-gradient(ellipse 65% 48% at 12% 8%, rgba(25, 227, 255, 0.28), transparent 58%),
-        radial-gradient(ellipse 55% 42% at 88% 78%, rgba(198, 255, 0, 0.2), transparent 55%),
+        radial-gradient(ellipse 70% 52% at 10% 0%, rgba(25, 227, 255, 0.38), transparent 60%),
+        radial-gradient(ellipse 58% 48% at 92% 88%, rgba(198, 255, 0, 0.28), transparent 58%),
+        radial-gradient(ellipse 40% 35% at 70% 20%, rgba(255, 184, 0, 0.08), transparent 70%),
         var(--background);
     }
     body::before {
-      content: ''; position: fixed; inset: -25%; pointer-events: none; z-index: -1; opacity: 0.14;
+      content: ''; position: fixed; inset: -25%; pointer-events: none; z-index: -1; opacity: 0.2;
       background: repeating-linear-gradient(
         -28deg,
-        transparent 0 16px,
-        rgba(25, 227, 255, 0.55) 16px 17px,
-        transparent 17px 34px
+        transparent 0 14px,
+        rgba(25, 227, 255, 0.65) 14px 15px,
+        transparent 15px 30px
       );
     }
     .wrap { max-width: 1200px; margin: 0 auto; padding: 2rem 16px 4rem; }
@@ -348,6 +349,10 @@
     </div>
 
     <h2>4 · Gerüst (Sidebar 272px · Drawer &lt;900px)</h2>
+    <p class="muted" style="font-size:0.85rem;margin:0">
+      Sidebar-Reihenfolge Kickoff: <strong style="color:var(--foreground)">Header → Navigation → Angemeldet als</strong>
+      · Breite 272px · unter 900px Drawer mit Menü-Icon.
+    </p>
     <div class="shell-demo">
       <aside class="shell-side" aria-label="Navigation">
         <div class="chip" style="background:var(--primary);margin-bottom:0.75rem">FS</div>
