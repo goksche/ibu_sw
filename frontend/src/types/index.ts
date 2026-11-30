@@ -347,7 +347,7 @@ export interface DashboardSettings {
 export interface PlaceholderSettings {
   language: string;
   timezone: string;
-  layout: 'standard' | 'neon' | 'neon_yellow' | 'neon_cyan' | 'neon_blue' | 'arena' | 'gsmartsol';
+  layout: 'standard' | 'neon' | 'neon_yellow' | 'neon_cyan' | 'neon_blue' | 'arena' | 'gsmartsol' | 'kickoff';
   font_family:
     | 'Protest Guerilla'
     | 'Source Sans 3'

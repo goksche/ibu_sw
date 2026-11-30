@@ -313,6 +313,9 @@ export default function Settings() {
                   { value: 'neon_yellow', label: 'NeonYellow' },
                   { value: 'neon_cyan', label: 'NeonCyan' },
                   { value: 'neon_blue', label: 'NeonBlue' },
+                  { value: 'arena', label: 'Arena' },
+                  { value: 'gsmartsol', label: 'GSmartSol Dark' },
+                  { value: 'kickoff', label: 'Kickoff (neu)' },
                 ]}
               />
             </CardContent>

@@ -1,0 +1,252 @@
+/* ============================================================
+   FinalStage «Kickoff» layout preset
+   Spec: DESIGN_SPEC.md — tokens, status colors, typography
+   ============================================================ */
+
+:root[data-layout="kickoff"] {
+  --fs-kickoff-bg: #0a0c12;
+  --fs-kickoff-card: #141824;
+  --fs-kickoff-surface-2: #1e2433;
+  --fs-kickoff-surface-3: #2a3042;
+  --fs-kickoff-border: #3a4157;
+  --fs-kickoff-lime: #c6ff00;
+  --fs-kickoff-cyan: #19e3ff;
+  --fs-kickoff-amber: #ffb800;
+  --fs-kickoff-magenta: #ff2e88;
+  --fs-kickoff-text: #f2f5fa;
+  --fs-kickoff-text-2: #c9d0e0;
+  --fs-kickoff-muted: #9aa3b8;
+
+  --fs-font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --fs-font-body: 'Barlow', 'Source Sans 3', sans-serif;
+
+  --bg-primary: var(--fs-kickoff-bg);
+  --bg-secondary: var(--fs-kickoff-surface-2);
+  --bg-card: var(--fs-kickoff-card);
+  --bg-accent: rgba(198, 255, 0, 0.1);
+  --text-primary: var(--fs-kickoff-text);
+  --text-secondary: var(--fs-kickoff-text-2);
+  --text-disabled: var(--fs-kickoff-muted);
+  --accent-primary: var(--fs-kickoff-lime);
+  --accent-success: var(--fs-kickoff-lime);
+  --accent-warning: var(--fs-kickoff-amber);
+  --accent-error: var(--fs-kickoff-magenta);
+  --accent-info: var(--fs-kickoff-cyan);
+  --border-standard: var(--fs-kickoff-border);
+  --border-hover: #4d5673;
+  --border-focus: var(--fs-kickoff-cyan);
+  --button-text-primary: #0a0c12;
+  --button-text-success: #0a0c12;
+  --button-text-info: #0a0c12;
+  --button-text-danger: #ffffff;
+  --button-text-warning: #0a0c12;
+  --sidebar-bg: rgba(10, 12, 18, 0.96);
+  --sidebar-active-bg: rgba(198, 255, 0, 0.14);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.05);
+  --font-family-base: var(--fs-font-body);
+
+  --background: var(--fs-kickoff-bg);
+  --foreground: var(--fs-kickoff-text);
+  --card: var(--fs-kickoff-card);
+  --card-foreground: var(--fs-kickoff-text);
+  --popover: var(--fs-kickoff-surface-2);
+  --popover-foreground: var(--fs-kickoff-text);
+  --primary: var(--fs-kickoff-lime);
+  --primary-foreground: #0a0c12;
+  --secondary: var(--fs-kickoff-surface-2);
+  --secondary-foreground: var(--fs-kickoff-text);
+  --muted: var(--fs-kickoff-surface-3);
+  --muted-foreground: var(--fs-kickoff-muted);
+  --accent: rgba(25, 227, 255, 0.12);
+  --accent-foreground: var(--fs-kickoff-text);
+  --destructive: var(--fs-kickoff-magenta);
+  --destructive-foreground: #ffffff;
+  --border: var(--fs-kickoff-border);
+  --input: var(--fs-kickoff-border);
+  --ring: var(--fs-kickoff-cyan);
+  --radius: 0.35rem;
+  --success: var(--fs-kickoff-lime);
+  --success-foreground: #0a0c12;
+  --warning: var(--fs-kickoff-amber);
+  --warning-foreground: #0a0c12;
+  --info: var(--fs-kickoff-cyan);
+  --info-foreground: #0a0c12;
+
+  color-scheme: dark;
+}
+
+@keyframes kickoff-stripe-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(48px, 48px, 0); }
+}
+
+:root[data-layout="kickoff"] body {
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(25, 227, 255, 0.12), transparent 55%),
+    radial-gradient(ellipse 55% 45% at 90% 85%, rgba(198, 255, 0, 0.08), transparent 50%),
+    var(--fs-kickoff-bg);
+  color: var(--fs-kickoff-text);
+  font-family: var(--fs-font-body);
+}
+
+:root[data-layout="kickoff"] body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.07;
+  background: repeating-linear-gradient(
+    -28deg,
+    transparent 0 18px,
+    rgba(25, 227, 255, 0.45) 18px 19px,
+    transparent 19px 38px
+  );
+  animation: kickoff-stripe-drift 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-layout="kickoff"] body::before {
+    animation: none;
+  }
+}
+
+:root[data-layout="kickoff"] .kickoff-display {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+:root[data-layout="kickoff"] .kickoff-card {
+  background: var(--fs-kickoff-card);
+  border: 1px solid var(--fs-kickoff-border);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+:root[data-layout="kickoff"] .kickoff-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--kickoff-accent, var(--fs-kickoff-lime));
+}
+
+:root[data-layout="kickoff"] .kickoff-card[data-status='planned'],
+:root[data-layout="kickoff"] .kickoff-card[data-status='geplant'] {
+  --kickoff-accent: var(--fs-kickoff-cyan);
+}
+
+:root[data-layout="kickoff"] .kickoff-card[data-status='running'],
+:root[data-layout="kickoff"] .kickoff-card[data-status='laufend'] {
+  --kickoff-accent: var(--fs-kickoff-amber);
+}
+
+:root[data-layout="kickoff"] .kickoff-card[data-status='completed'],
+:root[data-layout="kickoff"] .kickoff-card[data-status='abgeschlossen'] {
+  --kickoff-accent: var(--fs-kickoff-lime);
+}
+
+:root[data-layout="kickoff"] .kickoff-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0a0c12;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+:root[data-layout="kickoff"] .kickoff-chip-planned { background: var(--fs-kickoff-cyan); }
+:root[data-layout="kickoff"] .kickoff-chip-running { background: var(--fs-kickoff-amber); }
+:root[data-layout="kickoff"] .kickoff-chip-completed { background: var(--fs-kickoff-lime); }
+
+:root[data-layout="kickoff"] .kickoff-btn-skew {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  border-radius: 0 !important;
+  min-height: 48px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+:root[data-layout="kickoff"] .kickoff-btn-skew:hover {
+  transform: translateY(-1px);
+}
+
+:root[data-layout="kickoff"] .sidebar-shell {
+  background: var(--sidebar-bg);
+  border-right-color: var(--fs-kickoff-border);
+  backdrop-filter: blur(10px);
+}
+
+:root[data-layout="kickoff"] .sidebar-brand-mark {
+  background: var(--fs-kickoff-lime);
+  color: #0a0c12;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  border-radius: 0;
+}
+
+:root[data-layout="kickoff"] .sidebar-nav-item {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  border-radius: 0;
+}
+
+:root[data-layout="kickoff"] .sidebar-nav-item.bg-sidebar-active,
+:root[data-layout="kickoff"] .sidebar-nav-item[class*='bg-sidebar-active'] {
+  background: var(--sidebar-active-bg);
+  color: var(--fs-kickoff-lime);
+}
+
+:root[data-layout="kickoff"] .topbar-shell,
+:root[data-layout="kickoff"] header.sticky {
+  background: rgba(20, 24, 36, 0.92);
+  border-bottom-color: var(--fs-kickoff-border);
+  backdrop-filter: blur(10px);
+}
+
+:root[data-layout="kickoff"] button[class*='bg-primary'] {
+  background: var(--fs-kickoff-lime) !important;
+  color: #0a0c12 !important;
+}
+
+:root[data-layout="kickoff"] button[class*='bg-primary']:hover {
+  filter: brightness(1.05);
+}
+
+:root[data-layout="kickoff"] input:not([type='checkbox']):not([type='radio']):not([type='range']),
+:root[data-layout="kickoff"] textarea,
+:root[data-layout="kickoff"] select {
+  border-color: var(--fs-kickoff-border) !important;
+  background-color: var(--fs-kickoff-surface-2) !important;
+  color: var(--fs-kickoff-text) !important;
+  min-height: 48px;
+}
+
+:root[data-layout="kickoff"] input:focus-visible,
+:root[data-layout="kickoff"] textarea:focus-visible,
+:root[data-layout="kickoff"] select:focus-visible {
+  border-color: var(--fs-kickoff-lime) !important;
+  box-shadow: 0 0 0 3px rgba(25, 227, 255, 0.35);
+  outline: none;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-col {
+  background: rgba(30, 36, 51, 0.55);
+  border: 1px solid var(--fs-kickoff-border);
+  min-height: 320px;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-col-planned { border-top: 3px solid var(--fs-kickoff-cyan); }
+:root[data-layout="kickoff"] .kickoff-board-col-running { border-top: 3px solid var(--fs-kickoff-amber); }
+:root[data-layout="kickoff"] .kickoff-board-col-completed { border-top: 3px solid var(--fs-kickoff-lime); }

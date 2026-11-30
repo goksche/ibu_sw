@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de" data-layout="kickoff">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kickoff Lab — FinalStage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0c12; --card: #141824; --surface: #1e2433; --border: #3a4157;
+      --lime: #c6ff00; --cyan: #19e3ff; --amber: #ffb800; --magenta: #ff2e88;
+      --text: #f2f5fa; --muted: #9aa3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: Barlow, sans-serif;
+      background:
+        radial-gradient(ellipse 70% 50% at 15% 0%, rgba(25,227,255,.12), transparent 55%),
+        radial-gradient(ellipse 55% 45% at 90% 85%, rgba(198,255,0,.08), transparent 50%),
+        var(--bg);
+    }
+    body::before {
+      content: ''; position: fixed; inset: -20%; pointer-events: none; opacity: .07; z-index: -1;
+      background: repeating-linear-gradient(-28deg, transparent 0 18px, rgba(25,227,255,.45) 18px 19px, transparent 19px 38px);
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+    h1, h2 {
+      font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .04em; margin: 0 0 .5rem;
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+    p { color: var(--muted); }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin: 1.5rem 0; }
+    .swatch { height: 72px; border: 1px solid var(--border); display: flex; align-items: flex-end; padding: .5rem; font-size: .75rem; font-weight: 700; color: #0a0c12; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+      padding: 1rem; position: relative; overflow: hidden;
+    }
+    .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent, var(--lime)); }
+    .chip {
+      display: inline-flex; align-items: center; min-height: 28px; padding: .2rem .75rem;
+      font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #0a0c12;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.25rem;
+      background: var(--lime); color: #0a0c12; font-weight: 700; text-transform: uppercase;
+      border: 0; cursor: pointer;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      text-decoration: none;
+    }
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    @media (max-width: 800px) { .board { grid-template-columns: 1fr; } }
+    .col { background: rgba(30,36,51,.55); border: 1px solid var(--border); padding: .75rem; min-height: 180px; }
+    .note { margin-top: 2rem; padding: 1rem; border: 1px dashed var(--border); color: var(--muted); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Kickoff Lab</h1>
+    <p>Statischer Token-/Form-Check ohne Login. App-Test: nach Login <code>?layout=kickoff</code> oder Settings → Layout «Kickoff (neu)».</p>
+
+    <h2>Farben</h2>
+    <div class="grid">
+      <div class="swatch" style="background:var(--lime)">Lime Primary</div>
+      <div class="swatch" style="background:var(--cyan)">Cyan Geplant</div>
+      <div class="swatch" style="background:var(--amber)">Amber Laufend</div>
+      <div class="swatch" style="background:var(--magenta);color:#fff">Magenta Danger</div>
+      <div class="swatch" style="background:var(--card);color:var(--text)">Card #141824</div>
+      <div class="swatch" style="background:var(--surface);color:var(--text)">Surface 2</div>
+    </div>
+
+    <h2>Chips & Button</h2>
+    <p>
+      <span class="chip" style="background:var(--cyan)">Geplant</span>
+      <span class="chip" style="background:var(--amber)">Laufend</span>
+      <span class="chip" style="background:var(--lime)">Abgeschlossen</span>
+      <a class="btn" href="/?layout=kickoff">Zur App (?layout=kickoff)</a>
+    </p>
+
+    <h2>Board-Mock</h2>
+    <div class="board">
+      <div class="col" style="border-top:3px solid var(--cyan)">
+        <span class="chip" style="background:var(--cyan)">Geplant</span>
+        <div class="card" style="--accent:var(--cyan);margin-top:.75rem">
+          <strong>Frühjahrs-Cup</strong>
+          <div style="color:var(--muted);font-size:.8rem;margin-top:.35rem">Kombi · 12.04.</div>
+        </div>
+      </div>
+      <div class="col" style="border-top:3px solid var(--amber)">
+        <span class="chip" style="background:var(--amber)">Laufend</span>
+        <div class="card" style="--accent:var(--amber);margin-top:.75rem">
+          <strong>Abendliga Runde 3</strong>
+          <div style="color:var(--muted);font-size:.8rem;margin-top:.35rem">Liga · heute</div>
+        </div>
+      </div>
+      <div class="col" style="border-top:3px solid var(--lime)">
+        <span class="chip" style="background:var(--lime)">Abgeschlossen</span>
+        <div class="card" style="--accent:var(--lime);margin-top:.75rem">
+          <strong>Winter-Finale</strong>
+          <div style="color:var(--muted);font-size:.8rem;margin-top:.35rem">KO · 02.02.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      Login/Auth bleibt FinalStage-Cyber (unverändert). Dieses Lab ist nur Design-Smoke.
+    </div>
+  </div>
+</body>
+</html>
