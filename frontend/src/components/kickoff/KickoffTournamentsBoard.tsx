@@ -24,6 +24,16 @@ function columnLabel(col: BoardColumn): string {
   return 'Abgeschlossen';
 }
 
+function moveLabel(from: BoardColumn, to: BoardColumn): string {
+  if (from === 'planned' && to === 'running') return '→ Laufend';
+  if (from === 'planned' && to === 'completed') return '→ Abgeschlossen';
+  if (from === 'running' && to === 'planned') return '← Geplant';
+  if (from === 'running' && to === 'completed') return '→ Abgeschlossen';
+  if (from === 'completed' && to === 'running') return '← Laufend';
+  if (from === 'completed' && to === 'planned') return '← Geplant';
+  return `→ ${columnLabel(to)}`;
+}
+
 function modeLabel(mode?: string): string {
   if (mode === 'round_robin') return 'Liga';
   if (mode === 'knockout') return 'KO';
@@ -61,6 +71,7 @@ interface Props {
   onMoveStatus: (tournament: Tournament, next: BoardColumn) => void;
 }
 
+/** K2 Board — Layout an Kickoff-Vorlage (Header, Spaltenköpfe, Kartenaktionen). */
 export default function KickoffTournamentsBoard({
   tournaments,
   locationNames,
@@ -85,24 +96,27 @@ export default function KickoffTournamentsBoard({
     filtered.filter((t) => normalizeStatus(t.status) === col);
 
   return (
-    <div>
-      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
-        <div>
+    <div className="kickoff-board-page">
+      {/* Vorlage: Titel + CTA oben; Unterzeile; Suche + Filter darunter */}
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
+        <div className="min-w-0">
           <h1 className="kickoff-display m-0 text-foreground">Turniere</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Board — Status per Klick verschieben</p>
+          <p className="mt-1 mb-0 text-sm text-muted-foreground">
+            Board – Status per Klick verschieben
+          </p>
         </div>
         {canEdit && (
-          <Button variant="primary" className="kickoff-btn-skew" onClick={onCreate}>
+          <Button variant="primary" className="kickoff-btn-skew shrink-0" onClick={onCreate}>
             <Plus size={20} weight="bold" className="mr-2 align-middle" />
             Neues Turnier
           </Button>
         )}
       </div>
 
-      <div className="flex flex-wrap gap-3 mb-6 items-center">
-        <div className="flex-1 min-w-[220px] relative">
+      <div className="flex flex-wrap gap-3 mb-5 items-center mt-4">
+        <div className="flex-1 min-w-[min(100%,280px)] relative">
           <MagnifyingGlass
-            size={20}
+            size={18}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
           />
           <input
@@ -110,11 +124,12 @@ export default function KickoffTournamentsBoard({
             value={searchTerm}
             onChange={(e) => onSearchTerm(e.target.value)}
             placeholder="Suche…"
-            className="w-full pl-10 pr-3 border border-input bg-background text-foreground"
+            className="w-full pl-10 pr-3"
             aria-label="Turniere suchen"
           />
         </div>
         <FilterPills
+          className="shrink-0"
           ariaLabel="Modus filtern"
           value={modeFilter}
           onChange={onModeFilter}
@@ -137,21 +152,28 @@ export default function KickoffTournamentsBoard({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           {COLUMNS.map((col) => {
             const items = byColumn(col);
             return (
               <section
                 key={col}
                 className={cn(
-                  'kickoff-board-col p-3',
+                  'kickoff-board-col p-2.5',
                   col === 'planned' && 'kickoff-board-col-planned',
                   col === 'running' && 'kickoff-board-col-running',
                   col === 'completed' && 'kickoff-board-col-completed'
                 )}
                 aria-label={columnLabel(col)}
               >
-                <div className="flex items-baseline justify-between mb-3 px-1 gap-2">
+                <div
+                  className={cn(
+                    'kickoff-col-head flex items-baseline justify-between gap-2 mb-3 px-0.5',
+                    col === 'planned' && 'kickoff-col-head-planned',
+                    col === 'running' && 'kickoff-col-head-running',
+                    col === 'completed' && 'kickoff-col-head-completed'
+                  )}
+                >
                   <h2
                     className={cn(
                       'kickoff-col-title',
@@ -162,22 +184,23 @@ export default function KickoffTournamentsBoard({
                   >
                     {columnLabel(col)}
                   </h2>
-                  <span className="text-sm text-muted-foreground font-semibold">{items.length}</span>
+                  <span className="kickoff-col-count">{items.length}</span>
                 </div>
 
-                <div className="space-y-3 min-h-[200px]">
+                <div className="space-y-2.5 min-h-[180px]">
                   {items.length === 0 ? (
-                    <p className="text-xs text-muted-foreground px-1 py-6 text-center border border-dashed border-border">
+                    <p className="text-xs text-muted-foreground px-1 py-5 text-center border border-dashed border-border">
                       Leer
                     </p>
                   ) : (
                     items.map((tournament) => {
                       const statusKey = normalizeStatus(tournament.status);
                       const colKey = statusKey === 'other' ? col : statusKey;
+                      const moveTargets = COLUMNS.filter((c) => c !== colKey);
                       return (
                         <article
                           key={tournament.id}
-                          className="kickoff-card p-3"
+                          className="kickoff-card kickoff-board-card p-2.5"
                           data-status={colKey}
                         >
                           <button
@@ -185,71 +208,69 @@ export default function KickoffTournamentsBoard({
                             className="w-full text-left bg-transparent border-0 p-0 cursor-pointer"
                             onClick={() => onOpen(tournament.id)}
                           >
-                            <h3 className="m-0 mt-1 text-base font-bold text-foreground leading-tight">
+                            <h3 className="m-0 mt-1 text-[0.95rem] font-bold text-foreground leading-tight">
                               {tournament.name}
                             </h3>
-                            <div className="mt-2 text-xs text-muted-foreground leading-relaxed">
+                            <div className="mt-1.5 text-[0.72rem] text-muted-foreground leading-snug">
                               {modeLabel(tournament.mode)}
                               {tournament.start_date ? ` · ${tournament.start_date}` : ''}
                               {tournament.location_id && locationNames[tournament.location_id]
                                 ? ` · ${locationNames[tournament.location_id]}`
                                 : ''}
                             </div>
-                            <div className="mt-2 text-xs text-[var(--fs-text-2)] bg-white/[0.04] px-2 py-1.5">
+                            <div className="mt-2 text-[0.72rem] text-[var(--fs-text-2)] bg-white/[0.04] px-2 py-1">
                               {readinessHint(tournament, colKey)}
                             </div>
                           </button>
 
-                          {canEdit && (
-                            <div className="mt-3 flex flex-wrap gap-1">
-                              {COLUMNS.filter((c) => c !== statusKey).map((target) => (
+                          {canEdit && moveTargets.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-1">
+                              {moveTargets.map((target) => (
                                 <button
                                   key={target}
                                   type="button"
                                   disabled={statusMovingId === tournament.id}
-                                  className="text-[0.65rem] uppercase tracking-wide px-2 py-1 border border-border bg-secondary text-foreground cursor-pointer disabled:opacity-40"
+                                  className="kickoff-move-chip"
                                   onClick={() => onMoveStatus(tournament, target)}
                                   title={`Status → ${columnLabel(target)}`}
                                 >
-                                  → {columnLabel(target)}
+                                  {moveLabel(colKey, target)}
                                 </button>
                               ))}
                             </div>
                           )}
 
-                          <div className="mt-3 flex gap-2 items-center">
+                          <div className="mt-2.5 flex gap-1.5 items-stretch">
                             <Button
                               variant="primary"
-                              size="sm"
-                              className="flex-1 kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                              className="flex-1 kickoff-btn-skew kickoff-btn-sm !min-h-[40px] !h-[40px] !text-[15px]"
                               onClick={() => onOpen(tournament.id)}
                             >
-                              <ArrowSquareOut size={16} className="mr-1" />
+                              <ArrowSquareOut size={15} className="mr-1" />
                               Öffnen
                             </Button>
                             {canEdit && colKey === 'planned' && (
                               <Button
-                                variant="secondary"
-                                size="sm"
-                                className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                                variant="primary"
+                                className="kickoff-btn-skew kickoff-btn-sm !min-h-[40px] !h-[40px] !px-3 !text-[15px]"
                                 onClick={() => onMoveStatus(tournament, 'running')}
                                 disabled={statusMovingId === tournament.id}
                               >
-                                <Play size={14} className="mr-1" weight="fill" />
+                                <Play size={13} className="mr-0.5" weight="fill" />
                                 Start
                               </Button>
                             )}
                             {canEdit && (
-                              <Button
-                                variant="danger"
-                                size="icon"
-                                className="h-[38px] w-[38px] shrink-0"
+                              <button
+                                type="button"
+                                className="kickoff-trash-btn"
+                                aria-label="Löschen"
                                 onClick={() =>
                                   onDelete(tournament.id, tournament.name, tournament.status)
                                 }
                               >
-                                <Trash size={16} />
-                              </Button>
+                                <Trash size={16} weight="bold" />
+                              </button>
                             )}
                           </div>
                         </article>

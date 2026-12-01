@@ -156,12 +156,27 @@
     .col-title.running { color: var(--fs-warn); }
     .col-title.completed { color: var(--primary); }
     .col-count { color: var(--muted-foreground); font-weight: 700; font-size: 0.95rem; }
+    .col-head { border-bottom: 2px solid var(--border); padding-bottom: 0.55rem; }
+    .col-head.planned { border-bottom-color: var(--fs-info); }
+    .col-head.running { border-bottom-color: var(--fs-warn); }
+    .col-head.completed { border-bottom-color: var(--primary); }
+    .move-chip {
+      font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 0.28rem 0.5rem; border: 1px solid var(--border); background: var(--secondary);
+      color: var(--fs-text-2); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    }
+    .trash {
+      width: 40px; min-height: 40px; border: 2px solid var(--destructive);
+      background: rgba(255,46,136,0.12); color: var(--destructive);
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
 
     .board-card {
-      background: var(--card); border: 1px solid var(--border);
+      background: #10141e; border: 1px solid var(--border);
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
-      padding: 0.85rem 0.85rem 0.95rem; position: relative; overflow: hidden;
-      margin-bottom: 0.75rem;
+      padding: 0.7rem 0.75rem 0.8rem; position: relative; overflow: hidden;
+      margin-bottom: 0.65rem;
     }
     .board-card::before {
       content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
@@ -178,7 +193,7 @@
     .card-actions { display: flex; gap: 0.4rem; margin-top: 0.75rem; align-items: center; }
 
     .shell-demo {
-      display: grid; grid-template-columns: 272px 1fr; gap: 0; margin-top: 1rem;
+      display: grid; grid-template-columns: 240px 1fr; gap: 0; margin-top: 1rem;
       border: 1px solid var(--border); min-height: 220px; overflow: hidden;
     }
     @media (max-width: 899px) {
@@ -187,17 +202,16 @@
       .shell-side.drawer-open { display: block; }
     }
     .shell-side {
-      width: 272px; background: rgba(10,12,18,0.96); border-right: 1px solid var(--border);
+      width: 240px; background: rgba(10,12,18,0.98); border-right: 1px solid var(--border);
       padding: 0.75rem;
     }
     .shell-main { padding: 1rem 16px; background: rgba(20,24,36,0.35); }
     .nav-item {
-      display: block; width: 100%; text-align: left; padding: 0.55rem 0.75rem; margin-bottom: 0.25rem;
-      background: transparent; border: 0; color: var(--muted-foreground); cursor: pointer;
-      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-      font: inherit;
+      display: block; width: 100%; text-align: left; padding: 0.55rem 0.65rem; margin-bottom: 0.25rem;
+      background: transparent; border: 0; border-left: 3px solid transparent;
+      color: var(--muted-foreground); cursor: pointer; font: inherit;
     }
-    .nav-item.active { background: rgba(198,255,0,0.14); color: var(--primary); font-weight: 700; }
+    .nav-item.active { background: transparent; color: var(--primary); font-weight: 700; border-left-color: var(--primary); }
     .user-line { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border);
       font-size: 0.8rem; color: var(--muted-foreground); }
 
@@ -301,7 +315,7 @@
     </p>
     <div class="board">
       <section class="col" aria-label="Geplant">
-        <div class="col-head">
+        <div class="col-head planned">
           <h3 class="col-title planned">Geplant</h3>
           <span class="col-count">1</span>
         </div>
@@ -309,15 +323,19 @@
           <h4>Frühjahrs-Cup</h4>
           <div class="meta">Kombi · 12.04.2026 · Halle Nord</div>
           <div class="progress">3 von 4 Schritten bereit</div>
+          <div class="row" style="margin:0.45rem 0 0;gap:0.35rem">
+            <span class="move-chip">→ Laufend</span>
+            <span class="move-chip">→ Abgeschlossen</span>
+          </div>
           <div class="card-actions">
-            <button type="button" class="btn btn-sm">Öffnen</button>
-            <button type="button" class="btn btn-secondary btn-sm">Start</button>
-            <button type="button" class="btn btn-danger btn-sm" aria-label="Löschen">🗑</button>
+            <button type="button" class="btn btn-sm" style="flex:1">Öffnen</button>
+            <button type="button" class="btn btn-sm">Start</button>
+            <button type="button" class="trash" aria-label="Löschen">🗑</button>
           </div>
         </article>
       </section>
       <section class="col" aria-label="Laufend">
-        <div class="col-head">
+        <div class="col-head running">
           <h3 class="col-title running">Laufend</h3>
           <span class="col-count">1</span>
         </div>
@@ -325,14 +343,18 @@
           <h4>Abendliga Runde 3</h4>
           <div class="meta">Liga · heute · Vereinsheim</div>
           <div class="progress">Gruppenphase aktiv</div>
+          <div class="row" style="margin:0.45rem 0 0;gap:0.35rem">
+            <span class="move-chip">← Geplant</span>
+            <span class="move-chip">→ Abgeschlossen</span>
+          </div>
           <div class="card-actions">
-            <button type="button" class="btn btn-sm">Öffnen</button>
-            <button type="button" class="btn btn-danger btn-sm" aria-label="Löschen">🗑</button>
+            <button type="button" class="btn btn-sm" style="flex:1">Öffnen</button>
+            <button type="button" class="trash" aria-label="Löschen">🗑</button>
           </div>
         </article>
       </section>
       <section class="col" aria-label="Abgeschlossen">
-        <div class="col-head">
+        <div class="col-head completed">
           <h3 class="col-title completed">Abgeschlossen</h3>
           <span class="col-count">1</span>
         </div>
@@ -340,9 +362,13 @@
           <h4>Winter-Finale</h4>
           <div class="meta">KO · 02.02.2026 · Arena</div>
           <div class="progress">Sieger: Team Cyan</div>
+          <div class="row" style="margin:0.45rem 0 0;gap:0.35rem">
+            <span class="move-chip">← Laufend</span>
+            <span class="move-chip">← Geplant</span>
+          </div>
           <div class="card-actions">
-            <button type="button" class="btn btn-sm">Öffnen</button>
-            <button type="button" class="btn btn-danger btn-sm" aria-label="Löschen">🗑</button>
+            <button type="button" class="btn btn-sm" style="flex:1">Öffnen</button>
+            <button type="button" class="trash" aria-label="Löschen">🗑</button>
           </div>
         </article>
       </section>
@@ -351,7 +377,7 @@
     <h2>4 · Gerüst (Sidebar 272px · Drawer &lt;900px)</h2>
     <p class="muted" style="font-size:0.85rem;margin:0">
       Sidebar-Reihenfolge Kickoff: <strong style="color:var(--foreground)">Header → Navigation → Angemeldet als</strong>
-      · Breite 272px · unter 900px Drawer mit Menü-Icon.
+      · Breite 240px · Active = linker Lime-Strich · unter 900px Drawer.
     </p>
     <div class="shell-demo">
       <aside class="shell-side" aria-label="Navigation">

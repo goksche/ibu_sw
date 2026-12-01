@@ -53,10 +53,11 @@
   --button-text-info: #0a0c12;
   --button-text-danger: #ffffff;
   --button-text-warning: #0a0c12;
-  --sidebar-bg: rgba(10, 12, 18, 0.96);
-  --sidebar-active-bg: rgba(198, 255, 0, 0.14);
-  --sidebar-hover-bg: rgba(255, 255, 255, 0.05);
-  --sidebar-width: 272px;
+  --sidebar-bg: rgba(10, 12, 18, 0.98);
+  /* Vorlage: Active = linker Lime-Strich, kein Vollflächen-Block */
+  --sidebar-active-bg: transparent;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.04);
+  --sidebar-width: 240px;
   --font-family-base: var(--fs-font-body);
 
   --card-foreground: var(--foreground);
@@ -88,9 +89,8 @@
 
 :root[data-layout="kickoff"] body {
   background:
-    radial-gradient(ellipse 70% 52% at 10% 0%, rgba(25, 227, 255, 0.38), transparent 60%),
-    radial-gradient(ellipse 58% 48% at 92% 88%, rgba(198, 255, 0, 0.28), transparent 58%),
-    radial-gradient(ellipse 40% 35% at 70% 20%, rgba(255, 184, 0, 0.08), transparent 70%),
+    radial-gradient(ellipse 70% 52% at 10% 0%, rgba(25, 227, 255, 0.18), transparent 60%),
+    radial-gradient(ellipse 58% 48% at 92% 88%, rgba(198, 255, 0, 0.12), transparent 58%),
     var(--background);
   color: var(--foreground);
   font-family: var(--fs-font-body);
@@ -102,11 +102,12 @@
   inset: -20%;
   pointer-events: none;
   z-index: -1;
-  opacity: 0.2;
+  /* Vorlage wirkt flacher — Streifen nur dezent */
+  opacity: 0.07;
   background: repeating-linear-gradient(
     -28deg,
     transparent 0 14px,
-    rgba(25, 227, 255, 0.65) 14px 15px,
+    rgba(25, 227, 255, 0.55) 14px 15px,
     transparent 15px 30px
   );
   animation: kickoff-stripe-drift 28s linear infinite;
@@ -190,11 +191,69 @@
   font-size: 1.55rem;
   margin: 0;
   line-height: 1.1;
+  background: none !important;
+  padding: 0 !important;
 }
 
 :root[data-layout="kickoff"] .kickoff-col-title-planned { color: var(--fs-info); }
 :root[data-layout="kickoff"] .kickoff-col-title-running { color: var(--fs-warn); }
 :root[data-layout="kickoff"] .kickoff-col-title-completed { color: var(--primary); }
+
+/* Vorlage: dünne Status-Linie unter Spaltenkopf, kein farbiger Block */
+:root[data-layout="kickoff"] .kickoff-col-head {
+  padding-bottom: 0.55rem;
+  border-bottom: 2px solid var(--border);
+}
+
+:root[data-layout="kickoff"] .kickoff-col-head-planned { border-bottom-color: var(--fs-info); }
+:root[data-layout="kickoff"] .kickoff-col-head-running { border-bottom-color: var(--fs-warn); }
+:root[data-layout="kickoff"] .kickoff-col-head-completed { border-bottom-color: var(--primary); }
+
+:root[data-layout="kickoff"] .kickoff-col-count {
+  color: var(--muted-foreground);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+:root[data-layout="kickoff"] .kickoff-move-chip {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  color: var(--fs-text-2);
+  cursor: pointer;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+:root[data-layout="kickoff"] .kickoff-move-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+:root[data-layout="kickoff"] .kickoff-trash-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-height: 40px;
+  border: 2px solid var(--destructive);
+  background: rgba(255, 46, 136, 0.12);
+  color: var(--destructive);
+  cursor: pointer;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  flex-shrink: 0;
+}
+
+:root[data-layout="kickoff"] .kickoff-trash-btn:hover {
+  background: rgba(255, 46, 136, 0.22);
+}
+
+:root[data-layout="kickoff"] .kickoff-board-card {
+  background: #10141e;
+}
 
 :root[data-layout="kickoff"] .kickoff-btn-skew {
   clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
@@ -225,6 +284,8 @@
   background: var(--sidebar-bg);
   border-right-color: var(--border);
   backdrop-filter: blur(10px);
+  width: var(--sidebar-width) !important;
+  min-width: var(--sidebar-width);
 }
 
 :root[data-layout="kickoff"] .sidebar-brand-mark {
@@ -235,14 +296,18 @@
 }
 
 :root[data-layout="kickoff"] .sidebar-nav-item {
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  clip-path: none;
   border-radius: 0;
+  border-left: 3px solid transparent;
+  padding-left: 0.65rem !important;
 }
 
 :root[data-layout="kickoff"] .sidebar-nav-item.bg-sidebar-active,
 :root[data-layout="kickoff"] .sidebar-nav-item[class*='bg-sidebar-active'] {
-  background: var(--sidebar-active-bg);
-  color: var(--primary);
+  background: transparent !important;
+  color: var(--primary) !important;
+  border-left-color: var(--primary);
+  font-weight: 700;
 }
 
 :root[data-layout="kickoff"] .topbar-shell,
