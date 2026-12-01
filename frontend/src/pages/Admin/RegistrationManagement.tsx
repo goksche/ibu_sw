@@ -5,11 +5,15 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Card, Button, Badge } from '../../components/ui';
 import { registrationService, RegistrationRequest } from '../../services/registrationService';
 import { ArrowLeft, CheckCircle, XCircle, Trash, ClipboardText } from 'phosphor-react';
+import { useIsKickoffLayout } from '../../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner } from '../../components/kickoff';
+import { cn } from '@/lib/utils';
 
 export default function RegistrationManagement() {
   const { isPowerAdmin } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const isKickoff = useIsKickoffLayout();
   const [requests, setRequests] = useState<RegistrationRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -95,37 +99,69 @@ export default function RegistrationManagement() {
   const pendingCount = requests.filter((r) => r.status === 'pending').length;
 
   return (
-    <div className="p-8 max-w-[1000px] mx-auto">
-      <div className="flex justify-between items-center mb-8">
-        <div className="flex items-center gap-3">
-          <ClipboardText size={26} className="text-foreground" />
-          <h1 className="m-0 text-foreground">
-            {t('admin.registrations.title')}
-            {pendingCount > 0 && (
-              <span className="ml-2 text-sm font-normal text-primary">{t('admin.registrations.openCount', { count: pendingCount })}</span>
-            )}
-          </h1>
+    <div className={cn('max-w-[1000px] mx-auto', isKickoff ? 'p-0' : 'p-8')}>
+      {isKickoff ? (
+        <KickoffPageHeader
+          title={t('admin.registrations.title')}
+          subtitle={
+            pendingCount > 0
+              ? t('admin.registrations.openCount', { count: pendingCount })
+              : undefined
+          }
+          actions={
+            <Button
+              variant="secondary"
+              className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+              onClick={() => navigate('/dashboard')}
+            >
+              <ArrowLeft size={18} className="mr-1" />
+              {t('common.back')}
+            </Button>
+          }
+        />
+      ) : (
+        <div className="flex justify-between items-center mb-8">
+          <div className="flex items-center gap-3">
+            <ClipboardText size={26} className="text-foreground" />
+            <h1 className="m-0 text-foreground">
+              {t('admin.registrations.title')}
+              {pendingCount > 0 && (
+                <span className="ml-2 text-sm font-normal text-primary">
+                  {t('admin.registrations.openCount', { count: pendingCount })}
+                </span>
+              )}
+            </h1>
+          </div>
+          <Button variant="secondary" onClick={() => navigate('/dashboard')}>
+            <ArrowLeft size={18} className="mr-2" />
+            {t('common.back')}
+          </Button>
         </div>
-        <Button variant="secondary" onClick={() => navigate('/dashboard')}>
-          <ArrowLeft size={18} className="mr-2" />
-          {t('common.back')}
-        </Button>
-      </div>
+      )}
 
       {error && (
-        <div className="mb-4 p-3 rounded-lg border border-destructive bg-destructive/10 text-destructive text-sm">
+        <StateBanner
+          kind="error"
+          className="mb-4"
+          action={
+            <button
+              type="button"
+              onClick={() => setError('')}
+              className="underline bg-transparent border-none cursor-pointer text-destructive"
+            >
+              {t('admin.registrations.close')}
+            </button>
+          }
+        >
           {error}
-          <button onClick={() => setError('')} className="ml-2 underline bg-transparent border-none cursor-pointer text-destructive">
-            {t('admin.registrations.close')}
-          </button>
-        </div>
+        </StateBanner>
       )}
 
       <Card>
         {loading ? (
-          <div className="p-8 text-center text-muted-foreground">{t('common.loadingShort')}</div>
+          <StateBanner kind="loading">{t('common.loadingShort')}</StateBanner>
         ) : requests.length === 0 ? (
-          <div className="p-8 text-center text-muted-foreground">{t('admin.registrations.noRequests')}</div>
+          <StateBanner kind="empty">{t('admin.registrations.noRequests')}</StateBanner>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

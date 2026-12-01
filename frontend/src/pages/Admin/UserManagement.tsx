@@ -7,6 +7,8 @@ import { User } from '../../types';
 import { authService } from '../../services/authService';
 import { Plus, Pencil, Trash, Users, ArrowLeft } from 'phosphor-react';
 import { cn } from '@/lib/utils';
+import { useIsKickoffLayout } from '../../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner } from '../../components/kickoff';
 
 // UserRole enum for the component
 enum UserRole {
@@ -23,6 +25,7 @@ interface UserFormData {
 export default function UserManagement() {
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
+  const isKickoff = useIsKickoffLayout();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -159,44 +162,67 @@ export default function UserManagement() {
   }
 
   return (
-    <div className="p-8 bg-background min-h-screen text-foreground">
-      <div className="flex justify-between items-center mb-8">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="secondary"
-            onClick={() => navigate('/settings')}
-            className="flex items-center gap-2 py-2 px-4"
-          >
-            <ArrowLeft size={16} />
-            Zurück
-          </Button>
+    <div className={cn('bg-background min-h-screen text-foreground', isKickoff ? 'p-0' : 'p-8')}>
+      {isKickoff ? (
+        <KickoffPageHeader
+          title="Benutzer"
+          subtitle="Rollen und Sperren"
+          actions={
+            <>
+              <Button
+                variant="secondary"
+                className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                onClick={() => navigate('/settings')}
+              >
+                <ArrowLeft size={16} className="mr-1" />
+                Zurück
+              </Button>
+              <Button
+                className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                onClick={startCreate}
+              >
+                <Plus size={16} className="mr-1" />
+                Neuer Benutzer
+              </Button>
+            </>
+          }
+        />
+      ) : (
+        <div className="flex justify-between items-center mb-8">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="secondary"
+              onClick={() => navigate('/settings')}
+              className="flex items-center gap-2 py-2 px-4"
+            >
+              <ArrowLeft size={16} />
+              Zurück
+            </Button>
 
-          <div>
-            <h1 className="m-0 text-foreground flex items-center gap-4">
-              <Users size={32} />
-              Benutzer-Verwaltung
-            </h1>
-            <p className="text-muted-foreground mt-2 mb-0">
-              Verwalten Sie Benutzer und deren Rollen
-              <br />
-              <small className="text-muted-foreground">Änderungen werden in der Datenbank gespeichert</small>
-            </p>
+            <div>
+              <h1 className="m-0 text-foreground flex items-center gap-4">
+                <Users size={32} />
+                Benutzer-Verwaltung
+              </h1>
+              <p className="text-muted-foreground mt-2 mb-0">
+                Verwalten Sie Benutzer und deren Rollen
+                <br />
+                <small className="text-muted-foreground">Änderungen werden in der Datenbank gespeichert</small>
+              </p>
+            </div>
           </div>
-        </div>
 
-        <Button
-          onClick={startCreate}
-          className="flex items-center gap-2"
-        >
-          <Plus size={16} />
-          Neuer Benutzer
-        </Button>
-      </div>
+          <Button onClick={startCreate} className="flex items-center gap-2">
+            <Plus size={16} />
+            Neuer Benutzer
+          </Button>
+        </div>
+      )}
 
       {error && (
-        <div className="p-4 bg-destructive/10 text-destructive rounded-lg border border-destructive mb-4">
+        <StateBanner kind="error" className="mb-4">
           {error}
-        </div>
+        </StateBanner>
       )}
 
       {showForm && (
@@ -261,7 +287,9 @@ export default function UserManagement() {
         <h3 className="text-foreground">Benutzer-Liste</h3>
 
         {loading ? (
-          <p className="text-muted-foreground">Lade Benutzer...</p>
+          <StateBanner kind="loading">Benutzer werden geladen…</StateBanner>
+        ) : users.length === 0 ? (
+          <StateBanner kind="empty">Keine Benutzer gefunden.</StateBanner>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse mt-4">

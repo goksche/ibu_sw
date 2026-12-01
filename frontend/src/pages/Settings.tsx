@@ -11,6 +11,9 @@ import { AppSettings, LiveTickerSlideType } from '../types';
 import { ArrowLeft, Sliders, Users, MapPin, UserGear, ListBullets } from 'phosphor-react';
 import { applyLayoutPreset } from '../utils/layout';
 import { applyFontFamily, FONT_FAMILY_MAP } from '../utils/typography';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner } from '../components/kickoff';
+import { cn } from '@/lib/utils';
 
 const SLIDE_LABELS: Record<LiveTickerSlideType, string> = {
   groups: 'Gruppen',
@@ -21,6 +24,7 @@ const SLIDE_LABELS: Record<LiveTickerSlideType, string> = {
 export default function Settings() {
   const navigate = useNavigate();
   const { isAdmin } = useAuth();
+  const isKickoff = useIsKickoffLayout();
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -102,31 +106,52 @@ export default function Settings() {
   }
 
   if (loading) {
-    return <div className="p-8 text-foreground">Lädt...</div>;
+    return (
+      <div className="p-8">
+        <StateBanner kind="loading">Einstellungen werden geladen…</StateBanner>
+      </div>
+    );
   }
 
   return (
-    <div className="p-8 max-w-[1200px] mx-auto">
-      <div className="flex justify-between items-center mb-8">
-        <div className="flex items-center gap-3">
-          <Sliders size={26} className="text-foreground" />
-          <h1 className="m-0 text-foreground">Einstellungen</h1>
-        </div>
-        <Button variant="secondary" onClick={() => navigate('/dashboard')}>
-          <ArrowLeft size={18} className="mr-2 align-middle" />
-          Zurück
-        </Button>
-      </div>
-
-      {error && (
-        <div className="mb-4 text-destructive">
-          {error}
+    <div className={cn('max-w-[1200px] mx-auto', isKickoff ? 'p-0' : 'p-8')}>
+      {isKickoff ? (
+        <KickoffPageHeader
+          title="Einstellungen"
+          subtitle="Layout, Live Ticker, Platzhalter"
+          actions={
+            <Button
+              variant="secondary"
+              className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+              onClick={() => navigate('/dashboard')}
+            >
+              <ArrowLeft size={18} className="mr-1" />
+              Zurück
+            </Button>
+          }
+        />
+      ) : (
+        <div className="flex justify-between items-center mb-8">
+          <div className="flex items-center gap-3">
+            <Sliders size={26} className="text-foreground" />
+            <h1 className="m-0 text-foreground">Einstellungen</h1>
+          </div>
+          <Button variant="secondary" onClick={() => navigate('/dashboard')}>
+            <ArrowLeft size={18} className="mr-2 align-middle" />
+            Zurück
+          </Button>
         </div>
       )}
+
+      {error && (
+        <StateBanner kind="error" className="mb-4">
+          {error}
+        </StateBanner>
+      )}
       {success && (
-        <div className="mb-4 text-success">
+        <StateBanner kind="success" className="mb-4">
           {success}
-        </div>
+        </StateBanner>
       )}
 
       <div className="grid grid-cols-[2fr_1fr] gap-6">

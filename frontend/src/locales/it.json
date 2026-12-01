@@ -32,18 +32,15 @@
   "common.round": "Turno",
   "common.match": "Partita",
   "common.result": "Risultato",
-
   "common.status.planned": "Pianificato",
   "common.status.running": "In corso",
   "common.status.completed": "Completato",
   "common.status.active": "Attivo",
   "common.status.inactive": "Inattivo",
-
   "common.visibility.public": "Pubblico – visibile a tutti",
   "common.visibility.shared": "Condiviso – solo per utenti invitati",
   "common.visibility.private": "Privato – solo per te",
   "common.visibility.label": "Visibilità",
-
   "common.mode.roundRobin": "Campionato",
   "common.mode.knockout": "Fase a eliminazione diretta",
   "common.mode.combined": "Combinato",
@@ -53,31 +50,26 @@
   "common.mode.groupPhase": "Fase a gironi",
   "common.mode.koPhase": "Fase a eliminazione diretta",
   "common.mode.combi": "Combi",
-
   "common.tieBreaking.wins": "Vittorie",
   "common.tieBreaking.diff": "Differenza",
   "common.tieBreaking.goalsFor": "GF",
   "common.tieBreaking.directEncounter": "Scontro diretto",
   "common.tieBreaking.decisionMatch": "Spareggio",
-
   "common.koStartRound.roundOf32": "Sedicesimi di finale",
   "common.koStartRound.roundOf16": "Ottavi di finale",
   "common.koStartRound.quarterfinal": "Quarti di finale",
   "common.koStartRound.semifinal": "Semifinale",
   "common.koStartRound.final": "Finale",
-
   "common.groupDistribution.random": "Casuale",
   "common.groupDistribution.seeded": "Teste di serie",
   "common.groupDistribution.randomLabel": "Casuale (Random)",
   "common.groupDistribution.seededLabel": "Teste di serie (Seeded)",
   "common.groupDistribution.manualLabel": "Manuale (assegnazione gruppi)",
-
   "common.scoring.points": "Punti",
   "common.scoring.difference": "Differenza",
   "common.scoring.wins": "Vittorie",
   "common.scoring.pointsDistribution": "Distribuzione punti standard: Vittoria 3, Pareggio 1, Sconfitta 0.",
   "common.scoring.points310": "Punti (3/1/0)",
-
   "common.leagueVariant.classic": "Campionato classico (Round Robin)",
   "common.leagueVariant.classicShort": "Classico",
   "common.leagueVariant.double": "Campionato doppio",
@@ -87,14 +79,12 @@
   "common.leagueVariant.classicDesc": "Tutti contro tutti una volta (Round Robin standard)",
   "common.leagueVariant.doubleDesc": "Tutti contro tutti due volte (2x Round Robin)",
   "common.leagueVariant.multipleDesc": "Tutti contro tutti più volte (moltiplicatore configurabile)",
-
   "common.spielfeldAssignment.random": "Piano partite completo (equo) – basato sui turni per tutti i gironi",
   "common.spielfeldAssignment.groupFixed": "Assegnazione fissa per girone – un campo di gioco per girone (impostare nella scheda Gironi)",
   "common.spielfeldAssignment.groupRandom": "Girone casuale – un campo di gioco casuale per girone",
   "common.spielfeldAssignment.fairShort": "Equo (basato sui turni)",
   "common.spielfeldAssignment.fixedShort": "Fisso per girone",
   "common.spielfeldAssignment.randomShort": "Casuale per girone",
-
   "common.table.player": "Giocatore",
   "common.table.games": "PG",
   "common.table.wins": "V",
@@ -108,24 +98,19 @@
   "common.table.tournaments": "T",
   "common.table.goals": "Gol",
   "common.table.winRate": "%",
-
   "common.participants": "Partecipanti",
   "common.tournaments": "Tornei",
   "common.leagues": "Campionati",
   "common.locations": "Sedi di gioco",
   "common.spielfelder": "Campi di gioco",
-
   "common.selectPlaceholder": "-- Seleziona --",
   "common.noTemplate": "-- Nessun modello --",
   "common.noLocation": "— Nessuna sede —",
-
   "common.confirm.delete": "Vuoi davvero eliminare questa voce?",
-
   "common.error.saveFailed": "Salvataggio non riuscito.",
   "common.error.loadFailed": "Impossibile caricare i dati.",
   "common.error.deleteFailed": "Eliminazione non riuscita.",
   "common.error.networkError": "Errore di rete",
-
   "login.title": "Accesso",
   "login.appName": "FinalStage.ch",
   "login.appDescription": "Gestione tornei",
@@ -140,7 +125,6 @@
   "login.networkError": "Server non raggiungibile. In sviluppo viene usato un backend di fallback se quello locale (porta 8000) è spento. Controlla la rete e che \"npm run dev\" sia in esecuzione.",
   "login.invalidCode": "Codice non valido o scaduto",
   "login.noAccount": "Non hai un account? Registrati",
-
   "register.title": "Registrazione",
   "register.firstName": "Nome",
   "register.lastName": "Cognome",
@@ -161,7 +145,6 @@
   "register.notificationMessage": "Riceverai una notifica via e-mail non appena il tuo account sarà attivato.",
   "register.goToLogin": "Vai al login",
   "register.alreadyAccount": "Hai già un account? Accedi",
-
   "dashboard.title": "Dashboard",
   "dashboard.welcome": "Benvenuto su FinalStage.ch — Versione {{version}}",
   "dashboard.tournamentsTotal": "Tornei totali",
@@ -174,7 +157,6 @@
   "dashboard.quickAccess": "Accesso rapido",
   "dashboard.locations": "Sedi di gioco",
   "dashboard.participants": "Partecipanti",
-
   "tournament.create.title": "Crea nuovo torneo",
   "tournament.create.name": "Nome torneo *",
   "tournament.create.description": "Descrizione",
@@ -256,7 +238,6 @@
   "tournament.create.currentSettings": "Impostazioni attuali",
   "tournament.create.noGroupPhase": "Nessuna fase a gironi attiva.",
   "tournament.create.noKoPhase": "Nessuna fase a eliminazione diretta attiva.",
-
   "tournament.edit.title": "Modifica torneo",
   "tournament.edit.loading": "Caricamento torneo...",
   "tournament.edit.invalidId": "ID torneo non valido",
@@ -273,7 +254,6 @@
   "tournament.edit.currentMode": "Modalità attuale: {{mode}}",
   "tournament.edit.drawChangeHint": "In caso di modifica del tipo di sorteggio, il tabellone eliminazione diretta potrebbe dover essere rigenerato (Partite → Eliminazione diretta).",
   "tournament.edit.manualPairingsKO": "Gli accoppiamenti vengono definiti manualmente nella sezione \"Partite\" / \"Eliminazione diretta\" del torneo (Salva il turno 1, poi il turno 2, …).",
-
   "tournament.detail.notFound": "Torneo non trovato.",
   "tournament.detail.edit": "Modifica",
   "tournament.detail.duplicate": "Duplica",
@@ -302,7 +282,6 @@
   "tournament.detail.deletePasswordError": "Password richiesta o errata. Inserisci la password 414141.",
   "tournament.detail.deleteError": "Errore nell'eliminazione del torneo",
   "tournament.detail.deleting": "Eliminazione in corso...",
-
   "tournament.participants.title": "Gestione partecipanti",
   "tournament.participants.count": "Partecipanti del torneo ({{count}})",
   "tournament.participants.add": "+ Aggiungi partecipante",
@@ -336,7 +315,6 @@
   "tournament.participants.seedingGroupsLocked": "I gironi esistono già — le teste di serie si possono modificare solo prima della generazione dei gironi.",
   "tournament.participants.seedingHiddenReasonDistribution": "La colonna « Testa di serie » e il salvataggio compaiono solo se l’estrazione gruppi è « Testa di serie ». Valore salvato: {{distribution}}. Modifica in Modifica.",
   "tournament.participants.seedingBlockedNeedTwoGroups": "L’estrazione è « Testa di serie », ma sono configurati solo {{count}} gruppo/i. Le teste di serie sono disponibili da due gruppi in su. Imposta almeno 2 gruppi in Modifica.",
-
   "tournament.groups.title": "Gestione gironi",
   "tournament.groups.count": "Gironi ({{count}})",
   "tournament.groups.noGroupPhase": "Questo torneo non ha una fase a gironi configurata.",
@@ -369,7 +347,6 @@
   "tournament.groups.roundRobinSuccess": "Round Robin generato con successo!\nGironi: {{groups}}\nPartite: {{matches}}",
   "tournament.groups.spielfeldReadonlyHint": "Solo gli utenti con permesso di modifica possono cambiare il campo per gruppo.",
   "tournament.groups.roundRobinError": "Errore nella generazione delle partite",
-
   "tournament.matches.title": "Partite e risultati",
   "tournament.matches.selectGroup": "Seleziona girone",
   "tournament.matches.groupLabel": "Girone: {{name}}",
@@ -382,7 +359,6 @@
   "tournament.matches.player2": "Giocatore 2",
   "tournament.matches.action": "Azione",
   "tournament.matches.saveError": "Errore nel salvataggio del risultato",
-
   "tournament.mode.roundRobin.title": "Campionato",
   "tournament.mode.roundRobin.description": "Campionato con gironi (opzionale) - NESSUNA fase a eliminazione diretta.",
   "tournament.mode.roundRobin.features.allPlay": "Tutti i partecipanti giocano l'uno contro l'altro",
@@ -410,7 +386,6 @@
   "tournament.mode.combined.features.phase2": "Fase 2: Fase a eliminazione diretta con finale",
   "tournament.mode.combined.features.bronze": "Partita per il 3° posto disponibile",
   "tournament.mode.combined.features.suitable": "Adatto per grandi tornei con molti partecipanti",
-
   "tournament.ko.structure.singleElimination": "Eliminazione singola (Single Elimination)",
   "tournament.ko.structure.singleEliminationDesc": "Principio: 1 sconfitta = eliminato. Rapido e semplice. Il perdente di ogni partita viene eliminato immediatamente. Supporta bye se il numero di partecipanti non è una potenza di 2. Partita per il 3° posto configurabile opzionalmente.",
   "tournament.ko.structure.singleEliminationWithThird": "Eliminazione singola con partita per il 3° posto (finale bronzo)",
@@ -438,7 +413,6 @@
   "tournament.ko.structure.singleEliminationWithRankingShort": "Eliminazione + classifica",
   "tournament.ko.structure.consolationBracketShort": "Torneo di consolazione",
   "tournament.ko.structure.doubleEliminationShort": "Doppia eliminazione",
-
   "tournament.ko.draw.fullRandom": "Sorteggio completamente casuale",
   "tournament.ko.draw.fullRandomDesc": "Tutti i partecipanti vengono accoppiati casualmente. Nessuna preselezione o regole di seeding. Chiunque può affrontare chiunque.",
   "tournament.ko.draw.fullRandomQualifiedDesc": "Tutti i partecipanti qualificati vengono accoppiati casualmente, indipendentemente dalla posizione nel girone o dalla prestazione nella fase a gironi.",
@@ -462,18 +436,15 @@
   "tournament.ko.draw.potSystemShort": "Sistema a urne",
   "tournament.ko.draw.manualShort": "Manuale",
   "tournament.ko.draw.overallSeedingShort": "Seeding generale",
-
   "tournament.ko.drawMode.randomFirst": "a) Primo turno casuale, poi tabellone fisso",
   "tournament.ko.drawMode.randomFirstDesc": "Il primo turno di eliminazione viene sorteggiato. Da quel momento il tabellone resta fisso (flusso bracket classico).",
   "tournament.ko.drawMode.randomEachRound": "b) Ogni turno sorteggiato di nuovo",
   "tournament.ko.drawMode.randomEachRoundDesc": "Dopo ogni turno i vincitori vengono risorteggiati. Finale senza ulteriore sorteggio.",
   "tournament.ko.drawMode.predefinedSlots": "c) Tabellone fisso con nomi degli slot",
   "tournament.ko.drawMode.predefinedSlotsDesc": "Il tabellone è fisso dall'inizio. I turni successivi mostrano solo i nomi degli slot finché i qualificati non sono definiti.",
-
   "tournament.ko.thirdPlaceMatch": "Partita per il 3° posto",
   "tournament.ko.noSameGroup": "Nessun accoppiamento dallo stesso girone",
   "tournament.ko.noSamePosition": "Nessuna stessa posizione",
-
   "tournament.overview.groups": "Gironi: {{count}}",
   "tournament.overview.participantsPerGroup": "Partecipanti per girone: {{count}}",
   "tournament.overview.distribution": "Distribuzione: {{label}}",
@@ -483,7 +454,6 @@
   "tournament.overview.koSize": "Dimensione iniziale eliminazione: {{size}}",
   "tournament.overview.structure": "Struttura: {{label}}",
   "tournament.overview.draw": "Sorteggio: {{label}}",
-
   "league.create.title": "Crea nuovo campionato",
   "league.create.step1": "1. Dati di base",
   "league.create.namePlaceholder": "Nome del campionato",
@@ -543,7 +513,6 @@
   "league.create.submitting": "Salvataggio...",
   "league.create.error": "Errore nella creazione del campionato",
   "league.create.koSelectLabel": "-- Seleziona --",
-
   "league.edit.title": "Modifica campionato",
   "league.edit.loading": "Caricamento in corso...",
   "league.edit.notFound": "Campionato non trovato.",
@@ -565,7 +534,6 @@
   "league.edit.submitting": "Salvataggio...",
   "league.edit.error": "Errore nel salvataggio",
   "league.edit.topPlacementsLabel": "Top piazzamenti",
-
   "league.detail.notFound": "Campionato non trovato.",
   "league.detail.loadError": "Impossibile caricare il campionato.",
   "league.detail.deleteConfirm": "Eliminare davvero il campionato \"{{name}}\"?",
@@ -588,7 +556,6 @@
   "league.detail.noTournaments": "Nessun torneo assegnato",
   "league.detail.participantsCount": "Partecipanti ({{count}})",
   "league.detail.noParticipants": "Nessun partecipante assegnato",
-
   "leagues.title": "Campionati / Leghe",
   "leagues.newLeague": "Nuovo campionato",
   "leagues.noLeagues": "Nessun campionato trovato.",
@@ -596,7 +563,6 @@
   "leagues.tournamentCount": "{{count}} tornei",
   "leagues.statusLabels.liga": "Campionato",
   "leagues.statusLabels.masters": "Masters",
-
   "participants.title": "Gestione partecipanti",
   "participants.newParticipant": "Nuovo partecipante",
   "participants.editParticipant": "Modifica partecipante",
@@ -626,7 +592,6 @@
   "participants.saveError": "Errore nel salvataggio del partecipante",
   "participants.deleteConfirm": "Vuoi davvero eliminare questo partecipante?",
   "participants.deleteError": "Errore nell'eliminazione del partecipante",
-
   "locations.title": "Sedi di gioco / Locations",
   "locations.newLocation": "Nuova sede di gioco",
   "locations.noLocations": "Nessuna sede di gioco trovata.",
@@ -651,7 +616,6 @@
   "locations.detail.saveSpielfeldError": "Impossibile salvare il campo di gioco.",
   "locations.detail.deleteSpielfeldConfirm": "Eliminare il campo di gioco \"{{name}}\"?",
   "locations.detail.deleteSpielfeldError": "Impossibile eliminare il campo di gioco.",
-
   "settings.title": "Impostazioni",
   "settings.mySettings": "Le mie impostazioni",
   "settings.display": "Aspetto",
@@ -693,14 +657,12 @@
   "settings.slides.groups": "Gironi",
   "settings.slides.qualification": "Qualificazione",
   "settings.slides.ko": "Eliminazione diretta",
-
   "profile.title": "Profilo",
   "profile.notAvailable": "Profilo non disponibile",
   "profile.notAvailableDesc": "Questo profilo è privato o non esiste.",
   "profile.unnamed": "Senza nome",
   "profile.aboutMe": "Chi sono",
   "profile.loadError": "Profilo non trovato o privato.",
-
   "profile.edit.title": "Il mio profilo",
   "profile.edit.avatar": "Immagine profilo",
   "profile.edit.uploadImage": "Carica immagine",
@@ -731,7 +693,6 @@
   "profile.edit.unlinkSuccess": "Collegamento rimosso.",
   "profile.edit.unlinkError": "Rimozione non riuscita.",
   "profile.edit.unlink": "Rimuovi",
-
   "statistics.title": "Statistiche",
   "statistics.subtitle": "Analisi e classifiche",
   "statistics.period": "Periodo:",
@@ -776,7 +737,6 @@
   "statistics.miniStat.losses": "Sconfitte",
   "statistics.miniStat.goals": "Gol",
   "statistics.miniStat.diff": "Differenza",
-
   "liveTicker.title": "Live Ticker",
   "liveTicker.loading": "Caricamento...",
   "liveTicker.noData": "Nessun dato disponibile.",
@@ -811,14 +771,12 @@
   "liveTicker.completelyTied": "Completamente identici!",
   "liveTicker.decisionMatchWinner": "Vincitore dello spareggio",
   "liveTicker.tieGroupSize": "Parità con {{count}} partecipanti",
-
   "platform.title": "Dashboard",
   "platform.welcome": "Benvenuto, {{username}}!",
   "platform.availableApps": "App disponibili",
   "platform.noApps": "Nessuna app disponibile.",
   "platform.admin": "Admin",
   "platform.logout": "Logout",
-
   "admin.users.title": "Gestione utenti",
   "admin.users.subtitle": "Gestisci utenti e i loro ruoli",
   "admin.users.dbNote": "Le modifiche vengono salvate nel database",
@@ -843,7 +801,6 @@
   "admin.users.table.status": "Stato",
   "admin.users.table.created": "Creato",
   "admin.users.table.actions": "Azioni",
-
   "admin.registrations.title": "Registrazioni",
   "admin.registrations.openCount": "({{count}} aperte)",
   "admin.registrations.loading": "Caricamento...",
@@ -873,7 +830,6 @@
   "admin.registrations.status.rejected": "Rifiutata",
   "admin.registrations.status.emailNotVerified": "E-mail non verificata",
   "admin.registrations.status.pendingApproval": "In attesa di approvazione",
-
   "admin.logs.title": "Log",
   "admin.logs.accessDenied": "Accesso negato",
   "admin.logs.noPermission": "Non hai i permessi per questa pagina.",
@@ -903,13 +859,11 @@
   "admin.logs.table.action": "Azione",
   "admin.logs.resultOk": "OK",
   "admin.logs.resultError": "Errore",
-
   "admin.apps.title": "Gestione app",
   "admin.apps.newApp": "Nuova app",
   "admin.apps.edit": "Modifica",
   "admin.apps.delete": "Elimina",
   "admin.apps.status": "Stato: {{status}}",
-
   "sidebar.brandName": "FinalStage.ch",
   "sidebar.brandSubtitle": "Gestione tornei",
   "sidebar.dashboard": "Dashboard",
@@ -928,7 +882,6 @@
   "sidebar.collapse": "Comprimi",
   "sidebar.expand": "Espandi barra laterale",
   "sidebar.collapseTitle": "Comprimi barra laterale",
-
   "feedback.pageTitle": "Invia feedback o segnala un problema",
   "feedback.pageIntro": "Descrivi il problema o il suggerimento. URL, versione app e browser vengono aggiunti automaticamente.",
   "feedback.type": "Tipo",
@@ -959,9 +912,7 @@
   "feedback.widgetClose": "Chiudi",
   "header.brandSubtitle": "Gestione tornei",
   "header.logout": "Logout",
-
   "footer.allRightsReserved": "Tutti i diritti riservati.",
-
   "comments.title": "Commenti",
   "comments.titleCount": "Commenti ({{count}})",
   "comments.loading": "Caricamento in corso...",
@@ -969,18 +920,15 @@
   "comments.placeholder": "Scrivi un commento...",
   "comments.deleted": "[Commento eliminato]",
   "comments.deleteTitle": "Elimina",
-
   "comments.time.justNow": "proprio ora",
   "comments.time.minutesAgo": "{{count}} min. fa",
   "comments.time.hoursAgo": "{{count}} ore fa",
   "comments.time.daysAgo_one": "{{count}} giorno fa",
   "comments.time.daysAgo_other": "{{count}} giorni fa",
-
   "comments.reactions.like": "Mi piace",
   "comments.reactions.fire": "Fuoco",
   "comments.reactions.trophy": "Trofeo",
   "comments.reactions.laugh": "Risata",
-
   "sharing.title": "Visibilità e condivisione",
   "sharing.public": "Pubblico",
   "sharing.publicDesc": "Visibile a tutti",
@@ -997,14 +945,12 @@
   "sharing.visibilityError": "Errore nella modifica della visibilità.",
   "sharing.shareError": "Errore nella condivisione.",
   "sharing.removeError": "Errore nella rimozione.",
-
   "participantMatch.title": "Partecipante trovato",
   "participantMatch.description": "Abbiamo trovato un partecipante con il tuo indirizzo e-mail:",
   "participantMatch.linkPrompt": "Vuoi collegare il tuo profilo a questo partecipante? Le tue statistiche dei tornei verranno associate al tuo profilo.",
   "participantMatch.decline": "No, grazie",
   "participantMatch.linking": "Collegamento...",
   "participantMatch.accept": "Sì, collega",
-
   "tournaments.title": "Tornei",
   "tournaments.newTournament": "Nuovo torneo",
   "tournaments.searchPlaceholder": "Cerca tornei...",
@@ -1027,7 +973,6 @@
   "tournaments.duplicateError": "Impossibile duplicare il torneo.",
   "tournaments.export": "Esporta (JSON)",
   "tournaments.exportError": "Esportazione non riuscita.",
-
   "tournament.tables.selectParticipants": "Seleziona esattamente {{count}} partecipanti.",
   "tournament.tables.resetError": "Errore nel ripristino",
   "tournament.tables.basisPerGroup": "Base per girone: {{count}}",
@@ -1047,7 +992,6 @@
   "tournament.tables.groupsCreated": "Gironi creati",
   "tournament.tables.qualified": "Qualificato",
   "tournament.tables.decisionMatchWinner": "Vincitore dello spareggio",
-
   "tournament.matchesContent.spielfeldSaveError": "Errore nel salvataggio del campo di gioco",
   "tournament.matchesContent.resultSaveError": "Errore nel salvataggio del risultato",
   "tournament.matchesContent.deleteDecisionConfirm": "Eliminare davvero tutti gli spareggi?",
@@ -1066,10 +1010,10 @@
   "tournament.matchesContent.winnerOfRound": "Vincitore del turno {{round}}",
   "tournament.matchesContent.drawInProgress": "Sorteggio in corso...",
   "tournament.matchesContent.drawRound": "Sorteggiare turno {{round}}",
-
   "tournament.koBracket.edit": "Modifica",
   "tournament.koBracket.enter": "Inserisci",
   "tournament.koBracket.tournament": "Torneo:",
-
-  "app.loading": "Caricamento..."
+  "app.loading": "Caricamento...",
+  "dashboard.spielFieldLead": "Il",
+  "dashboard.spielFieldAccent": "Campo"
 }

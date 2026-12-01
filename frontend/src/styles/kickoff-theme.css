@@ -53,10 +53,13 @@
   --button-text-info: #0a0c12;
   --button-text-danger: #ffffff;
   --button-text-warning: #0a0c12;
-  --sidebar-bg: rgba(10, 12, 18, 0.96);
-  --sidebar-active-bg: rgba(198, 255, 0, 0.14);
-  --sidebar-hover-bg: rgba(255, 255, 255, 0.05);
+  --sidebar-bg: #0D1018;
+  /* Prototyp: Active = VOLL lime (siehe kickoff-reference .fs-nav) */
+  --sidebar-active-bg: #C6FF00;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.04);
   --sidebar-width: 272px;
+  --fs-surface-0: #0D1018;
+  --topbar-height: 72px;
   --font-family-base: var(--fs-font-body);
 
   --card-foreground: var(--foreground);
@@ -86,30 +89,56 @@
   100% { transform: translate3d(48px, 48px, 0); }
 }
 
+/* Runde 2: Muster auf .fs-root (fixed); body nur Basis; Zwischenwrapper transparent */
 :root[data-layout="kickoff"] body {
-  background:
-    radial-gradient(ellipse 70% 52% at 10% 0%, rgba(25, 227, 255, 0.38), transparent 60%),
-    radial-gradient(ellipse 58% 48% at 92% 88%, rgba(198, 255, 0, 0.28), transparent 58%),
-    radial-gradient(ellipse 40% 35% at 70% 20%, rgba(255, 184, 0, 0.08), transparent 70%),
-    var(--background);
+  background: #0A0C12;
   color: var(--foreground);
   font-family: var(--fs-font-body);
 }
 
 :root[data-layout="kickoff"] body::before {
-  content: '';
-  position: fixed;
-  inset: -20%;
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.2;
-  background: repeating-linear-gradient(
-    -28deg,
-    transparent 0 14px,
-    rgba(25, 227, 255, 0.65) 14px 15px,
-    transparent 15px 30px
-  );
-  animation: kickoff-stripe-drift 28s linear infinite;
+  display: none;
+}
+
+:root[data-layout="kickoff"] .fs-root {
+  /* App-Shell bleibt Flex (fixed Sidebar); Hintergrund 1:1 aus Referenz */
+  display: flex;
+  flex-direction: column;
+  grid-template-columns: unset;
+  background:
+    radial-gradient(900px 520px at 88% -8%, rgba(198, 255, 0, 0.12), transparent 60%),
+    radial-gradient(700px 420px at 20% 60%, rgba(25, 227, 255, 0.07), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 22px),
+    #0A0C12;
+  background-attachment: fixed;
+}
+
+:root[data-layout="kickoff"] .kickoff-shell,
+:root[data-layout="kickoff"] .kickoff-main,
+:root[data-layout="kickoff"] .fs-content,
+:root[data-layout="kickoff"] .fs-main,
+:root[data-layout="kickoff"] main,
+:root[data-layout="kickoff"] footer {
+  background: transparent !important;
+}
+
+:root[data-layout="kickoff"] .fs-aside,
+:root[data-layout="kickoff"] .sidebar-shell {
+  background: #0D1018 !important;
+}
+
+:root[data-layout="kickoff"] .fs-top,
+:root[data-layout="kickoff"] .topbar-shell {
+  background: rgba(10, 12, 18, 0.88) !important;
+}
+
+:root[data-layout="kickoff"] .fs-pill,
+:root[data-layout="kickoff"] .fs-btn,
+:root[data-layout="kickoff"] .fs-btn-p,
+:root[data-layout="kickoff"] .fs-btn-s,
+:root[data-layout="kickoff"] .fs-mini,
+:root[data-layout="kickoff"] .fs-chip {
+  border-radius: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -128,7 +157,16 @@
 }
 
 :root[data-layout="kickoff"] h1.kickoff-display {
-  font-size: clamp(38px, 4vw, 54px);
+  font-size: 76px;
+  line-height: 0.92;
+}
+
+@media (max-width: 900px) {
+  :root[data-layout="kickoff"] h1.kickoff-display,
+  :root[data-layout="kickoff"] .fs-h1 {
+    font-size: clamp(38px, 12vw, 54px) !important;
+    line-height: 0.95;
+  }
 }
 
 :root[data-layout="kickoff"] .kickoff-card {
@@ -187,14 +225,206 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  font-size: 1.55rem;
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
   margin: 0;
   line-height: 1.1;
+  background: none !important;
+  padding: 0 !important;
 }
 
 :root[data-layout="kickoff"] .kickoff-col-title-planned { color: var(--fs-info); }
 :root[data-layout="kickoff"] .kickoff-col-title-running { color: var(--fs-warn); }
 :root[data-layout="kickoff"] .kickoff-col-title-completed { color: var(--primary); }
+
+/* Vorlage: dünne Status-Linie unter Spaltenkopf — kein farbiger Block */
+:root[data-layout="kickoff"] .kickoff-col-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.15rem 0.55rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 2px solid var(--border);
+}
+
+:root[data-layout="kickoff"] .kickoff-col-head-planned { border-bottom-color: var(--fs-info); }
+:root[data-layout="kickoff"] .kickoff-col-head-running { border-bottom-color: var(--fs-warn); }
+:root[data-layout="kickoff"] .kickoff-col-head-completed { border-bottom-color: var(--primary); }
+
+:root[data-layout="kickoff"] .kickoff-col-count {
+  color: var(--muted-foreground);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-sub {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+:root[data-layout="kickoff"] .kickoff-board-col {
+  background: rgba(30, 36, 51, 0.4);
+  border: 1px solid var(--border);
+  min-height: 280px;
+  padding: 0.75rem 0.7rem 0.85rem;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-col-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 160px;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-empty {
+  margin: 0;
+  padding: 1.25rem 0.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  border: 1px dashed var(--border);
+}
+
+:root[data-layout="kickoff"] .kickoff-board-card {
+  background: var(--card);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-card-body {
+  padding: 0.7rem 0.75rem 0.45rem;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-card-hit {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-card-title {
+  margin: 0.35rem 0 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--foreground);
+  line-height: 1.25;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-card-meta {
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+:root[data-layout="kickoff"] .kickoff-board-card-progress {
+  margin-top: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--fs-text-2);
+  padding: 0.35rem 0.5rem;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-layout="kickoff"] .kickoff-board-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+}
+
+:root[data-layout="kickoff"] .kickoff-move-chip {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  color: var(--fs-text-2);
+  cursor: pointer;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+:root[data-layout="kickoff"] .kickoff-move-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-card-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  padding: 0.55rem 0.65rem 0.7rem;
+  margin-top: auto;
+}
+
+:root[data-layout="kickoff"] .kickoff-board-open {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  cursor: pointer;
+  background: var(--primary);
+  color: #0a0c12;
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+:root[data-layout="kickoff"] .kickoff-board-open:hover {
+  filter: brightness(1.05);
+}
+
+:root[data-layout="kickoff"] .kickoff-board-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 40px;
+  padding: 0 0.85rem;
+  border: 2px solid var(--border);
+  background: var(--secondary);
+  color: var(--foreground);
+  cursor: pointer;
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+:root[data-layout="kickoff"] .kickoff-board-start:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+:root[data-layout="kickoff"] .kickoff-trash-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-height: 40px;
+  border: 0;
+  background: var(--destructive);
+  color: #fff;
+  cursor: pointer;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  flex-shrink: 0;
+}
+
+:root[data-layout="kickoff"] .kickoff-trash-btn:hover {
+  filter: brightness(1.08);
+}
 
 :root[data-layout="kickoff"] .kickoff-btn-skew {
   clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
@@ -225,6 +455,8 @@
   background: var(--sidebar-bg);
   border-right-color: var(--border);
   backdrop-filter: blur(10px);
+  width: var(--sidebar-width) !important;
+  min-width: var(--sidebar-width);
 }
 
 :root[data-layout="kickoff"] .sidebar-brand-mark {
@@ -235,14 +467,13 @@
 }
 
 :root[data-layout="kickoff"] .sidebar-nav-item {
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   border-radius: 0;
 }
 
-:root[data-layout="kickoff"] .sidebar-nav-item.bg-sidebar-active,
-:root[data-layout="kickoff"] .sidebar-nav-item[class*='bg-sidebar-active'] {
-  background: var(--sidebar-active-bg);
-  color: var(--primary);
+:root[data-layout="kickoff"] .sidebar-nav-item[aria-current='page'] {
+  background: #C6FF00 !important;
+  color: #0A0C12 !important;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
 }
 
 :root[data-layout="kickoff"] .topbar-shell,
@@ -266,10 +497,20 @@
 :root[data-layout="kickoff"] select {
   border-width: 2px !important;
   border-color: var(--border) !important;
-  background-color: var(--secondary) !important;
+  background-color: #0A0C12 !important;
   color: var(--foreground) !important;
   min-height: 48px;
   border-radius: 0 !important;
+  font-size: 16px;
+}
+
+:root[data-layout="kickoff"] .fs-search input {
+  border: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
 }
 
 :root[data-layout="kickoff"] input:focus-visible,
@@ -278,12 +519,6 @@
   border-color: var(--primary) !important;
   box-shadow: 0 0 0 3px rgba(25, 227, 255, 0.45);
   outline: none;
-}
-
-:root[data-layout="kickoff"] .kickoff-board-col {
-  background: rgba(30, 36, 51, 0.45);
-  border: 1px solid var(--border);
-  min-height: 320px;
 }
 
 /* Spaltenrahmen ohne zweiten Status-Streifen — Farbe sitzt auf der Karte */
@@ -304,5 +539,128 @@
   :root[data-layout="kickoff"] .kickoff-main > main {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
+  }
+}
+
+/* ---- Global page chrome (alle Unterseiten unter Kickoff) ---- */
+
+:root[data-layout="kickoff"] main h2.text-2xl,
+:root[data-layout="kickoff"] main h2.font-semibold,
+:root[data-layout="kickoff"] main > div > h2:first-child {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.05;
+}
+
+:root[data-layout="kickoff"] main h3.text-lg {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+:root[data-layout="kickoff"] .bg-card,
+:root[data-layout="kickoff"] [class*='rounded-lg'].border {
+  background: var(--card);
+  border-color: var(--border);
+}
+
+:root[data-layout="kickoff"] table,
+:root[data-layout="kickoff"] .kickoff-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+:root[data-layout="kickoff"] table th,
+:root[data-layout="kickoff"] .kickoff-table th {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+:root[data-layout="kickoff"] table td,
+:root[data-layout="kickoff"] .kickoff-table td {
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+:root[data-layout="kickoff"] .overflow-x-auto {
+  border: 1px solid var(--border);
+}
+
+/* Tabs (Turnier-Detail Reiter) */
+:root[data-layout="kickoff"] [role='tablist'] {
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.35rem;
+}
+
+:root[data-layout="kickoff"] [role='tab'] {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  border-radius: 0 !important;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 0.75rem;
+  min-height: 40px;
+}
+
+:root[data-layout="kickoff"] [role='tab'][data-state='active'] {
+  background: rgba(198, 255, 0, 0.16) !important;
+  color: var(--primary) !important;
+}
+
+/* Dialoge: Overlay ~82 %, Kickoff-Clip */
+:root[data-layout="kickoff"] [data-radix-dialog-overlay],
+:root[data-layout="kickoff"] .fixed.inset-0.z-50.bg-black\/70 {
+  background: rgba(0, 0, 0, 0.82) !important;
+}
+
+:root[data-layout="kickoff"] [role='dialog'] {
+  background: var(--card) !important;
+  border: 2px solid var(--border) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+
+/* Filter pills */
+:root[data-layout="kickoff"] .kickoff-filter-pill {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  border-radius: 0;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+:root[data-layout="kickoff"] button:disabled,
+:root[data-layout="kickoff"] .kickoff-btn-skew:disabled {
+  opacity: 0.4;
+}
+
+/* Primary buttons default skew under kickoff (opt-in class preferred) */
+:root[data-layout="kickoff"] button.kickoff-btn-skew {
+  min-height: 48px;
+}
+
+/* Live Ticker fullscreen inherits kickoff tokens when preset active */
+:root[data-layout="kickoff"] .live-ticker-root,
+html[data-layout='kickoff'] body:has(.live-ticker-root) {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Motion */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-layout="kickoff"] * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

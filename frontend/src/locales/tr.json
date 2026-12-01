@@ -32,18 +32,15 @@
   "common.round": "Tur",
   "common.match": "Maç",
   "common.result": "Sonuç",
-
   "common.status.planned": "Planlanan",
   "common.status.running": "Devam Eden",
   "common.status.completed": "Tamamlanan",
   "common.status.active": "Aktif",
   "common.status.inactive": "Pasif",
-
   "common.visibility.public": "Herkese Açık – herkes görebilir",
   "common.visibility.shared": "Paylaşımlı – yalnızca davet edilen kullanıcılar",
   "common.visibility.private": "Gizli – yalnızca sen",
   "common.visibility.label": "Görünürlük",
-
   "common.mode.roundRobin": "Lig",
   "common.mode.knockout": "Eleme Turu",
   "common.mode.combined": "Kombine",
@@ -53,31 +50,26 @@
   "common.mode.groupPhase": "Grup Aşaması",
   "common.mode.koPhase": "Eleme Turu",
   "common.mode.combi": "Kombi",
-
   "common.tieBreaking.wins": "Galibiyet",
   "common.tieBreaking.diff": "Fark",
   "common.tieBreaking.goalsFor": "AG",
   "common.tieBreaking.directEncounter": "Karşılıklı Sonuç",
   "common.tieBreaking.decisionMatch": "Karar Maçı",
-
   "common.koStartRound.roundOf32": "Son 32 Turu",
   "common.koStartRound.roundOf16": "Son 16 Turu",
   "common.koStartRound.quarterfinal": "Çeyrek Final",
   "common.koStartRound.semifinal": "Yarı Final",
   "common.koStartRound.final": "Final",
-
   "common.groupDistribution.random": "Rastgele",
   "common.groupDistribution.seeded": "Seribaşı",
   "common.groupDistribution.randomLabel": "Rastgele (Random)",
   "common.groupDistribution.seededLabel": "Seribaşı (Seeded)",
   "common.groupDistribution.manualLabel": "Manuel (grup ataması)",
-
   "common.scoring.points": "Puan",
   "common.scoring.difference": "Fark",
   "common.scoring.wins": "Galibiyet",
   "common.scoring.pointsDistribution": "Standart puan dağılımı: Galibiyet 3, Beraberlik 1, Mağlubiyet 0.",
   "common.scoring.points310": "Puan (3/1/0)",
-
   "common.leagueVariant.classic": "Klasik Lig (Round Robin)",
   "common.leagueVariant.classicShort": "Klasik",
   "common.leagueVariant.double": "Çift Devreli Lig",
@@ -87,14 +79,12 @@
   "common.leagueVariant.classicDesc": "Herkes birbirine karşı bir kez (Standart Round Robin)",
   "common.leagueVariant.doubleDesc": "Herkes birbirine karşı iki kez (2x Round Robin)",
   "common.leagueVariant.multipleDesc": "Herkes birbirine karşı birden fazla kez (ayarlanabilir çarpan)",
-
   "common.spielfeldAssignment.random": "Genel oyun planı (adil) – tüm gruplar üzerinden tur bazlı",
   "common.spielfeldAssignment.groupFixed": "Grup Ataması Sabit – grup başına bir alan (Gruplar sekmesinde ayarlayın)",
   "common.spielfeldAssignment.groupRandom": "Grup Rastgele – her gruba rastgele alan",
   "common.spielfeldAssignment.fairShort": "Adil (tur bazlı)",
   "common.spielfeldAssignment.fixedShort": "Grup başına sabit",
   "common.spielfeldAssignment.randomShort": "Grup başına rastgele",
-
   "common.table.player": "Oyuncu",
   "common.table.games": "O",
   "common.table.wins": "G",
@@ -108,24 +98,19 @@
   "common.table.tournaments": "T",
   "common.table.goals": "Gol",
   "common.table.winRate": "%",
-
   "common.participants": "Katılımcılar",
   "common.tournaments": "Turnuvalar",
   "common.leagues": "Şampiyonalar",
   "common.locations": "Mekanlar",
   "common.spielfelder": "Oyun Alanları",
-
   "common.selectPlaceholder": "-- Lütfen seçin --",
   "common.noTemplate": "-- Şablon yok --",
   "common.noLocation": "— Mekan yok —",
-
   "common.confirm.delete": "Bu kaydı gerçekten silmek istiyor musunuz?",
-
   "common.error.saveFailed": "Kaydetme başarısız.",
   "common.error.loadFailed": "Veriler yüklenemedi.",
   "common.error.deleteFailed": "Silme başarısız.",
   "common.error.networkError": "Ağ hatası",
-
   "login.title": "Giriş",
   "login.appName": "FinalStage.ch",
   "login.appDescription": "Turnuva Yönetimi",
@@ -140,7 +125,6 @@
   "login.networkError": "Sunucuya ulaşılamıyor. Geliştirme sunucusu, yerel API (8000) kapalıysa yedek bir adrese yönlendirir. Ağı ve \"npm run dev\" çalışmasını kontrol edin.",
   "login.invalidCode": "Geçersiz veya süresi dolmuş kod",
   "login.noAccount": "Hesabınız yok mu? Kayıt olun",
-
   "register.title": "Kayıt Ol",
   "register.firstName": "Ad",
   "register.lastName": "Soyad",
@@ -161,7 +145,6 @@
   "register.notificationMessage": "Hesabınız aktifleştirildiğinde e-posta ile bilgilendirileceksiniz.",
   "register.goToLogin": "Giriş sayfasına git",
   "register.alreadyAccount": "Zaten hesabınız var mı? Giriş yapın",
-
   "dashboard.title": "Gösterge Paneli",
   "dashboard.welcome": "FinalStage.ch'ye hoş geldiniz — Sürüm {{version}}",
   "dashboard.tournamentsTotal": "Toplam turnuva",
@@ -174,7 +157,6 @@
   "dashboard.quickAccess": "Hızlı Erişim",
   "dashboard.locations": "Mekanlar",
   "dashboard.participants": "Katılımcılar",
-
   "tournament.create.title": "Yeni turnuva oluştur",
   "tournament.create.name": "Turnuva adı *",
   "tournament.create.description": "Açıklama",
@@ -256,7 +238,6 @@
   "tournament.create.currentSettings": "Mevcut ayarlar",
   "tournament.create.noGroupPhase": "Aktif grup aşaması yok.",
   "tournament.create.noKoPhase": "Aktif eleme turu yok.",
-
   "tournament.edit.title": "Turnuvayı düzenle",
   "tournament.edit.loading": "Turnuva yükleniyor...",
   "tournament.edit.invalidId": "Geçersiz turnuva kimliği",
@@ -273,7 +254,6 @@
   "tournament.edit.currentMode": "Mevcut mod: {{mode}}",
   "tournament.edit.drawChangeHint": "Kura türü değiştirildiğinde eleme ağacının yeniden oluşturulması gerekebilir (Maçlar → Eleme).",
   "tournament.edit.manualPairingsKO": "Eşleşmeler turnuva bölümünde \"Maçlar\" / \"Eleme Turu\" alanında belirlenir (Tur 1 kaydet, sonra Tur 2, …).",
-
   "tournament.detail.notFound": "Turnuva bulunamadı.",
   "tournament.detail.edit": "Düzenle",
   "tournament.detail.duplicate": "Kopyala",
@@ -302,7 +282,6 @@
   "tournament.detail.deletePasswordError": "Şifre gerekli veya yanlış. Lütfen 414141 şifresini girin.",
   "tournament.detail.deleteError": "Turnuva silinirken hata",
   "tournament.detail.deleting": "Siliniyor...",
-
   "tournament.participants.title": "Katılımcı Yönetimi",
   "tournament.participants.count": "Turnuva katılımcıları ({{count}})",
   "tournament.participants.add": "+ Katılımcı ekle",
@@ -336,7 +315,6 @@
   "tournament.participants.seedingGroupsLocked": "Gruplar zaten var — seribaşılar yalnızca grup oluşturmadan önce değiştirilebilir.",
   "tournament.participants.seedingHiddenReasonDistribution": "« Seribaşı » sütunu ve kayıt yalnızca grup kurası « Seribaşı » olduğunda görünür. Kayıtlı değer: {{distribution}}. Düzenle altında değiştir.",
   "tournament.participants.seedingBlockedNeedTwoGroups": "Kura « Seribaşı », ancak yalnızca {{count}} grup yapılandırılmış. Seribaşılar en az iki gruptan itibaren geçerlidir. Düzenle altında en az 2 grup ayarlayın.",
-
   "tournament.groups.title": "Grup Yönetimi",
   "tournament.groups.count": "Gruplar ({{count}})",
   "tournament.groups.noGroupPhase": "Bu turnuvada grup aşaması yapılandırılmamış.",
@@ -369,7 +347,6 @@
   "tournament.groups.roundRobinSuccess": "Round Robin başarıyla oluşturuldu!\nGruplar: {{groups}}\nMaçlar: {{matches}}",
   "tournament.groups.spielfeldReadonlyHint": "Grup başına saha atamasını yalnızca düzenleme yetkisi olan kullanıcılar değiştirebilir.",
   "tournament.groups.roundRobinError": "Maçlar oluşturulurken hata",
-
   "tournament.matches.title": "Maçlar ve Sonuçlar",
   "tournament.matches.selectGroup": "Grup seç",
   "tournament.matches.groupLabel": "Grup: {{name}}",
@@ -382,7 +359,6 @@
   "tournament.matches.player2": "Oyuncu 2",
   "tournament.matches.action": "İşlem",
   "tournament.matches.saveError": "Sonuç kaydedilirken hata",
-
   "tournament.mode.roundRobin.title": "Lig",
   "tournament.mode.roundRobin.description": "Gruplu (isteğe bağlı) lig şampiyonası - Eleme turu YOK.",
   "tournament.mode.roundRobin.features.allPlay": "Tüm katılımcılar birbirine karşı oynar",
@@ -410,7 +386,6 @@
   "tournament.mode.combined.features.phase2": "Aşama 2: Finalli eleme turu",
   "tournament.mode.combined.features.bronze": "3. sıra için bronz maçı mevcut",
   "tournament.mode.combined.features.suitable": "Çok katılımcılı büyük turnuvalar için uygun",
-
   "tournament.ko.structure.singleElimination": "Tek Eleme (Single Elimination)",
   "tournament.ko.structure.singleEliminationDesc": "İlke: 1 mağlubiyet = elenme. Hızlı ve basit. Her maçın kaybedeni hemen elenir.",
   "tournament.ko.structure.singleEliminationWithThird": "Tek Eleme + 3. sıra maçı (Bronz maçı)",
@@ -438,7 +413,6 @@
   "tournament.ko.structure.singleEliminationWithRankingShort": "Tek eleme + sıra",
   "tournament.ko.structure.consolationBracketShort": "Teselli Turnuvası",
   "tournament.ko.structure.doubleEliminationShort": "Çift Eleme",
-
   "tournament.ko.draw.fullRandom": "Tam rastgele kura",
   "tournament.ko.draw.fullRandomDesc": "Tüm katılımcılar rastgele eşleştirilir. Sıralama veya seribaşı kuralı yok.",
   "tournament.ko.draw.fullRandomQualifiedDesc": "Tüm elenen katılımcılar grup sıralamasından bağımsız rastgele eşleştirilir.",
@@ -462,18 +436,15 @@
   "tournament.ko.draw.potSystemShort": "Torba Sistemi",
   "tournament.ko.draw.manualShort": "Manuel",
   "tournament.ko.draw.overallSeedingShort": "Genel Sıralama",
-
   "tournament.ko.drawMode.randomFirst": "a) İlk tur rastgele, sonra sabit turnuva ağacı",
   "tournament.ko.drawMode.randomFirstDesc": "İlk eleme turu kurayla belirlenir. Sonrasında ağaç sabit kalır.",
   "tournament.ko.drawMode.randomEachRound": "b) Her tur yeniden rastgele",
   "tournament.ko.drawMode.randomEachRoundDesc": "Her turdan sonra kazananlar yeniden kurayla eşleşir. Final kurasız.",
   "tournament.ko.drawMode.predefinedSlots": "c) Slot isimleriyle sabit turnuva ağacı",
   "tournament.ko.drawMode.predefinedSlotsDesc": "Ağaç başından sabit. Sonraki turlar slot isimleri gösterir.",
-
   "tournament.ko.thirdPlaceMatch": "3. sıra maçı",
   "tournament.ko.noSameGroup": "Aynı gruptan eşleşme yok",
   "tournament.ko.noSamePosition": "Aynı sırada eşleşme yok",
-
   "tournament.overview.groups": "Gruplar: {{count}}",
   "tournament.overview.participantsPerGroup": "Grup başına katılımcı: {{count}}",
   "tournament.overview.distribution": "Dağılım: {{label}}",
@@ -483,7 +454,6 @@
   "tournament.overview.koSize": "Eleme başlangıç büyüklüğü: {{size}}",
   "tournament.overview.structure": "Yapı: {{label}}",
   "tournament.overview.draw": "Kura: {{label}}",
-
   "league.create.title": "Yeni şampiyona oluştur",
   "league.create.step1": "1. Temel bilgiler",
   "league.create.namePlaceholder": "Şampiyona adı",
@@ -543,7 +513,6 @@
   "league.create.submitting": "Kaydediliyor...",
   "league.create.error": "Şampiyona oluşturulurken hata",
   "league.create.koSelectLabel": "-- Seçin --",
-
   "league.edit.title": "Şampiyonayı düzenle",
   "league.edit.loading": "Yükleniyor...",
   "league.edit.notFound": "Şampiyona bulunamadı.",
@@ -565,7 +534,6 @@
   "league.edit.submitting": "Kaydediliyor...",
   "league.edit.error": "Kaydederken hata",
   "league.edit.topPlacementsLabel": "İlk yerleşimler",
-
   "league.detail.notFound": "Şampiyona bulunamadı.",
   "league.detail.loadError": "Şampiyona yüklenemedi.",
   "league.detail.deleteConfirm": "\"{{name}}\" şampiyonasını gerçekten silmek istiyor musunuz?",
@@ -588,7 +556,6 @@
   "league.detail.noTournaments": "Atanmış turnuva yok",
   "league.detail.participantsCount": "Katılımcılar ({{count}})",
   "league.detail.noParticipants": "Atanmış katılımcı yok",
-
   "leagues.title": "Şampiyonalar / Ligler",
   "leagues.newLeague": "Yeni Şampiyona",
   "leagues.noLeagues": "Şampiyona bulunamadı.",
@@ -596,7 +563,6 @@
   "leagues.tournamentCount": "{{count}} turnuva",
   "leagues.statusLabels.liga": "Lig",
   "leagues.statusLabels.masters": "Masters",
-
   "participants.title": "Katılımcı Yönetimi",
   "participants.newParticipant": "Yeni Katılımcı",
   "participants.editParticipant": "Katılımcıyı düzenle",
@@ -626,7 +592,6 @@
   "participants.saveError": "Katılımcı kaydedilirken hata",
   "participants.deleteConfirm": "Bu katılımcıyı gerçekten silmek istiyor musunuz?",
   "participants.deleteError": "Katılımcı silinirken hata",
-
   "locations.title": "Mekanlar",
   "locations.newLocation": "Yeni Mekan",
   "locations.noLocations": "Mekan bulunamadı.",
@@ -651,7 +616,6 @@
   "locations.detail.saveSpielfeldError": "Oyun alanı kaydedilemedi.",
   "locations.detail.deleteSpielfeldConfirm": "\"{{name}}\" oyun alanı silinsin mi?",
   "locations.detail.deleteSpielfeldError": "Oyun alanı silinemedi.",
-
   "settings.title": "Ayarlar",
   "settings.mySettings": "Ayarlarım",
   "settings.display": "Görünüm",
@@ -693,14 +657,12 @@
   "settings.slides.groups": "Gruplar",
   "settings.slides.qualification": "Eleme",
   "settings.slides.ko": "Eleme Turu",
-
   "profile.title": "Profil",
   "profile.notAvailable": "Profil mevcut değil",
   "profile.notAvailableDesc": "Bu profil gizli veya mevcut değil.",
   "profile.unnamed": "İsimsiz",
   "profile.aboutMe": "Hakkımda",
   "profile.loadError": "Profil bulunamadı veya gizli.",
-
   "profile.edit.title": "Profilim",
   "profile.edit.avatar": "Profil fotoğrafı",
   "profile.edit.uploadImage": "Fotoğraf yükle",
@@ -731,7 +693,6 @@
   "profile.edit.unlinkSuccess": "Bağlantı kaldırıldı.",
   "profile.edit.unlinkError": "Kaldırma başarısız.",
   "profile.edit.unlink": "Kaldır",
-
   "statistics.title": "İstatistikler",
   "statistics.subtitle": "Değerlendirmeler ve sıralamalar",
   "statistics.period": "Dönem:",
@@ -776,7 +737,6 @@
   "statistics.miniStat.losses": "Mağlubiyet",
   "statistics.miniStat.goals": "Goller",
   "statistics.miniStat.diff": "Fark",
-
   "liveTicker.title": "Canlı Takip",
   "liveTicker.loading": "Yükleniyor...",
   "liveTicker.noData": "Veri mevcut değil.",
@@ -811,14 +771,12 @@
   "liveTicker.completelyTied": "Tamamen aynı!",
   "liveTicker.decisionMatchWinner": "Karar maçının kazananı",
   "liveTicker.tieGroupSize": "{{count}} katılımcı arasında beraberlik",
-
   "platform.title": "Gösterge Paneli",
   "platform.welcome": "Hoş geldiniz, {{username}}!",
   "platform.availableApps": "Mevcut Uygulamalar",
   "platform.noApps": "Mevcut uygulama yok.",
   "platform.admin": "Admin",
   "platform.logout": "Çıkış",
-
   "admin.users.title": "Kullanıcı Yönetimi",
   "admin.users.subtitle": "Kullanıcıları ve rollerini yönetin",
   "admin.users.dbNote": "Değişiklikler veritabanına kaydedilir",
@@ -843,7 +801,6 @@
   "admin.users.table.status": "Durum",
   "admin.users.table.created": "Oluşturulma",
   "admin.users.table.actions": "İşlemler",
-
   "admin.registrations.title": "Kayıtlar",
   "admin.registrations.openCount": "({{count}} açık)",
   "admin.registrations.loading": "Yükleniyor...",
@@ -873,7 +830,6 @@
   "admin.registrations.status.rejected": "Reddedildi",
   "admin.registrations.status.emailNotVerified": "E-posta doğrulanmadı",
   "admin.registrations.status.pendingApproval": "Onay bekliyor",
-
   "admin.logs.title": "Günlükler",
   "admin.logs.accessDenied": "Erişim reddedildi",
   "admin.logs.noPermission": "Bu sayfa için yetkiniz yok.",
@@ -903,13 +859,11 @@
   "admin.logs.table.action": "İşlem",
   "admin.logs.resultOk": "Tamam",
   "admin.logs.resultError": "Hata",
-
   "admin.apps.title": "Uygulama Yönetimi",
   "admin.apps.newApp": "Yeni Uygulama",
   "admin.apps.edit": "Düzenle",
   "admin.apps.delete": "Sil",
   "admin.apps.status": "Durum: {{status}}",
-
   "sidebar.brandName": "FinalStage.ch",
   "sidebar.brandSubtitle": "Turnuva Yönetimi",
   "sidebar.dashboard": "Gösterge Paneli",
@@ -918,6 +872,7 @@
   "sidebar.locations": "Mekanlar",
   "sidebar.participants": "Katılımcılar",
   "sidebar.statistics": "İstatistikler",
+  "sidebar.feedback": "Geri bildirim / hata",
   "sidebar.profile": "Profilim",
   "sidebar.settings": "Ayarlar",
   "sidebar.users": "Kullanıcılar",
@@ -927,13 +882,10 @@
   "sidebar.collapse": "Daralt",
   "sidebar.expand": "Kenar çubuğunu genişlet",
   "sidebar.collapseTitle": "Kenar çubuğunu daralt",
-
   "header.brandName": "FinalStage.ch",
   "header.brandSubtitle": "Turnuva Yönetimi",
   "header.logout": "Çıkış",
-
   "footer.allRightsReserved": "Tüm hakları saklıdır.",
-
   "comments.title": "Yorumlar",
   "comments.titleCount": "Yorumlar ({{count}})",
   "comments.loading": "Yükleniyor...",
@@ -941,18 +893,15 @@
   "comments.placeholder": "Yorum yaz...",
   "comments.deleted": "[Yorum silindi]",
   "comments.deleteTitle": "Sil",
-
   "comments.time.justNow": "az önce",
   "comments.time.minutesAgo": "{{count}} dk. önce",
   "comments.time.hoursAgo": "{{count}} sa. önce",
   "comments.time.daysAgo_one": "{{count}} gün önce",
   "comments.time.daysAgo_other": "{{count}} gün önce",
-
   "comments.reactions.like": "Beğen",
   "comments.reactions.fire": "Ateş",
   "comments.reactions.trophy": "Kupa",
   "comments.reactions.laugh": "Gülme",
-
   "sharing.title": "Görünürlük & Paylaşım",
   "sharing.public": "Herkese Açık",
   "sharing.publicDesc": "Herkes görebilir",
@@ -969,14 +918,12 @@
   "sharing.visibilityError": "Görünürlük değiştirilirken hata.",
   "sharing.shareError": "Paylaşılırken hata.",
   "sharing.removeError": "Kaldırılırken hata.",
-
   "participantMatch.title": "Katılımcı bulundu",
   "participantMatch.description": "E-posta adresinizle eşleşen bir katılımcı bulduk:",
   "participantMatch.linkPrompt": "Profilinizi bu katılımcıyla bağlamak ister misiniz? Turnuva istatistikleriniz profilinize atanır.",
   "participantMatch.decline": "Hayır, teşekkürler",
   "participantMatch.linking": "Bağlanıyor...",
   "participantMatch.accept": "Evet, bağla",
-
   "tournaments.title": "Turnuvalar",
   "tournaments.newTournament": "Yeni Turnuva",
   "tournaments.searchPlaceholder": "Turnuva ara...",
@@ -999,7 +946,6 @@
   "tournaments.duplicateError": "Turnuva çoğaltılamadı.",
   "tournaments.export": "Dışa aktar (JSON)",
   "tournaments.exportError": "Dışa aktarma başarısız.",
-
   "tournament.tables.selectParticipants": "Lütfen tam {{count}} katılımcı seçin.",
   "tournament.tables.resetError": "Sıfırlama hatası",
   "tournament.tables.basisPerGroup": "Grup başına temel: {{count}}",
@@ -1019,7 +965,6 @@
   "tournament.tables.groupsCreated": "Gruplar oluşturuldu",
   "tournament.tables.qualified": "Elendi",
   "tournament.tables.decisionMatchWinner": "Karar maçının kazananı",
-
   "tournament.matchesContent.spielfeldSaveError": "Alan kaydedilirken hata",
   "tournament.matchesContent.resultSaveError": "Sonuç kaydedilirken hata",
   "tournament.matchesContent.deleteDecisionConfirm": "Tüm karar maçları silinsin mi?",
@@ -1038,10 +983,10 @@
   "tournament.matchesContent.winnerOfRound": "Tur {{round}} kazananı",
   "tournament.matchesContent.drawInProgress": "Kura çekiliyor...",
   "tournament.matchesContent.drawRound": "Tur {{round}} kurası",
-
   "tournament.koBracket.edit": "Değiştir",
   "tournament.koBracket.enter": "Gir",
   "tournament.koBracket.tournament": "Turnuva:",
-
-  "app.loading": "Yükleniyor..."
+  "app.loading": "Yükleniyor...",
+  "dashboard.spielFieldLead": "",
+  "dashboard.spielFieldAccent": "Saha"
 }

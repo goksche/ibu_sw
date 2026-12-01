@@ -3,6 +3,8 @@ import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { tournamentService } from '../services/tournamentService';
 import { leagueService } from '../services/leagueService';
+import { participantService } from '../services/participantService';
+import { locationService } from '../services/locationService';
 import { Tournament, League } from '../types';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '../components/ui';
@@ -14,12 +16,10 @@ import {
   ChartLine,
   MapPin,
   Users,
-  Plus,
-  Broadcast,
-  CopySimple,
 } from 'phosphor-react';
 import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
-import { cn } from '@/lib/utils';
+import { StateBanner, KickoffDashboard } from '../components/kickoff';
+import { FRONTEND_BUILD_VERSION } from '../appFrontendVersion';
 
 function getLeagueStatus(league: League): string {
   return league.status || 'geplant';
@@ -33,20 +33,17 @@ function normalizeStatus(status?: string | null): 'planned' | 'running' | 'compl
   return 'other';
 }
 
-function statusLabel(key: 'planned' | 'running' | 'completed'): string {
-  if (key === 'planned') return 'Geplant';
-  if (key === 'running') return 'Laufend';
-  return 'Abgeschlossen';
-}
-
 export default function Dashboard() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const isKickoff = useIsKickoffLayout();
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
   const [leagues, setLeagues] = useState<League[]>([]);
+  const [participantCount, setParticipantCount] = useState(0);
+  const [locationCount, setLocationCount] = useState(0);
+  const [locationNames, setLocationNames] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(true);
-  const appVersion = '1.8.3';
+  const appVersion = FRONTEND_BUILD_VERSION;
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -58,12 +55,21 @@ export default function Dashboard() {
 
   const loadData = async () => {
     try {
-      const [tournamentsData, leaguesData] = await Promise.all([
+      const [tournamentsData, leaguesData, participantsData, locationsData] = await Promise.all([
         tournamentService.getAll(),
         leagueService.getAll(),
+        participantService.getAll().catch(() => []),
+        locationService.getAll().catch(() => []),
       ]);
       setTournaments(tournamentsData);
       setLeagues(leaguesData);
+      setParticipantCount(participantsData.length);
+      setLocationCount(locationsData.length);
+      const names: Record<number, string> = {};
+      locationsData.forEach((loc) => {
+        names[loc.id] = loc.name;
+      });
+      setLocationNames(names);
     } catch {
       setTournaments([]);
       setLeagues([]);
@@ -90,184 +96,23 @@ export default function Dashboard() {
     planned: leagueStatuses.filter((s) => normalizeStatus(s) === 'planned').length,
   };
 
-  const runningLeagues = leagues.filter((l) => normalizeStatus(getLeagueStatus(l)) === 'running').slice(0, 4);
-  const recentTournaments = [...tournaments]
-    .sort((a, b) => new Date(b.start_date || 0).getTime() - new Date(a.start_date || 0).getTime())
-    .slice(0, 5);
-
   if (loading) {
     return (
-      <div className="p-8 text-foreground" role="status">
-        Wird geladen...
+      <div className="p-8">
+        <StateBanner kind="loading">Dashboard wird geladen…</StateBanner>
       </div>
     );
   }
 
   if (isKickoff) {
-    const quickStarts = [
-      { label: 'Neues Turnier', icon: <Plus size={22} weight="bold" />, link: '/tournaments/create', accent: 'var(--fs-kickoff-lime)' },
-      { label: 'Aus Vorlage', icon: <CopySimple size={22} weight="bold" />, link: '/tournaments/create', accent: 'var(--fs-kickoff-cyan)' },
-      { label: 'Teilnehmer', icon: <Users size={22} weight="bold" />, link: '/participants', accent: 'var(--fs-kickoff-amber)' },
-      { label: 'Live Ticker', icon: <Broadcast size={22} weight="bold" />, link: '/tournaments', accent: 'var(--fs-kickoff-magenta)' },
-    ];
-
-    const pipeline = [
-      { key: 'planned' as const, count: stats.planned, link: '/tournaments?status=geplant', chip: 'kickoff-chip-planned' },
-      { key: 'running' as const, count: stats.running, link: '/tournaments?status=laufend', chip: 'kickoff-chip-running' },
-      { key: 'completed' as const, count: stats.completed, link: '/tournaments?status=abgeschlossen', chip: 'kickoff-chip-completed' },
-    ];
-
     return (
-      <div className="space-y-8">
-        <div>
-          <h1 className="kickoff-display m-0 text-foreground">Dashboard</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Spielfeld — FinalStage {appVersion}
-          </p>
-        </div>
-
-        {/* Schnellstart */}
-        <section>
-          <h2 className="kickoff-display text-xl text-foreground mb-3">Schnellstart</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {quickStarts.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => navigate(item.link)}
-                className="kickoff-card kickoff-btn-skew text-left p-4 border-0 cursor-pointer bg-card text-foreground"
-                style={{ ['--kickoff-accent' as string]: item.accent }}
-              >
-                <div className="mb-3 text-primary">{item.icon}</div>
-                <div className="font-semibold text-sm uppercase tracking-wide">{item.label}</div>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* Pipeline */}
-        <section>
-          <h2 className="kickoff-display text-xl text-foreground mb-3">Pipeline</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {pipeline.map((col) => (
-              <button
-                key={col.key}
-                type="button"
-                onClick={() => navigate(col.link)}
-                className={cn('kickoff-card p-5 text-left border-0 cursor-pointer w-full')}
-                data-status={col.key}
-              >
-                <span className={cn('kickoff-chip mb-3', col.chip)}>{statusLabel(col.key)}</span>
-                <div className="text-4xl font-bold text-foreground">{col.count}</div>
-                <div className="text-xs text-muted-foreground mt-1 uppercase tracking-wider">Turniere</div>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Meisterschaften */}
-          <section>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="kickoff-display text-xl text-foreground m-0">Meisterschaften</h2>
-              <button
-                type="button"
-                className="text-sm text-info underline-offset-2 hover:underline bg-transparent border-0 cursor-pointer"
-                onClick={() => navigate('/leagues')}
-              >
-                Alle
-              </button>
-            </div>
-            {runningLeagues.length === 0 ? (
-              <div className="kickoff-card p-6 text-muted-foreground text-sm">
-                Keine laufenden Meisterschaften.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {runningLeagues.map((league) => (
-                  <button
-                    key={league.id}
-                    type="button"
-                    onClick={() => navigate(`/leagues/${league.id}`)}
-                    className="kickoff-card p-4 w-full text-left border-0 cursor-pointer"
-                    data-status="running"
-                  >
-                    <div className="font-semibold text-foreground">{league.name}</div>
-                    <div className="text-xs text-muted-foreground mt-1">
-                      Status: {getLeagueStatus(league)}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="rounded-sm bg-secondary/80 p-2">
-                <div className="text-muted-foreground">Geplant</div>
-                <div className="text-lg font-bold text-info">{leagueStats.planned}</div>
-              </div>
-              <div className="rounded-sm bg-secondary/80 p-2">
-                <div className="text-muted-foreground">Laufend</div>
-                <div className="text-lg font-bold text-warning">{leagueStats.running}</div>
-              </div>
-              <div className="rounded-sm bg-secondary/80 p-2">
-                <div className="text-muted-foreground">Fertig</div>
-                <div className="text-lg font-bold text-success">{leagueStats.completed}</div>
-              </div>
-            </div>
-          </section>
-
-          {/* Aktivität + Kennzahlen */}
-          <section>
-            <h2 className="kickoff-display text-xl text-foreground mb-3">Aktivität</h2>
-            <div className="kickoff-card p-4 mb-4" style={{ ['--kickoff-accent' as string]: 'var(--fs-kickoff-cyan)' }}>
-              {recentTournaments.length === 0 ? (
-                <p className="text-sm text-muted-foreground m-0">Noch keine Turniere.</p>
-              ) : (
-                <ul className="m-0 p-0 list-none space-y-2">
-                  {recentTournaments.map((t) => (
-                    <li key={t.id}>
-                      <button
-                        type="button"
-                        className="w-full flex items-center justify-between gap-2 bg-transparent border-0 cursor-pointer text-left p-0"
-                        onClick={() => navigate(`/tournaments/${t.id}`)}
-                      >
-                        <span className="text-sm text-foreground truncate">{t.name}</span>
-                        {(() => {
-                          const st = normalizeStatus(t.status);
-                          const chipKey = st === 'other' ? 'planned' : st;
-                          return (
-                            <span
-                              className={cn(
-                                'kickoff-chip shrink-0',
-                                chipKey === 'planned' && 'kickoff-chip-planned',
-                                chipKey === 'running' && 'kickoff-chip-running',
-                                chipKey === 'completed' && 'kickoff-chip-completed'
-                              )}
-                            >
-                              {statusLabel(chipKey)}
-                            </span>
-                          );
-                        })()}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <h2 className="kickoff-display text-xl text-foreground mb-3">Kennzahlen</h2>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="kickoff-card p-4" data-status="planned">
-                <div className="text-xs text-muted-foreground uppercase">Turniere</div>
-                <div className="text-3xl font-bold">{stats.total}</div>
-              </div>
-              <div className="kickoff-card p-4" data-status="running">
-                <div className="text-xs text-muted-foreground uppercase">Meisterschaften</div>
-                <div className="text-3xl font-bold">{leagueStats.total}</div>
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
+      <KickoffDashboard
+        tournaments={tournaments}
+        leagues={leagues}
+        locationNames={locationNames}
+        participantCount={participantCount}
+        locationCount={locationCount}
+      />
     );
   }
 

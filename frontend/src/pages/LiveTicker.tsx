@@ -13,6 +13,7 @@ import { settingsService, DEFAULT_APP_SETTINGS } from '../services/settingsServi
 import { AppSettings, Participant, Tournament } from '../types';
 import { cn } from '@/lib/utils';
 import KOBracket from '../components/tournament/KOBracket';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
 
 type Slide =
   | { type: 'title' }
@@ -24,6 +25,7 @@ export default function LiveTicker() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const isKickoff = useIsKickoffLayout();
   const tournamentId = id ? parseInt(id) : 0;
 
   const [tournament, setTournament] = useState<Tournament | null>(null);
@@ -539,17 +541,17 @@ export default function LiveTicker() {
   };
 
   if (loading && slides.length === 0) {
-    return <div className="p-8 text-foreground">Lädt...</div>;
+    return <div className="live-ticker-root p-8 text-foreground">Lädt...</div>;
   }
 
   if (!currentSlide) {
-    return <div className="p-8 text-foreground">Keine Daten verfügbar.</div>;
+    return <div className="live-ticker-root p-8 text-foreground">Keine Daten verfügbar.</div>;
   }
 
   return (
     <div
       className={cn(
-        'p-8 min-h-screen bg-background text-foreground',
+        'live-ticker-root p-8 min-h-screen bg-background text-foreground',
         slides.length > 1 ? 'cursor-pointer' : 'cursor-default'
       )}
       onClick={slides.length > 1 ? goNext : undefined}
@@ -560,7 +562,7 @@ export default function LiveTicker() {
     >
       {currentSlide.type === 'title' && (
         <div className="flex flex-col justify-center items-center h-[80vh] text-center">
-          <div className="text-4xl font-bold mb-4">
+          <div className={cn('text-4xl font-bold mb-4', isKickoff && 'kickoff-display')}>
             {tournament?.name || 'Turnier'}
           </div>
           <div className="text-xl text-muted-foreground">Live Ticker</div>

@@ -7,6 +7,8 @@ import { useNavigate } from 'react-router-dom';
 import { Button, Card, Input } from '../components/ui';
 import { cn } from '@/lib/utils';
 import { ArrowLeft, Upload, Plus, PencilSimple, Trash, CheckCircle, XCircle } from 'phosphor-react';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner } from '../components/kickoff';
 
 // BASE_PATH für Plattform-Integration
 function getBasePath(): string {
@@ -30,8 +32,10 @@ function getBasePath(): string {
 export default function Participants() {
   const navigate = useNavigate();
   const { isAuthenticated, canEdit } = useAuth();
+  const isKickoff = useIsKickoffLayout();
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showImportForm, setShowImportForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -57,11 +61,13 @@ export default function Participants() {
   }, [isAuthenticated, navigate]);
 
   const loadParticipants = async () => {
+    setLoadError(null);
     try {
       const data = await participantService.getAll();
       setParticipants(data);
     } catch (err) {
       console.error('Failed to load participants:', err);
+      setLoadError('Teilnehmer konnten nicht geladen werden.');
     } finally {
       setLoading(false);
     }
@@ -182,42 +188,72 @@ export default function Participants() {
     }
   };
 
-  if (loading) return <div className="p-8 text-foreground">Wird geladen...</div>;
+  if (loading) {
+    return (
+      <div className="p-8">
+        <StateBanner kind="loading">Teilnehmer werden geladen…</StateBanner>
+      </div>
+    );
+  }
+
+  const headerActions = (
+    <div className="flex gap-2 flex-wrap">
+      <Button
+        variant="secondary"
+        className={cn(isKickoff && 'kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]')}
+        onClick={() => navigate('/settings')}
+      >
+        <ArrowLeft size={20} className="mr-2 align-middle" />
+        Zurück
+      </Button>
+      {canEdit && (
+        <>
+          <Button
+            variant="info"
+            className={cn(isKickoff && 'kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]')}
+            onClick={() => {
+              setShowImportForm(true);
+              setShowSkippedItems(false);
+            }}
+            disabled={importing}
+          >
+            <Upload size={20} className="mr-2 align-middle" />
+            CSV Import
+          </Button>
+          <Button
+            variant="success"
+            className={cn(isKickoff && 'kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]')}
+            onClick={() => {
+              setShowCreateForm(true);
+              setEditingId(null);
+              resetForm();
+            }}
+            disabled={showCreateForm}
+          >
+            <Plus size={20} className="mr-2 align-middle" />
+            Neuer Teilnehmer
+          </Button>
+        </>
+      )}
+    </div>
+  );
 
   return (
-    <div className="p-8 max-w-[1200px] mx-auto bg-background min-h-screen">
-      <div className="flex justify-between mb-8 items-center">
-        <h1 className="m-0 text-foreground">Teilnehmer-Verwaltung</h1>
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => navigate('/settings')}
-          >
-            <ArrowLeft size={20} className="mr-2 align-middle" />
-            Zurück
-          </Button>
-          {canEdit && (
-            <>
-              <Button
-                variant="info"
-                onClick={() => { setShowImportForm(true); setShowSkippedItems(false); }}
-                disabled={importing}
-              >
-                <Upload size={20} className="mr-2 align-middle" />
-                CSV Import
-              </Button>
-              <Button
-                variant="success"
-                onClick={() => { setShowCreateForm(true); setEditingId(null); resetForm(); }}
-                disabled={showCreateForm}
-              >
-                <Plus size={20} className="mr-2 align-middle" />
-                Neuer Teilnehmer
-              </Button>
-            </>
-          )}
+    <div className={cn('max-w-[1200px] mx-auto bg-background min-h-screen', isKickoff ? 'p-0' : 'p-8')}>
+      {isKickoff ? (
+        <KickoffPageHeader title="Teilnehmer" subtitle="Verwaltung und CSV-Import" actions={headerActions} />
+      ) : (
+        <div className="flex justify-between mb-8 items-center">
+          <h1 className="m-0 text-foreground">Teilnehmer-Verwaltung</h1>
+          {headerActions}
         </div>
-      </div>
+      )}
+
+      {loadError && (
+        <StateBanner kind="error" className="mb-4">
+          {loadError}
+        </StateBanner>
+      )}
 
       {showCreateForm && (
         <Card className="mb-8">
@@ -385,7 +421,26 @@ export default function Participants() {
       <div>
         <h2 className="text-foreground">Teilnehmer ({participants.length})</h2>
         {participants.length === 0 ? (
-          <p className="text-muted-foreground">Noch keine Teilnehmer vorhanden.</p>
+          <StateBanner
+            kind="empty"
+            action={
+              canEdit ? (
+                <Button
+                  size="sm"
+                  className={cn(isKickoff && 'kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]')}
+                  onClick={() => {
+                    setShowCreateForm(true);
+                    setEditingId(null);
+                    resetForm();
+                  }}
+                >
+                  Anlegen
+                </Button>
+              ) : undefined
+            }
+          >
+            Noch keine Teilnehmer vorhanden.
+          </StateBanner>
         ) : (
           <Card className="p-0 overflow-hidden">
             <table className="w-full border-collapse">

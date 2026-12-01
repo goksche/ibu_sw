@@ -25,7 +25,6 @@ export default function Layout({ children }: LayoutProps) {
   const [narrow, setNarrow] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Responsive: Kickoff drawer at 900px (Spec), sonst 768px
   useEffect(() => {
     const breakpoint = isKickoff ? 900 : 768;
     const handleResize = () => {
@@ -62,12 +61,20 @@ export default function Layout({ children }: LayoutProps) {
   const mainOffsetCollapsed = kickoffDrawer ? true : collapsed;
 
   return (
-    <div className={cn('min-h-screen bg-background text-foreground flex flex-col', isKickoff && 'kickoff-shell')}>
+    <div
+      className={cn(
+        'min-h-screen text-foreground flex flex-col',
+        isKickoff
+          ? 'fs-root kickoff-shell bg-transparent'
+          : 'bg-background'
+      )}
+    >
       {kickoffDrawer && drawerOpen && (
         <button
           type="button"
           aria-label="Navigation schliessen"
-          className="fixed inset-0 z-[1090] bg-black/70 border-0 cursor-pointer"
+          className="fs-scrim fixed inset-0 z-[1090] border-0 cursor-pointer"
+          data-open="true"
           onClick={() => setDrawerOpen(false)}
         />
       )}
@@ -93,7 +100,8 @@ export default function Layout({ children }: LayoutProps) {
 
       <div
         className={cn(
-          'kickoff-main flex-1 flex flex-col transition-[margin-left] duration-300 ease-in-out',
+          'kickoff-main fs-content flex-1 flex flex-col transition-[margin-left] duration-300 ease-in-out',
+          isKickoff && 'bg-transparent',
           kickoffDrawer
             ? 'ml-0'
             : mainOffsetCollapsed
@@ -102,7 +110,12 @@ export default function Layout({ children }: LayoutProps) {
         )}
         style={{ minHeight: 'calc(100vh - var(--topbar-height))' }}
       >
-        <main className={cn('flex-1 p-6 max-w-[1400px] w-full mx-auto', isKickoff && 'px-4 md:px-6')}>
+        <main
+          className={cn(
+            'flex-1 w-full mx-auto bg-transparent',
+            isKickoff ? 'fs-main max-w-none' : 'p-6 max-w-[1400px]'
+          )}
+        >
           {children}
         </main>
         <Footer />

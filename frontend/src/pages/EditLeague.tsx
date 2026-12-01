@@ -194,8 +194,20 @@ export default function EditLeague() {
     }
   };
 
-  if (loadingLeague) return <div className="p-8 text-foreground">Wird geladen...</div>;
-  if (!league) return <div className="p-8 text-foreground">Meisterschaft nicht gefunden.</div>;
+  if (loadingLeague) {
+    return (
+      <div className="p-8">
+        <p className="text-muted-foreground" role="status">Wird geladen…</p>
+      </div>
+    );
+  }
+  if (!league) {
+    return (
+      <div className="p-8">
+        <p className="text-muted-foreground">Meisterschaft nicht gefunden.</p>
+      </div>
+    );
+  }
 
   const filteredTournaments = tournaments.filter(t => t.mode === formData.tournamentMode);
   const showKoRounds = formData.tournamentMode === 'knockout' || formData.tournamentMode === 'combined';
@@ -203,11 +215,15 @@ export default function EditLeague() {
   const sel = "w-full min-h-10 px-3 py-2 text-base border border-border rounded-md bg-card text-foreground";
 
   return (
-    <div className="p-8 bg-background min-h-screen text-foreground max-w-[1100px] mx-auto">
-      <Button variant="secondary" onClick={() => navigate(`/leagues/${league.id}`)}>
+    <div className="p-8 bg-background min-h-screen text-foreground max-w-[1100px] mx-auto kickoff-wizard-page">
+      <Button
+        variant="secondary"
+        className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+        onClick={() => navigate(`/leagues/${league.id}`)}
+      >
         <ArrowLeft size={18} className="mr-2 align-middle" /> Zurück
       </Button>
-      <h1 className="text-foreground my-6">Meisterschaft bearbeiten</h1>
+      <h1 className="kickoff-display text-foreground my-6">Meisterschaft bearbeiten</h1>
 
       <form onSubmit={handleSubmit}>
         {/* Basisdaten */}

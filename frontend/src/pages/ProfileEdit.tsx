@@ -7,6 +7,9 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { profileService, UserProfile } from '../services/profileService';
 import { ArrowLeft, UserCircle, Camera, Trash, Link as LinkIcon, LinkBreak } from 'phosphor-react';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner } from '../components/kickoff';
+import { cn } from '@/lib/utils';
 
 function resolveAvatarUrl(url?: string | null): string | null {
   if (!url) return null;
@@ -23,6 +26,7 @@ export default function ProfileEdit() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const isKickoff = useIsKickoffLayout();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -117,24 +121,53 @@ export default function ProfileEdit() {
     }
   };
 
-  if (loading) return <div className="p-8 text-foreground">{t('common.loadingShort')}</div>;
+  if (loading) {
+    return (
+      <div className="p-8">
+        <StateBanner kind="loading">{t('common.loadingShort')}</StateBanner>
+      </div>
+    );
+  }
 
   const avatarSrc = resolveAvatarUrl(profile?.avatar_url);
 
   return (
-    <div className="p-8 max-w-[700px] mx-auto">
-      <div className="flex justify-between items-center mb-8">
-        <div className="flex items-center gap-3">
-          <UserCircle size={26} className="text-foreground" />
-          <h1 className="m-0 text-foreground">{t('profile.edit.title')}</h1>
+    <div className={cn('max-w-[700px] mx-auto', isKickoff ? 'p-0' : 'p-8')}>
+      {isKickoff ? (
+        <KickoffPageHeader
+          title={t('profile.edit.title')}
+          actions={
+            <Button
+              variant="secondary"
+              className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+              onClick={() => navigate('/dashboard')}
+            >
+              <ArrowLeft size={18} className="mr-1" /> {t('common.back')}
+            </Button>
+          }
+        />
+      ) : (
+        <div className="flex justify-between items-center mb-8">
+          <div className="flex items-center gap-3">
+            <UserCircle size={26} className="text-foreground" />
+            <h1 className="m-0 text-foreground">{t('profile.edit.title')}</h1>
+          </div>
+          <Button variant="secondary" onClick={() => navigate('/dashboard')}>
+            <ArrowLeft size={18} className="mr-2" /> {t('common.back')}
+          </Button>
         </div>
-        <Button variant="secondary" onClick={() => navigate('/dashboard')}>
-          <ArrowLeft size={18} className="mr-2" /> {t('common.back')}
-        </Button>
-      </div>
+      )}
 
-      {error && <div className="mb-4 p-3 rounded-lg border border-destructive bg-destructive/10 text-destructive text-sm">{error}</div>}
-      {success && <div className="mb-4 p-3 rounded-lg border border-green-500 bg-green-500/10 text-green-500 text-sm">{success}</div>}
+      {error && (
+        <StateBanner kind="error" className="mb-4">
+          {error}
+        </StateBanner>
+      )}
+      {success && (
+        <StateBanner kind="success" className="mb-4">
+          {success}
+        </StateBanner>
+      )}
 
       {/* Avatar */}
       <Card className="mb-6">

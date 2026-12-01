@@ -1,0 +1,391 @@
+/* Kickoff Dashboard (K1 Spielfeld) — Masse aus CURSOR_PROMPT_DASHBOARD.md */
+
+[data-layout="kickoff"] .fs-dash {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+[data-layout="kickoff"] .fs-tile {
+  background: #141824;
+  min-height: 150px;
+  padding: 22px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  border: 0;
+  border-top: 4px solid var(--tile, #C6FF00);
+  color: #F2F5FA;
+  text-align: left;
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+}
+
+[data-layout="kickoff"] .fs-tile-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--tile, #C6FF00);
+  color: #0A0C12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+[data-layout="kickoff"] .fs-tile-title {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 28px;
+  line-height: 1;
+  margin: 0;
+}
+
+[data-layout="kickoff"] .fs-tile-sub {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #9AA3B8;
+}
+
+[data-layout="kickoff"] .fs-dash-quick {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+[data-layout="kickoff"] .fs-dash-phase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+[data-layout="kickoff"] .fs-dash-phase-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3A4157;
+}
+
+[data-layout="kickoff"] .fs-phase-card {
+  padding: 22px 24px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 4px solid var(--col, #19E3FF);
+}
+
+[data-layout="kickoff"] .fs-phase-card--running {
+  background: #181D2B;
+}
+
+[data-layout="kickoff"] .fs-phase-count {
+  font-size: 64px;
+  line-height: 0.9;
+  color: var(--col);
+}
+
+[data-layout="kickoff"] .fs-phase-title {
+  font-size: 28px;
+  color: var(--col);
+}
+
+[data-layout="kickoff"] .fs-phase-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid #232A3B;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+[data-layout="kickoff"] .fs-phase-row:first-of-type {
+  border-top: 0;
+}
+
+[data-layout="kickoff"] .fs-phase-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #F2F5FA;
+}
+
+[data-layout="kickoff"] .fs-phase-name--running {
+  font-size: 17px;
+}
+
+[data-layout="kickoff"] .fs-phase-meta {
+  font-size: 13px;
+  color: #9AA3B8;
+  margin-top: 2px;
+}
+
+[data-layout="kickoff"] .fs-phase-days {
+  font-family: var(--fs-font-display);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: #19E3FF;
+  white-space: nowrap;
+}
+
+[data-layout="kickoff"] .fs-phase-bar {
+  height: 8px;
+  background: #2A3042;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+[data-layout="kickoff"] .fs-phase-bar > span {
+  display: block;
+  height: 100%;
+  background: #FFB800;
+}
+
+[data-layout="kickoff"] .fs-phase-progress-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #C9D0E0;
+}
+
+[data-layout="kickoff"] .fs-phase-winner {
+  font-size: 13px;
+  font-weight: 700;
+  color: #C6FF00;
+  white-space: nowrap;
+}
+
+[data-layout="kickoff"] .fs-phase-link {
+  margin-top: 12px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--col);
+  padding: 0;
+  text-align: left;
+}
+
+[data-layout="kickoff"] .fs-phase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+[data-layout="kickoff"] .fs-dash-leagues-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+[data-layout="kickoff"] .fs-dash-leagues-head h2 {
+  font-size: 32px;
+  margin: 0;
+}
+
+[data-layout="kickoff"] .fs-dash-leagues-link {
+  border: 0;
+  background: transparent;
+  color: #C6FF00;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+[data-layout="kickoff"] .fs-dash-leagues {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 20px;
+}
+
+[data-layout="kickoff"] .fs-league-main {
+  padding: 26px 30px 32px;
+  border-top: 4px solid #FFB800;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+[data-layout="kickoff"] .fs-league-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+[data-layout="kickoff"] .fs-league-side-card {
+  padding: 22px 28px 28px;
+  border-top: 4px solid var(--col, #19E3FF);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  color: inherit;
+  background: #141824;
+}
+
+[data-layout="kickoff"] .fs-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+[data-layout="kickoff"] .fs-rank-badge {
+  width: 32px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 18px;
+  color: #0A0C12;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+[data-layout="kickoff"] .fs-rank-bar {
+  width: 110px;
+  height: 8px;
+  background: #2A3042;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+[data-layout="kickoff"] .fs-rank-bar > span {
+  display: block;
+  height: 100%;
+}
+
+[data-layout="kickoff"] .fs-rank-pts {
+  margin-left: auto;
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 22px;
+  color: #F2F5FA;
+}
+
+[data-layout="kickoff"] .fs-dash-bottom {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+[data-layout="kickoff"] .fs-activity {
+  padding: 24px 28px 30px;
+  border-top: 4px solid #FF2E88;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+[data-layout="kickoff"] .fs-activity h2 {
+  font-size: 30px;
+  margin: 0 0 8px;
+}
+
+[data-layout="kickoff"] .fs-activity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  border-top: 1px solid #232A3B;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+[data-layout="kickoff"] .fs-activity-row:first-of-type {
+  border-top: 0;
+}
+
+[data-layout="kickoff"] .fs-activity-dot {
+  width: 12px;
+  height: 12px;
+  background: var(--col, #C6FF00);
+  transform: skewX(-20deg);
+  flex-shrink: 0;
+}
+
+[data-layout="kickoff"] .fs-activity-text {
+  flex: 1;
+  font-size: 16px;
+  color: #F2F5FA;
+}
+
+[data-layout="kickoff"] .fs-activity-time {
+  font-size: 13px;
+  color: #7E8799;
+  white-space: nowrap;
+}
+
+[data-layout="kickoff"] .fs-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  height: 100%;
+}
+
+[data-layout="kickoff"] .fs-kpi {
+  background: #0D1018;
+  border-left: 4px solid var(--col, #C6FF00);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+[data-layout="kickoff"] .fs-kpi-num {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 0.95;
+  color: var(--col, #C6FF00);
+  margin: 0;
+}
+
+[data-layout="kickoff"] .fs-kpi-label {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  [data-layout="kickoff"] .fs-dash-quick {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-layout="kickoff"] .fs-dash-phase {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  [data-layout="kickoff"] .fs-dash-phase-arrow {
+    display: none;
+  }
+  [data-layout="kickoff"] .fs-dash-leagues,
+  [data-layout="kickoff"] .fs-dash-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

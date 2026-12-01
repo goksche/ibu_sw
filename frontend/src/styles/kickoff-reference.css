@@ -1,0 +1,204 @@
+/* FinalStage · Kickoff · Referenz-CSS (1:1 aus dem Prototyp v2 gezogen)
+   Werte NICHT approximieren und NICHT durch Tailwind-Standardgrössen ersetzen.
+   Einbindung: nur unter [data-layout="kickoff"]. Login/Auth bleibt unverändert. */
+
+/* Schriften: Barlow 400/500/600/700 und Barlow Condensed 600/700 + Italic 700/800 lokal einbinden */
+
+[data-layout="kickoff"] {
+  /* bestehende Namen */
+  --background: #0A0C12;
+  --card: #141824;
+  --secondary: #1E2433;
+  --border: #3A4157;
+  --primary: #C6FF00;
+  --destructive: #FF2E88;
+  --foreground: #F2F5FA;
+  --muted-foreground: #9AA3B8;
+  /* neu */
+  --fs-surface-0: #0D1018;   /* Seitenleiste, Board-Spalten */
+  --fs-surface-3: #2A3042;
+  --fs-info: #19E3FF;        /* Geplant */
+  --fs-warn: #FFB800;        /* Laufend */
+  --fs-text-2: #C9D0E0;
+  --fs-line: #1E2433;
+  --fs-font-display: 'Barlow Condensed', sans-serif;
+  --fs-font-body: 'Barlow', system-ui, sans-serif;
+  font-family: var(--fs-font-body);
+  color: var(--foreground);
+}
+
+/* Seitenhintergrund: Glows + diagonale Streifen (sonst wirkt es flach) */
+[data-layout="kickoff"] .fs-root {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  align-items: stretch;
+  background:
+    radial-gradient(900px 520px at 88% -8%, rgba(198,255,0,0.12), transparent 60%),
+    radial-gradient(700px 420px at 20% 60%, rgba(25,227,255,0.07), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 22px),
+    #0A0C12;
+}
+
+/* Typografie */
+.fs-hd { font-family: var(--fs-font-display); font-style: italic; font-weight: 800; text-transform: uppercase; margin: 0; }
+.fs-lb { font-family: var(--fs-font-display); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--fs-text-2); }
+.fs-h1 { font-size: 76px; line-height: .92; }          /* mobil: clamp(38px, 12vw, 54px) */
+.fs-h2 { font-size: 30px; }
+.fs-h3-card { font-size: 25px; line-height: 1.02; }    /* Turnierkarte */
+
+/* Buttons: schräg, 48 px hoch, KEINE abgerundeten Ecken */
+.fs-btn, .fs-btn-s, .fs-btn-d, .fs-btn-p {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 26px; border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
+  font-family: var(--fs-font-display); font-style: italic; font-weight: 800; font-size: 19px;
+  letter-spacing: .07em; text-transform: uppercase;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+.fs-btn-p { background: #C6FF00; color: #0A0C12; }
+.fs-btn-p:hover { background: #D6FF4D; }
+.fs-btn-s { background: #1E2433; color: #F2F5FA; }
+.fs-btn-s:hover { background: #2A3042; }
+.fs-btn-d { background: #FF2E88; color: #0A0C12; }
+.fs-btn-lg { height: 56px; font-size: 21px; }          /* Hauptaktion «Neues Turnier» */
+.fs-mini {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; padding: 0 14px; border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
+  background: #1E2433; color: #F2F5FA;
+  font-family: var(--fs-font-display); font-style: italic; font-weight: 800; font-size: 16px;
+  letter-spacing: .06em; text-transform: uppercase;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+/* In Karten ist NUR «Weiter in nächsten Status» farbig (Statusfarbe), «Öffnen» bleibt grau */
+.fs-mini--status { color: #0A0C12; }                   /* background = Statusfarbe */
+.fs-mini--danger { width: 38px; padding: 0; color: #FF2E88; margin-left: auto; } /* nur Icon, NICHT als volle Magenta-Fläche */
+
+/* Chips (Status) */
+.fs-chip {
+  display: inline-block; padding: 4px 14px; color: #0A0C12; white-space: nowrap;
+  font-family: var(--fs-font-display); font-style: italic; font-weight: 800; font-size: 15px;
+  letter-spacing: .1em; text-transform: uppercase;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+/* Filter-Pills (Modus) – 48 px hoch, NICHT 28 px */
+.fs-pill {
+  height: 48px; padding: 0 22px; border: 0; cursor: pointer; background: #1E2433; color: #F2F5FA;
+  font-family: var(--fs-font-display); font-style: italic; font-weight: 800; font-size: 18px;
+  letter-spacing: .06em; text-transform: uppercase;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+.fs-pill[aria-pressed="true"] { background: #C6FF00; color: #0A0C12; }
+
+/* Karten: 4 px Kopfrand in Statusfarbe + abgeschnittene Ecke unten rechts */
+.fs-card {
+  background: #141824; border-top: 4px solid #3A4157; padding: 16px 18px 20px;
+  display: flex; flex-direction: column; gap: 10px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+.fs-card--planned { border-top-color: #19E3FF; }
+.fs-card--running { border-top-color: #FFB800; }
+.fs-card--done    { border-top-color: #C6FF00; }
+/* Grosse Karten (Dashboard etc.): Ecke 20 px */
+.fs-card-lg { background: #141824; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%); }
+
+/* Board-Spalte: dunkles Feld + Kopfrand, Titel gross in Statusfarbe, Anzahl als schräges Badge */
+.fs-col { display: flex; flex-direction: column; gap: 14px; padding: 16px 14px 20px; background: #0D1018; border-top: 4px solid var(--col, #19E3FF); }
+.fs-col-title { font-size: 30px; color: var(--col); }
+.fs-col-count { min-width: 40px; padding: 2px 10px; text-align: center; background: var(--col); color: #0A0C12; font-size: 24px;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.fs-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+
+/* Eingabefelder */
+.fs-input { height: 48px; padding: 0 16px; background: #0A0C12; border: 2px solid #3A4157; color: #F2F5FA; font: 16px var(--fs-font-body); width: 100%; box-sizing: border-box; }
+.fs-input:focus { border-color: #C6FF00; }
+.fs-search { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; background: #141824; border: 2px solid #2A3042; }
+:where([data-layout="kickoff"]) :is(a, button, input, select, textarea):focus-visible { outline: 3px solid #19E3FF; outline-offset: 2px; }
+
+/* Seitenleiste 272 px, Navigation in Barlow Condensed Italic Versalien 19 px */
+.fs-aside { width: 272px; box-sizing: border-box; background: #0D1018; border-right: 1px solid #1E2433; display: flex; flex-direction: column; }
+.fs-brand { height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid #1E2433; }
+.fs-brand-mark { width: 40px; height: 40px; background: #C6FF00; color: #0A0C12; display: flex; align-items: center; justify-content: center;
+  font: italic 800 22px var(--fs-font-display); clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%); }
+.fs-nav { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 3px; }
+.fs-nav a {
+  display: flex; align-items: center; gap: 12px; min-height: 36px; height: 36px; padding: 0 14px; text-decoration: none; color: #C9D0E0;
+  font-family: var(--fs-font-display); font-style: italic; font-weight: 700; font-size: 18px; letter-spacing: .04em; text-transform: uppercase;
+  line-height: 1;
+}
+/* aktiver Punkt: VOLL lime, dunkle Schrift; links senkrecht, rechts schräg (Prototyp-Screenshot) */
+.fs-nav a[aria-current="page"] {
+  background: #C6FF00; color: #0A0C12; font-weight: 800;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+.fs-nav-section { margin: 12px 4px 4px; padding: 14px 12px 4px; border-top: 1px solid #1E2433; font: 600 13px var(--fs-font-display); letter-spacing: .2em; text-transform: uppercase; color: #9AA3B8; }
+
+/* Kopfleiste 72 px: «Angemeldet als» links, Logout rechts */
+.fs-top { height: 72px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 32px;
+  background: rgba(10,12,18,.88); border-bottom: 1px solid #1E2433; }
+.fs-main { padding: 36px 40px 64px; display: flex; flex-direction: column; gap: 24px; }
+
+/* Responsive ≤ 900 px */
+.fs-mbar, .fs-scrim { display: none; }
+@media (max-width: 900px) {
+  .fs-root { grid-template-columns: minmax(0,1fr); align-content: start; }
+  .fs-mbar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 40; height: 60px; box-sizing: border-box; padding: 0 14px; background: #0D1018; border-bottom: 1px solid #1E2433; }
+  .fs-aside { position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: 288px; max-width: 86vw; transform: translateX(-102%); transition: transform .2s ease; overflow-y: auto; }
+  .fs-aside[data-open="true"] { transform: none; }
+  .fs-scrim[data-open="true"] { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(5,7,12,.72); }
+  .fs-top { padding: 0 14px; height: 60px; }
+  .fs-main { padding: 20px 16px 48px; gap: 20px; }
+  .fs-h1 { font-size: clamp(38px, 12vw, 54px); line-height: .95; }
+  .fs-board { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .fs-aside { transition: none; } }
+
+
+/* ===== Nachtrag Runde 2 ===== */
+
+/* HINTERGRUND: muss auf dem äussersten Wrapper liegen, der die ganze Fensterfläche füllt.
+   Alle Wrapper darüber (Layout-Container, <main>, Content-Div) müssen transparent sein,
+   sonst deckt ein bg-background/bg-card das Muster ab. Nur Seitenleiste (#0D1018) und
+   Kopfleiste (rgba(10,12,18,.88)) behalten eine eigene Fläche. */
+html[data-layout="kickoff"], [data-layout="kickoff"] body { background: #0A0C12; }
+[data-layout="kickoff"] .fs-root { background-attachment: fixed; }   /* Muster bleibt beim Scrollen stehen (App scrollt im Container) */
+[data-layout="kickoff"] .fs-main, [data-layout="kickoff"] .fs-content { background: transparent; }
+
+/* Statusfarbe des Weiter-Buttons = Farbe der AKTUELLEN Spalte (nicht des Ziel-Status) */
+.fs-card--planned .fs-mini--status { background: #19E3FF; }   /* Geplant -> «Starten»      cyan  */
+.fs-card--running .fs-mini--status { background: #FFB800; }   /* Laufend -> «Abschliessen» amber */
+.fs-card--done    .fs-mini--status { background: #C6FF00; }
+/* Pfeil im Button: Strichpfeil (Linie 3.2 px, 16 px), KEIN gefülltes Dreieck: <path d="M5 12h14M13 6l6 6-6 6"/> */
+/* Zurück-Button: Pfeil links + Name des Ziel-Status: «← Geplant», «← Laufend», bei Abgeschlossen «← Wieder öffnen» */
+
+/* Pills und Buttons NIE abrunden (shadcn-Klassen rounded-* entfernen) */
+[data-layout="kickoff"] .fs-pill, [data-layout="kickoff"] .fs-btn, [data-layout="kickoff"] .fs-mini, [data-layout="kickoff"] .fs-chip { border-radius: 0; }
+
+/* Sprachwahl unten in der Seitenleiste: Textkürzel statt Flaggen (5 Sprachen der App) */
+.fs-lang { flex: none; border-top: 1px solid #1E2433; padding: 12px 16px; display: flex; gap: 6px; }
+.fs-lang button { flex: 1; height: 40px; border: 0; background: transparent; color: #9AA3B8; cursor: pointer;
+  font-family: var(--fs-font-display); font-style: italic; font-weight: 700; font-size: 17px; letter-spacing: .06em; }
+.fs-lang button[aria-pressed="true"] { background: #1E2433; color: #FFFFFF; font-weight: 800;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.fs-collapse { flex: none; border-top: 1px solid #1E2433; padding: 10px 12px; }
+.fs-collapse button { width: 100%; min-height: 44px; border: 0; background: transparent; color: #9AA3B8; display: flex; align-items: center; justify-content: flex-end; gap: 8px; font: 14px var(--fs-font-body); cursor: pointer; }
+
+/* Marke und Untertitel in der Seitenleiste */
+.fs-brand-sub { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #9AA3B8; }
+.fs-brand-name { font: italic 800 23px var(--fs-font-display); letter-spacing: .03em; text-transform: uppercase; line-height: 1.1; }
+
+/* Kopfleiste: lime Marker links, Logout als schräger Button */
+.fs-top-dot { width: 10px; height: 10px; background: #C6FF00; transform: skewX(-20deg); }
+.fs-top .fs-logout { height: 44px; padding: 0 28px; border: 0; background: #1E2433; color: #F2F5FA; cursor: pointer;
+  font: italic 800 18px var(--fs-font-display); letter-spacing: .08em; text-transform: uppercase;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+
+/* Seitenkopf: Titel links, Aktionen UNTEN bündig zur H1 */
+.fs-pagehead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; flex-wrap: wrap; }
+
+/* Suchfeld: Eingabe selbst transparent, keine zweite Box im Feld */
+.fs-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; box-shadow: none; color: #F2F5FA; font: 16px var(--fs-font-body); }
+
+/* Karteninhalt */
+.fs-card-meta { font-size: 14px; color: #C9D0E0; display: flex; flex-direction: column; gap: 2px; }
+.fs-card-meta span:last-child { color: #9AA3B8; }
+.fs-card-note { font-size: 14px; font-weight: 700; }          /* Farbe = Statusfarbe der Spalte, KEINE graue Box */

@@ -303,11 +303,15 @@ export default function CreateLeague() {
   const tieLabels: Record<string, string> = { wins: 'Siege', diff: 'Differenz', goals_for: 'LF', direct_encounter: 'Direktbegegnung', decision_match: 'Entscheidungsspiel' };
 
   return (
-    <div className="p-8 bg-background min-h-screen text-foreground max-w-[1100px] mx-auto">
-      <Button variant="secondary" onClick={() => navigate('/leagues')}>
+    <div className="p-8 bg-background min-h-screen text-foreground max-w-[1100px] mx-auto kickoff-wizard-page">
+      <Button
+        variant="secondary"
+        className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+        onClick={() => navigate('/leagues')}
+      >
         <ArrowLeft size={18} className="mr-2 align-middle" /> Zurück
       </Button>
-      <h1 className="text-foreground my-6">Neue Meisterschaft anlegen</h1>
+      <h1 className="kickoff-display text-foreground my-6">Neue Meisterschaft anlegen</h1>
 
       <form onSubmit={handleSubmit}>
         {/* 1. Basisdaten */}

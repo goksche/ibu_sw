@@ -6,6 +6,9 @@ import {
   ModeVariantInsight,
 } from '../domain/tournamentModeInsights';
 import TournamentModeDiagram from '../components/tournament/TournamentModeDiagram';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import { KickoffPageHeader, FilterPills } from '../components/kickoff';
+import { cn } from '@/lib/utils';
 
 const FAMILY_LABELS: Record<'all' | 'L' | 'K' | 'C', string> = {
   all: 'Alle',
@@ -127,6 +130,7 @@ function Section({
 
 export default function TournamentModesWiki() {
   const navigate = useNavigate();
+  const isKickoff = useIsKickoffLayout();
   const [searchParams, setSearchParams] = useSearchParams();
   const familyRaw = searchParams.get('family');
   const selectedFamily: 'all' | 'L' | 'K' | 'C' =
@@ -147,55 +151,94 @@ export default function TournamentModesWiki() {
     [filteredInsights]
   );
 
+  const setFamily = (family: 'all' | 'L' | 'K' | 'C') => {
+    const next = new URLSearchParams(searchParams);
+    next.set('family', family);
+    setSearchParams(next);
+  };
+
   return (
-    <div className="w-full px-3 py-4 md:px-5 lg:px-6">
-      <div className="mb-6 border-b-2 border-foreground/80 pb-4">
-        <div className="mb-3 flex items-end justify-between gap-4">
-          <h1 className="m-0 text-3xl font-extrabold tracking-tight text-foreground">Turniermodi</h1>
-          <div className="text-right text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-            FinalStage.ch · {allInsights.length} Modi · L1-L4 · K1-K6 · C1-C5
+    <div className={cn('w-full', isKickoff ? 'px-0 py-0' : 'px-3 py-4 md:px-5 lg:px-6')}>
+      {isKickoff ? (
+        <KickoffPageHeader
+          title="Turniermodi"
+          subtitle={`FinalStage.ch · ${allInsights.length} Modi · L1–L4 · K1–K6 · C1–C5`}
+          actions={
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('/wiki')}
+                className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px] px-3 border-2 border-border bg-secondary text-foreground text-xs font-bold uppercase"
+              >
+                Zur Wiki-Uebersicht
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/tournaments/create')}
+                className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px] px-3 border-2 border-border bg-secondary text-foreground text-xs font-bold uppercase"
+              >
+                Zur Turniererstellung
+              </button>
+            </div>
+          }
+        />
+      ) : (
+        <div className="mb-6 border-b-2 border-foreground/80 pb-4">
+          <div className="mb-3 flex items-end justify-between gap-4">
+            <h1 className="m-0 text-3xl font-extrabold tracking-tight text-foreground">Turniermodi</h1>
+            <div className="text-right text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+              FinalStage.ch · {allInsights.length} Modi · L1-L4 · K1-K6 · C1-C5
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-sm text-muted-foreground">Visualisierung und Erklaerung im Design 2.0.</div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('/wiki')}
+                className="rounded border border-border bg-background px-3 py-1.5 text-xs text-foreground hover:bg-muted"
+              >
+                Zur Wiki-Uebersicht
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/tournaments/create')}
+                className="rounded border border-border bg-background px-3 py-1.5 text-xs text-foreground hover:bg-muted"
+              >
+                Zur Turniererstellung
+              </button>
+            </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm text-muted-foreground">Visualisierung und Erklaerung im Design 2.0.</div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => navigate('/wiki')}
-              className="rounded border border-border bg-background px-3 py-1.5 text-xs text-foreground hover:bg-muted"
-            >
-              Zur Wiki-Uebersicht
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/tournaments/create')}
-              className="rounded border border-border bg-background px-3 py-1.5 text-xs text-foreground hover:bg-muted"
-            >
-              Zur Turniererstellung
-            </button>
-          </div>
-        </div>
-      </div>
+      )}
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
-        {(['all', 'L', 'K', 'C'] as const).map((family) => (
-          <button
-            key={family}
-            type="button"
-            onClick={() => {
-              const next = new URLSearchParams(searchParams);
-              next.set('family', family);
-              setSearchParams(next);
-            }}
-            className={`rounded border px-3 py-1.5 text-xs uppercase tracking-[0.12em] ${
-              selectedFamily === family
-                ? 'border-foreground bg-foreground text-background'
-                : 'border-border bg-background text-muted-foreground hover:bg-muted'
-            }`}
-          >
-            {FAMILY_LABELS[family]}
-          </button>
-        ))}
+        {isKickoff ? (
+          <FilterPills
+            ariaLabel="Modus-Familie"
+            value={selectedFamily}
+            onChange={setFamily}
+            options={(['all', 'L', 'K', 'C'] as const).map((family) => ({
+              value: family,
+              label: FAMILY_LABELS[family],
+            }))}
+          />
+        ) : (
+          (['all', 'L', 'K', 'C'] as const).map((family) => (
+            <button
+              key={family}
+              type="button"
+              onClick={() => setFamily(family)}
+              className={`rounded border px-3 py-1.5 text-xs uppercase tracking-[0.12em] ${
+                selectedFamily === family
+                  ? 'border-foreground bg-foreground text-background'
+                  : 'border-border bg-background text-muted-foreground hover:bg-muted'
+              }`}
+            >
+              {FAMILY_LABELS[family]}
+            </button>
+          ))
+        )}
       </div>
 
       <div className="mb-8 flex flex-wrap gap-3 text-[11px] uppercase tracking-[0.1em] text-muted-foreground">

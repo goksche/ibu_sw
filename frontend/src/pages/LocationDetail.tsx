@@ -5,11 +5,15 @@ import { locationService } from '../services/locationService';
 import { Location, Spielfeld } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { PencilSimple, Trash, ArrowLeft, Plus, Check, X } from 'phosphor-react';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner } from '../components/kickoff';
+import { cn } from '@/lib/utils';
 
 export default function LocationDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { canEdit } = useAuth();
+  const isKickoff = useIsKickoffLayout();
   const [location, setLocation] = useState<Location | null>(null);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
@@ -94,12 +98,18 @@ export default function LocationDetail() {
   };
 
   if (loading) {
-    return <div className="p-8 text-foreground">Wird geladen...</div>;
+    return (
+      <div className="p-8">
+        <StateBanner kind="loading">Spielort wird geladen…</StateBanner>
+      </div>
+    );
   }
 
   if (!location) {
     return (
-      <div className="p-8 text-foreground">Spielort nicht gefunden.</div>
+      <div className="p-8">
+        <StateBanner kind="empty">Spielort nicht gefunden.</StateBanner>
+      </div>
     );
   }
 
@@ -108,31 +118,73 @@ export default function LocationDetail() {
   );
 
   return (
-    <div className="p-8 bg-background min-h-screen text-foreground">
-      <div className="flex justify-between items-center mb-6">
-        <Button variant="secondary" onClick={() => navigate('/locations')}>
-          <ArrowLeft size={18} className="mr-2 align-middle" />
-          Zurück
-        </Button>
-        {canEdit && (
-          <div className="flex gap-3">
-            <Button variant="secondary" onClick={() => navigate(`/locations/${location.id}/edit`)}>
-              <PencilSimple size={18} className="mr-2 align-middle" />
-              Bearbeiten
+    <div className={cn('bg-background min-h-screen text-foreground', isKickoff ? 'p-0' : 'p-8')}>
+      {isKickoff ? (
+        <KickoffPageHeader
+          title={location.name}
+          subtitle="Spielort / Locations"
+          actions={
+            <div className="flex gap-2 flex-wrap">
+              <Button
+                variant="secondary"
+                className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                onClick={() => navigate('/locations')}
+              >
+                <ArrowLeft size={18} className="mr-1" />
+                Zurück
+              </Button>
+              {canEdit && (
+                <>
+                  <Button
+                    variant="secondary"
+                    className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                    onClick={() => navigate(`/locations/${location.id}/edit`)}
+                  >
+                    <PencilSimple size={18} className="mr-1" />
+                    Bearbeiten
+                  </Button>
+                  <Button
+                    variant="danger"
+                    className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                    onClick={handleDelete}
+                    disabled={deleting}
+                  >
+                    <Trash size={18} className="mr-1" />
+                    Löschen
+                  </Button>
+                </>
+              )}
+            </div>
+          }
+        />
+      ) : (
+        <>
+          <div className="flex justify-between items-center mb-6">
+            <Button variant="secondary" onClick={() => navigate('/locations')}>
+              <ArrowLeft size={18} className="mr-2 align-middle" />
+              Zurück
             </Button>
-            <Button variant="danger" onClick={handleDelete} disabled={deleting}>
-              <Trash size={18} className="mr-2 align-middle" />
-              Löschen
-            </Button>
+            {canEdit && (
+              <div className="flex gap-3">
+                <Button variant="secondary" onClick={() => navigate(`/locations/${location.id}/edit`)}>
+                  <PencilSimple size={18} className="mr-2 align-middle" />
+                  Bearbeiten
+                </Button>
+                <Button variant="danger" onClick={handleDelete} disabled={deleting}>
+                  <Trash size={18} className="mr-2 align-middle" />
+                  Löschen
+                </Button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      <Card className="mb-6">
-        <CardContent className="p-6">
-          <h2 className="mt-0 text-foreground">{location.name}</h2>
-        </CardContent>
-      </Card>
+          <Card className="mb-6">
+            <CardContent className="p-6">
+              <h2 className="mt-0 text-foreground">{location.name}</h2>
+            </CardContent>
+          </Card>
+        </>
+      )}
 
       <Card>
         <CardContent className="p-6">
@@ -153,7 +205,7 @@ export default function LocationDetail() {
             </div>
           )}
           {spielfelderSorted.length === 0 ? (
-            <span className="text-muted-foreground">Keine Spielfelder. Fügen Sie Spielfelder hinzu.</span>
+            <StateBanner kind="empty">Keine Spielfelder. Fügen Sie Spielfelder hinzu.</StateBanner>
           ) : (
             <ul className="m-0 pl-5 list-none">
               {spielfelderSorted.map((s) => (
