@@ -166,14 +166,13 @@
       color: var(--fs-text-2); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
     }
     .trash {
-      width: 40px; min-height: 40px; border: 2px solid var(--destructive);
-      background: rgba(255,46,136,0.12); color: var(--destructive);
+      width: 40px; min-height: 40px; border: 0;
+      background: var(--destructive); color: #fff;
       clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
-
     .board-card {
-      background: #10141e; border: 1px solid var(--border);
+      background: var(--card); border: 1px solid var(--border);
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
       padding: 0.7rem 0.75rem 0.8rem; position: relative; overflow: hidden;
       margin-bottom: 0.65rem;
@@ -193,7 +192,7 @@
     .card-actions { display: flex; gap: 0.4rem; margin-top: 0.75rem; align-items: center; }
 
     .shell-demo {
-      display: grid; grid-template-columns: 240px 1fr; gap: 0; margin-top: 1rem;
+      display: grid; grid-template-columns: 272px 1fr; gap: 0; margin-top: 1rem;
       border: 1px solid var(--border); min-height: 220px; overflow: hidden;
     }
     @media (max-width: 899px) {
@@ -202,7 +201,7 @@
       .shell-side.drawer-open { display: block; }
     }
     .shell-side {
-      width: 240px; background: rgba(10,12,18,0.98); border-right: 1px solid var(--border);
+      width: 272px; background: rgba(10,12,18,0.98); border-right: 1px solid var(--border);
       padding: 0.75rem;
     }
     .shell-main { padding: 1rem 16px; background: rgba(20,24,36,0.35); }
@@ -211,7 +210,10 @@
       background: transparent; border: 0; border-left: 3px solid transparent;
       color: var(--muted-foreground); cursor: pointer; font: inherit;
     }
-    .nav-item.active { background: transparent; color: var(--primary); font-weight: 700; border-left-color: var(--primary); }
+    .nav-item.active {
+      background: rgba(198,255,0,0.1); color: var(--primary); font-weight: 700;
+      border-left-color: var(--primary);
+    }
     .user-line { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border);
       font-size: 0.8rem; color: var(--muted-foreground); }
 
@@ -329,7 +331,7 @@
           </div>
           <div class="card-actions">
             <button type="button" class="btn btn-sm" style="flex:1">Öffnen</button>
-            <button type="button" class="btn btn-sm">Start</button>
+            <button type="button" class="btn btn-secondary btn-sm">Start</button>
             <button type="button" class="trash" aria-label="Löschen">🗑</button>
           </div>
         </article>
@@ -377,7 +379,7 @@
     <h2>4 · Gerüst (Sidebar 272px · Drawer &lt;900px)</h2>
     <p class="muted" style="font-size:0.85rem;margin:0">
       Sidebar-Reihenfolge Kickoff: <strong style="color:var(--foreground)">Header → Navigation → Angemeldet als</strong>
-      · Breite 240px · Active = linker Lime-Strich · unter 900px Drawer.
+      · Breite 272px · Active = Lime-Strich + leichter Tint · unter 900px Drawer.
     </p>
     <div class="shell-demo">
       <aside class="shell-side" aria-label="Navigation">

@@ -64,6 +64,7 @@ function AppRoutes() {
   useEffect(() => {
     if (loading) return;
     if (!isAuthenticated) {
+      /* Login/Cyber eingefroren — kein Kickoff-Preset auf Auth-Seiten */
       applyLayoutPreset('standard');
       applyFontFamily(DEFAULT_FONT_FAMILY);
       return;

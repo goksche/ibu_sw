@@ -1,7 +1,7 @@
 import { Tournament } from '@/types';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { ArrowSquareOut, Plus, Trash, MagnifyingGlass, Play } from 'phosphor-react';
+import { Plus, Trash, MagnifyingGlass, Play } from 'phosphor-react';
 import FilterPills from './FilterPills';
 
 type BoardColumn = 'planned' | 'running' | 'completed';
@@ -71,7 +71,7 @@ interface Props {
   onMoveStatus: (tournament: Tournament, next: BoardColumn) => void;
 }
 
-/** K2 Board — Layout an Kickoff-Vorlage (Header, Spaltenköpfe, Kartenaktionen). */
+/** K2 Board — Layout an Kickoff-Vorlage / Spec (Spaltenköpfe, Karten, Aktionen). */
 export default function KickoffTournamentsBoard({
   tournaments,
   locationNames,
@@ -97,50 +97,50 @@ export default function KickoffTournamentsBoard({
 
   return (
     <div className="kickoff-board-page">
-      {/* Vorlage: Titel + CTA oben; Unterzeile; Suche + Filter darunter */}
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
-        <div className="min-w-0">
-          <h1 className="kickoff-display m-0 text-foreground">Turniere</h1>
-          <p className="mt-1 mb-0 text-sm text-muted-foreground">
-            Board – Status per Klick verschieben
-          </p>
+      {/* Vorlage: Titel + CTA · Unterzeile · Suche (breit) + Filter rechts */}
+      <header className="kickoff-board-header mb-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="kickoff-display m-0 text-foreground">Turniere</h1>
+            <p className="kickoff-board-sub mt-1 mb-0">Board – Status per Klick verschieben</p>
+          </div>
+          {canEdit && (
+            <Button variant="primary" className="kickoff-btn-skew shrink-0" onClick={onCreate}>
+              <Plus size={20} weight="bold" className="mr-2 align-middle" />
+              Neues Turnier
+            </Button>
+          )}
         </div>
-        {canEdit && (
-          <Button variant="primary" className="kickoff-btn-skew shrink-0" onClick={onCreate}>
-            <Plus size={20} weight="bold" className="mr-2 align-middle" />
-            Neues Turnier
-          </Button>
-        )}
-      </div>
 
-      <div className="flex flex-wrap gap-3 mb-5 items-center mt-4">
-        <div className="flex-1 min-w-[min(100%,280px)] relative">
-          <MagnifyingGlass
-            size={18}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
-          />
-          <input
-            type="search"
-            value={searchTerm}
-            onChange={(e) => onSearchTerm(e.target.value)}
-            placeholder="Suche…"
-            className="w-full pl-10 pr-3"
-            aria-label="Turniere suchen"
+        <div className="kickoff-board-toolbar mt-4 flex flex-wrap gap-3 items-center">
+          <div className="kickoff-board-search flex-1 min-w-[min(100%,280px)] relative">
+            <MagnifyingGlass
+              size={18}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+            />
+            <input
+              type="search"
+              value={searchTerm}
+              onChange={(e) => onSearchTerm(e.target.value)}
+              placeholder="Suche…"
+              className="w-full pl-10 pr-3"
+              aria-label="Turniere suchen"
+            />
+          </div>
+          <FilterPills
+            className="shrink-0"
+            ariaLabel="Modus filtern"
+            value={modeFilter}
+            onChange={onModeFilter}
+            options={[
+              { value: 'all', label: 'Alle' },
+              { value: 'round_robin', label: 'Liga' },
+              { value: 'knockout', label: 'KO' },
+              { value: 'combined', label: 'Kombi' },
+            ]}
           />
         </div>
-        <FilterPills
-          className="shrink-0"
-          ariaLabel="Modus filtern"
-          value={modeFilter}
-          onChange={onModeFilter}
-          options={[
-            { value: 'all', label: 'Alle' },
-            { value: 'round_robin', label: 'Liga' },
-            { value: 'knockout', label: 'KO' },
-            { value: 'combined', label: 'Kombi' },
-          ]}
-        />
-      </div>
+      </header>
 
       {tournaments.length === 0 ? (
         <div className="kickoff-card p-10 text-center" role="status">
@@ -152,14 +152,14 @@ export default function KickoffTournamentsBoard({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="kickoff-board-grid grid grid-cols-1 lg:grid-cols-3 gap-3">
           {COLUMNS.map((col) => {
             const items = byColumn(col);
             return (
               <section
                 key={col}
                 className={cn(
-                  'kickoff-board-col p-2.5',
+                  'kickoff-board-col',
                   col === 'planned' && 'kickoff-board-col-planned',
                   col === 'running' && 'kickoff-board-col-running',
                   col === 'completed' && 'kickoff-board-col-completed'
@@ -168,7 +168,7 @@ export default function KickoffTournamentsBoard({
               >
                 <div
                   className={cn(
-                    'kickoff-col-head flex items-baseline justify-between gap-2 mb-3 px-0.5',
+                    'kickoff-col-head',
                     col === 'planned' && 'kickoff-col-head-planned',
                     col === 'running' && 'kickoff-col-head-running',
                     col === 'completed' && 'kickoff-col-head-completed'
@@ -187,11 +187,9 @@ export default function KickoffTournamentsBoard({
                   <span className="kickoff-col-count">{items.length}</span>
                 </div>
 
-                <div className="space-y-2.5 min-h-[180px]">
+                <div className="kickoff-board-col-body">
                   {items.length === 0 ? (
-                    <p className="text-xs text-muted-foreground px-1 py-5 text-center border border-dashed border-border">
-                      Leer
-                    </p>
+                    <p className="kickoff-board-empty">Leer</p>
                   ) : (
                     items.map((tournament) => {
                       const statusKey = normalizeStatus(tournament.status);
@@ -200,65 +198,65 @@ export default function KickoffTournamentsBoard({
                       return (
                         <article
                           key={tournament.id}
-                          className="kickoff-card kickoff-board-card p-2.5"
+                          className="kickoff-card kickoff-board-card"
                           data-status={colKey}
                         >
-                          <button
-                            type="button"
-                            className="w-full text-left bg-transparent border-0 p-0 cursor-pointer"
-                            onClick={() => onOpen(tournament.id)}
-                          >
-                            <h3 className="m-0 mt-1 text-[0.95rem] font-bold text-foreground leading-tight">
-                              {tournament.name}
-                            </h3>
-                            <div className="mt-1.5 text-[0.72rem] text-muted-foreground leading-snug">
-                              {modeLabel(tournament.mode)}
-                              {tournament.start_date ? ` · ${tournament.start_date}` : ''}
-                              {tournament.location_id && locationNames[tournament.location_id]
-                                ? ` · ${locationNames[tournament.location_id]}`
-                                : ''}
-                            </div>
-                            <div className="mt-2 text-[0.72rem] text-[var(--fs-text-2)] bg-white/[0.04] px-2 py-1">
-                              {readinessHint(tournament, colKey)}
-                            </div>
-                          </button>
-
-                          {canEdit && moveTargets.length > 0 && (
-                            <div className="mt-2 flex flex-wrap gap-1">
-                              {moveTargets.map((target) => (
-                                <button
-                                  key={target}
-                                  type="button"
-                                  disabled={statusMovingId === tournament.id}
-                                  className="kickoff-move-chip"
-                                  onClick={() => onMoveStatus(tournament, target)}
-                                  title={`Status → ${columnLabel(target)}`}
-                                >
-                                  {moveLabel(colKey, target)}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-
-                          <div className="mt-2.5 flex gap-1.5 items-stretch">
-                            <Button
-                              variant="primary"
-                              className="flex-1 kickoff-btn-skew kickoff-btn-sm !min-h-[40px] !h-[40px] !text-[15px]"
+                          <div className="kickoff-board-card-body">
+                            <button
+                              type="button"
+                              className="kickoff-board-card-hit"
                               onClick={() => onOpen(tournament.id)}
                             >
-                              <ArrowSquareOut size={15} className="mr-1" />
+                              <h3 className="kickoff-board-card-title">{tournament.name}</h3>
+                              <div className="kickoff-board-card-meta">
+                                {modeLabel(tournament.mode)}
+                                {tournament.start_date ? ` · ${tournament.start_date}` : ''}
+                                {tournament.location_id && locationNames[tournament.location_id]
+                                  ? ` · ${locationNames[tournament.location_id]}`
+                                  : ''}
+                              </div>
+                              <div className="kickoff-board-card-progress">
+                                {readinessHint(tournament, colKey)}
+                              </div>
+                            </button>
+
+                            {canEdit && moveTargets.length > 0 && (
+                              <div className="kickoff-board-moves">
+                                {moveTargets.map((target) => (
+                                  <button
+                                    key={target}
+                                    type="button"
+                                    disabled={statusMovingId === tournament.id}
+                                    className="kickoff-move-chip"
+                                    onClick={() => onMoveStatus(tournament, target)}
+                                    title={`Status → ${columnLabel(target)}`}
+                                  >
+                                    {moveLabel(colKey, target)}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Vorlage: breites Lime-ÖFFNEN · dunkles START · Magenta-Trash */}
+                          <div className="kickoff-board-card-actions">
+                            <button
+                              type="button"
+                              className="kickoff-board-open"
+                              onClick={() => onOpen(tournament.id)}
+                            >
                               Öffnen
-                            </Button>
+                            </button>
                             {canEdit && colKey === 'planned' && (
-                              <Button
-                                variant="primary"
-                                className="kickoff-btn-skew kickoff-btn-sm !min-h-[40px] !h-[40px] !px-3 !text-[15px]"
+                              <button
+                                type="button"
+                                className="kickoff-board-start"
                                 onClick={() => onMoveStatus(tournament, 'running')}
                                 disabled={statusMovingId === tournament.id}
                               >
-                                <Play size={13} className="mr-0.5" weight="fill" />
+                                <Play size={13} weight="fill" />
                                 Start
-                              </Button>
+                              </button>
                             )}
                             {canEdit && (
                               <button

@@ -36,10 +36,10 @@ export default function FilterPills<T extends string = string>({
             aria-pressed={pressed}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'kickoff-filter-pill min-h-9 px-3 text-xs font-bold uppercase tracking-wide border-2 cursor-pointer',
+              'kickoff-filter-pill min-h-9 px-3.5 text-xs font-bold uppercase tracking-wide border-2 cursor-pointer',
               pressed
                 ? 'border-[var(--fs-info)] bg-[var(--fs-info)] text-[#0A0C12]'
-                : 'border-border bg-transparent text-muted-foreground hover:text-foreground'
+                : 'border-[var(--fs-info)]/55 bg-secondary/40 text-foreground hover:border-[var(--fs-info)]'
             )}
           >
             {opt.label}

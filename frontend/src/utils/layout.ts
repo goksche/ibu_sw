@@ -25,15 +25,16 @@ export const normalizeLayoutPreset = (layout?: string | null): LayoutPreset => {
   if (layout && ALLOWED_LAYOUTS.has(layout)) {
     return layout as LayoutPreset;
   }
-  return 'standard';
+  /* Kickoff ist Ziel-Look auf Server B; altes Standard-Theme nur noch als Preset wählbar */
+  return 'kickoff';
 };
 
 export const getStoredLayoutPreset = (): LayoutPreset => {
-  if (typeof window === 'undefined') return 'standard';
+  if (typeof window === 'undefined') return 'kickoff';
   try {
     return normalizeLayoutPreset(localStorage.getItem(LAYOUT_STORAGE_KEY));
   } catch {
-    return 'standard';
+    return 'kickoff';
   }
 };
 

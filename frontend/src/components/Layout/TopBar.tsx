@@ -22,6 +22,11 @@ export default function TopBar({ sidebarCollapsed, onMenuClick, showDrawerMenu }
     navigate('/login');
   };
 
+  /* Kickoff Desktop: User/Logout sitzen in der Sidebar — TopBar nur für Drawer-Menü */
+  if (isKickoff && !showDrawerMenu) {
+    return null;
+  }
+
   return (
     <header
       className={cn(
