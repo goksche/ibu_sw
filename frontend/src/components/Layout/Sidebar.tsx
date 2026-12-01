@@ -21,7 +21,6 @@ import {
   CaretRight,
   Info,
   ChatCircle,
-  SignOut,
 } from 'phosphor-react';
 
 interface NavItem {
@@ -42,7 +41,7 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isAdmin, isPowerAdmin, user, logout } = useAuth();
+  const { isAdmin, isPowerAdmin } = useAuth();
   const isKickoff = useIsKickoffLayout();
 
   const navItems: NavItem[] = [
@@ -79,12 +78,6 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
     onNavigate?.();
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-    onNavigate?.();
-  };
-
   const filteredItems = navItems.filter(item => {
     if (item.powerAdminOnly) return isPowerAdmin;
     if (item.adminOnly) return isAdmin;
@@ -93,21 +86,35 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
   const regularItems = filteredItems.filter(item => !item.adminOnly && !item.powerAdminOnly);
   const adminItems = filteredItems.filter(item => item.adminOnly || item.powerAdminOnly);
 
-  // Kickoff-Prototyp: Header → Navigation → «Angemeldet als» (Feedback Gerüst)
+  // Kickoff-Prototyp: Brand → Navigation; User/Logout in TopBar (.fs-top)
   const brandBlock = (
     <div
       className={cn(
-        'h-[var(--topbar-height)] flex items-center border-b border-border cursor-pointer shrink-0 gap-3 overflow-hidden whitespace-nowrap',
-        collapsed ? 'px-3' : 'px-5'
+        isKickoff ? 'fs-brand' : 'h-[var(--topbar-height)] px-5',
+        'flex items-center border-b border-border cursor-pointer shrink-0 gap-3 overflow-hidden whitespace-nowrap',
+        collapsed && !isKickoff && 'px-3',
+        collapsed && isKickoff && 'justify-center px-2'
       )}
       onClick={() => go('/dashboard')}
     >
-      <div className="sidebar-brand-mark w-9 h-9 min-w-[36px] bg-primary rounded-lg flex items-center justify-center font-bold text-sm text-primary-foreground">
+      <div
+        className={cn(
+          'sidebar-brand-mark flex items-center justify-center font-bold text-primary-foreground',
+          isKickoff
+            ? 'fs-brand-mark'
+            : 'w-9 h-9 min-w-[36px] bg-primary rounded-lg text-sm'
+        )}
+      >
         FS
       </div>
       {!collapsed && (
         <div className="overflow-hidden">
-          <div className="text-base font-bold text-foreground tracking-wide leading-tight">
+          <div
+            className={cn(
+              'text-foreground tracking-wide leading-tight',
+              isKickoff ? 'fs-hd text-[20px]' : 'text-base font-bold'
+            )}
+          >
             {t('sidebar.brandName')}
           </div>
           <div className="text-[0.7rem] text-muted-foreground tracking-wide">
@@ -119,24 +126,26 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
   );
 
   const navBlock = (
-    <nav className="flex-1 p-2 overflow-y-auto overflow-x-hidden">
+    <nav className={cn('flex-1 overflow-y-auto overflow-x-hidden', isKickoff ? 'fs-nav' : 'p-2')}>
       {regularItems.map((item) => (
         <SidebarNavItem
           key={item.path}
           item={item}
           active={isActive(item.path)}
           collapsed={collapsed}
+          isKickoff={isKickoff}
           onClick={() => go(item.path)}
         />
       ))}
 
       {adminItems.length > 0 && (
-        <div className="mx-2 my-3 border-t border-border">
-          {!collapsed && (
+        <div className={cn(isKickoff ? 'fs-nav-section' : 'mx-2 my-3 border-t border-border')}>
+          {!collapsed && !isKickoff && (
             <div className="text-[0.65rem] text-muted-foreground uppercase tracking-widest px-3 pt-3 pb-1">
               {t('sidebar.admin')}
             </div>
           )}
+          {isKickoff && !collapsed && t('sidebar.admin')}
         </div>
       )}
 
@@ -146,51 +155,21 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
           item={item}
           active={isActive(item.path)}
           collapsed={collapsed}
+          isKickoff={isKickoff}
           onClick={() => go(item.path)}
         />
       ))}
     </nav>
   );
 
-  const userBlock = isKickoff && user ? (
-    <div
-      className={cn(
-        'border-t border-border shrink-0',
-        collapsed ? 'px-2 py-2' : 'px-3 py-3'
-      )}
-    >
-      {!collapsed ? (
-        <div className="space-y-2">
-          <div className="text-xs text-muted-foreground leading-snug">
-            Angemeldet als{' '}
-            <span className="text-foreground font-semibold">{user.username}</span>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="sidebar-nav-item w-full flex items-center gap-2 py-2 px-2 bg-transparent border border-border text-muted-foreground cursor-pointer text-sm hover:border-destructive hover:text-destructive"
-          >
-            <SignOut size={16} />
-            Logout
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          title={`Angemeldet als ${user.username} — Logout`}
-          onClick={handleLogout}
-          className="w-full flex justify-center py-2 bg-transparent border-none text-muted-foreground cursor-pointer hover:text-destructive"
-        >
-          <SignOut size={18} />
-        </button>
-      )}
-    </div>
-  ) : null;
+  /* Kickoff: User/Logout in .fs-top — hier nur Sprache + Einklappen */
+  const userBlock = null;
 
   return (
     <aside
       className={cn(
-        'sidebar-shell fixed top-0 left-0 h-screen bg-sidebar border-r border-border flex flex-col transition-[width] duration-300 ease-in-out z-[1100] overflow-hidden',
+        'sidebar-shell fixed top-0 left-0 h-screen border-r border-border flex flex-col transition-[width] duration-300 ease-in-out z-[1100] overflow-hidden',
+        isKickoff ? 'fs-aside bg-[var(--fs-surface-0,#0D1018)]' : 'bg-sidebar',
         collapsed ? 'w-[var(--sidebar-collapsed-width)]' : 'w-[var(--sidebar-width)]'
       )}
     >
@@ -230,29 +209,46 @@ function SidebarNavItem({
   item,
   active,
   collapsed,
+  isKickoff = false,
   onClick,
 }: {
   item: NavItem;
   active: boolean;
   collapsed: boolean;
+  isKickoff?: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       onClick={onClick}
       title={collapsed ? item.label : undefined}
+      aria-current={active ? 'page' : undefined}
       className={cn(
-        'sidebar-nav-item',
-        'w-full flex items-center gap-3 border-none cursor-pointer rounded-md transition-colors text-sm whitespace-nowrap overflow-hidden mb-0.5',
-        collapsed ? 'py-2.5 px-0 justify-center' : 'py-2.5 px-3 justify-start',
-        active
-          ? 'bg-sidebar-active text-primary font-semibold'
-          : 'bg-transparent text-muted-foreground font-normal hover:bg-sidebar-hover hover:text-foreground'
+        'sidebar-nav-item w-full flex items-center border-none cursor-pointer whitespace-nowrap overflow-hidden',
+        isKickoff
+          ? cn(
+              'gap-3.5 min-h-11 px-4 justify-start text-left',
+              'font-[family-name:var(--fs-font-display)] italic font-bold text-[19px] tracking-[0.05em] uppercase',
+              active
+                ? 'bg-[#C6FF00] text-[#0A0C12] font-extrabold'
+                : 'bg-transparent text-[#C9D0E0] hover:text-foreground',
+              collapsed && 'justify-center px-2'
+            )
+          : cn(
+              'gap-3 rounded-md transition-colors text-sm mb-0.5',
+              collapsed ? 'py-2.5 px-0 justify-center' : 'py-2.5 px-3 justify-start',
+              active
+                ? 'bg-sidebar-active text-primary font-semibold'
+                : 'bg-transparent text-muted-foreground font-normal hover:bg-sidebar-hover hover:text-foreground'
+            )
       )}
+      style={
+        isKickoff && active
+          ? { clipPath: 'polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%)' }
+          : undefined
+      }
     >
-      <span className="min-w-[22px] flex items-center justify-center">
-        {item.icon}
-      </span>
+      <span className="min-w-[22px] flex items-center justify-center">{item.icon}</span>
       {!collapsed && <span>{item.label}</span>}
     </button>
   );

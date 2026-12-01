@@ -22,49 +22,66 @@ export default function TopBar({ sidebarCollapsed, onMenuClick, showDrawerMenu }
     navigate('/login');
   };
 
-  /* Kickoff Desktop: User/Logout sitzen in der Sidebar — TopBar nur für Drawer-Menü */
-  if (isKickoff && !showDrawerMenu) {
-    return null;
+  if (isKickoff) {
+    return (
+      <header
+        className={cn(
+          'fs-top topbar-shell sticky top-0 z-[1000] transition-[margin-left] duration-300 ease-in-out',
+          showDrawerMenu
+            ? 'ml-0'
+            : sidebarCollapsed
+              ? 'ml-[var(--sidebar-collapsed-width)]'
+              : 'ml-[var(--sidebar-width)]'
+        )}
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          {showDrawerMenu && (
+            <button
+              type="button"
+              aria-label="Menü öffnen"
+              onClick={onMenuClick}
+              className="fs-mini shrink-0"
+            >
+              <List size={22} weight="bold" />
+            </button>
+          )}
+          <span className="text-[15px] text-[var(--fs-text-2)] truncate">
+            {user ? (
+              <>
+                Angemeldet als <strong className="text-foreground font-semibold">{user.username}</strong>
+              </>
+            ) : (
+              ''
+            )}
+          </span>
+        </div>
+        <button type="button" onClick={handleLogout} className="fs-mini shrink-0">
+          <SignOut size={18} />
+          Logout
+        </button>
+      </header>
+    );
   }
 
   return (
     <header
       className={cn(
         'topbar-shell sticky top-0 h-[var(--topbar-height)] bg-card border-b border-border flex items-center justify-between px-6 z-[1000] transition-[margin-left] duration-300 ease-in-out',
-        sidebarCollapsed ? 'ml-[var(--sidebar-collapsed-width)]' : 'ml-[var(--sidebar-width)]',
-        isKickoff && showDrawerMenu && 'ml-0 px-4'
+        sidebarCollapsed ? 'ml-[var(--sidebar-collapsed-width)]' : 'ml-[var(--sidebar-width)]'
       )}
     >
       <div className="flex items-center gap-3 min-w-0">
-        {isKickoff && showDrawerMenu && (
-          <button
-            type="button"
-            aria-label="Menü öffnen"
-            onClick={onMenuClick}
-            className="flex items-center justify-center w-11 h-11 bg-transparent border border-border text-foreground cursor-pointer shrink-0"
-            style={{ clipPath: 'polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)' }}
-          >
-            <List size={22} weight="bold" />
-          </button>
-        )}
-        {/* Kickoff: «Angemeldet als» lebt in der Sidebar (Prototyp-Gerüst) */}
-        {!isKickoff && (
-          <span className="text-sm text-muted-foreground font-medium truncate">
-            {user ? `Angemeldet als ${user.username}` : ''}
-          </span>
-        )}
+        <span className="text-sm text-muted-foreground font-medium truncate">
+          {user ? `Angemeldet als ${user.username}` : ''}
+        </span>
       </div>
-
-      {/* Non-kickoff: Logout in TopBar. Kickoff: Logout in Sidebar */}
-      {!isKickoff && (
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 px-3 py-1.5 bg-transparent border border-border text-muted-foreground rounded-md text-sm transition-colors hover:border-destructive hover:text-destructive"
-        >
-          <SignOut size={18} />
-          <span>Logout</span>
-        </button>
-      )}
+      <button
+        onClick={handleLogout}
+        className="flex items-center gap-2 px-3 py-1.5 bg-transparent border border-border text-muted-foreground rounded-md text-sm transition-colors hover:border-destructive hover:text-destructive"
+      >
+        <SignOut size={18} />
+        <span>Logout</span>
+      </button>
     </header>
   );
 }

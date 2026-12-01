@@ -1,8 +1,7 @@
+import { useState } from 'react';
 import { Tournament } from '@/types';
-import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { Plus, Trash, MagnifyingGlass, Play } from 'phosphor-react';
-import FilterPills from './FilterPills';
+import { MagnifyingGlass, Trash } from 'phosphor-react';
 
 type BoardColumn = 'planned' | 'running' | 'completed';
 
@@ -22,16 +21,6 @@ function columnLabel(col: BoardColumn): string {
   if (col === 'planned') return 'Geplant';
   if (col === 'running') return 'Laufend';
   return 'Abgeschlossen';
-}
-
-function moveLabel(from: BoardColumn, to: BoardColumn): string {
-  if (from === 'planned' && to === 'running') return '→ Laufend';
-  if (from === 'planned' && to === 'completed') return '→ Abgeschlossen';
-  if (from === 'running' && to === 'planned') return '← Geplant';
-  if (from === 'running' && to === 'completed') return '→ Abgeschlossen';
-  if (from === 'completed' && to === 'running') return '← Laufend';
-  if (from === 'completed' && to === 'planned') return '← Geplant';
-  return `→ ${columnLabel(to)}`;
 }
 
 function modeLabel(mode?: string): string {
@@ -55,6 +44,14 @@ function readinessHint(t: Tournament, col: BoardColumn): string {
 }
 
 const COLUMNS: BoardColumn[] = ['planned', 'running', 'completed'];
+const COMPLETED_PREVIEW = 4;
+
+const MODE_OPTIONS = [
+  { value: 'all', label: 'Alle Modi' },
+  { value: 'round_robin', label: 'Liga' },
+  { value: 'knockout', label: 'KO-Phase' },
+  { value: 'combined', label: 'Kombiniert' },
+] as const;
 
 interface Props {
   tournaments: Tournament[];
@@ -71,7 +68,7 @@ interface Props {
   onMoveStatus: (tournament: Tournament, next: BoardColumn) => void;
 }
 
-/** K2 Board — Layout an Kickoff-Vorlage / Spec (Spaltenköpfe, Karten, Aktionen). */
+/** K2 Board — Klassen/Maße 1:1 aus kickoff-reference.css / Prototyp v2 */
 export default function KickoffTournamentsBoard({
   tournaments,
   locationNames,
@@ -86,6 +83,8 @@ export default function KickoffTournamentsBoard({
   onDelete,
   onMoveStatus,
 }: Props) {
+  const [showAllCompleted, setShowAllCompleted] = useState(false);
+
   const filtered = tournaments.filter((t) => {
     const matchesSearch = !searchTerm || t.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesMode = modeFilter === 'all' || t.mode === modeFilter;
@@ -96,186 +95,210 @@ export default function KickoffTournamentsBoard({
     filtered.filter((t) => normalizeStatus(t.status) === col);
 
   return (
-    <div className="kickoff-board-page">
-      {/* Vorlage: Titel + CTA · Unterzeile · Suche (breit) + Filter rechts */}
-      <header className="kickoff-board-header mb-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="kickoff-display m-0 text-foreground">Turniere</h1>
-            <p className="kickoff-board-sub mt-1 mb-0">Board – Status per Klick verschieben</p>
-          </div>
-          {canEdit && (
-            <Button variant="primary" className="kickoff-btn-skew shrink-0" onClick={onCreate}>
-              <Plus size={20} weight="bold" className="mr-2 align-middle" />
-              Neues Turnier
-            </Button>
-          )}
+    <div className="kickoff-board-page flex flex-col gap-6">
+      {/* Kopf: Label über H1 76px · CTA fs-btn-lg */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="fs-lb m-0 text-[18px]">Board · Status per Klick ändern</p>
+          <h1 className="fs-hd fs-h1 text-foreground mt-1">Turniere</h1>
         </div>
+        {canEdit && (
+          <button type="button" className="fs-btn-p fs-btn-lg" onClick={onCreate}>
+            + Neues Turnier
+          </button>
+        )}
+      </div>
 
-        <div className="kickoff-board-toolbar mt-4 flex flex-wrap gap-3 items-center">
-          <div className="kickoff-board-search flex-1 min-w-[min(100%,280px)] relative">
-            <MagnifyingGlass
-              size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
-            />
-            <input
-              type="search"
-              value={searchTerm}
-              onChange={(e) => onSearchTerm(e.target.value)}
-              placeholder="Suche…"
-              className="w-full pl-10 pr-3"
-              aria-label="Turniere suchen"
-            />
-          </div>
-          <FilterPills
-            className="shrink-0"
-            ariaLabel="Modus filtern"
-            value={modeFilter}
-            onChange={onModeFilter}
-            options={[
-              { value: 'all', label: 'Alle' },
-              { value: 'round_robin', label: 'Liga' },
-              { value: 'knockout', label: 'KO' },
-              { value: 'combined', label: 'Kombi' },
-            ]}
+      {/* Filter links (48px) · Suche rechts */}
+      <div className="flex flex-wrap gap-3 items-center">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Modus filtern">
+          {MODE_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              className="fs-pill"
+              aria-pressed={modeFilter === opt.value}
+              onClick={() => onModeFilter(opt.value)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+        <div className="fs-search flex-1 min-w-[min(100%,220px)]">
+          <MagnifyingGlass size={18} className="text-[var(--muted-foreground)] shrink-0" />
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(e) => onSearchTerm(e.target.value)}
+            placeholder="Suche…"
+            className="flex-1 bg-transparent border-0 outline-none text-foreground min-h-0 h-auto p-0"
+            aria-label="Turniere suchen"
+            style={{ minHeight: 0, borderWidth: 0, boxShadow: 'none' }}
           />
         </div>
-      </header>
+      </div>
 
       {tournaments.length === 0 ? (
-        <div className="kickoff-card p-10 text-center" role="status">
-          <p className="text-muted-foreground mb-4">Noch keine Turniere vorhanden.</p>
+        <div className="fs-card p-10 text-center" role="status">
+          <p className="text-[var(--muted-foreground)] mb-4">Noch keine Turniere vorhanden.</p>
           {canEdit && (
-            <Button variant="primary" className="kickoff-btn-skew" onClick={onCreate}>
+            <button type="button" className="fs-btn-p" onClick={onCreate}>
               Erstes Turnier erstellen
-            </Button>
+            </button>
           )}
         </div>
       ) : (
-        <div className="kickoff-board-grid grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="fs-board">
           {COLUMNS.map((col) => {
-            const items = byColumn(col);
+            const allItems = byColumn(col);
+            const hidden =
+              col === 'completed' && !showAllCompleted && allItems.length > COMPLETED_PREVIEW
+                ? allItems.length - COMPLETED_PREVIEW
+                : 0;
+            const items =
+              col === 'completed' && !showAllCompleted
+                ? allItems.slice(0, COMPLETED_PREVIEW)
+                : allItems;
+            const colVar =
+              col === 'planned' ? '#19E3FF' : col === 'running' ? '#FFB800' : '#C6FF00';
+
             return (
               <section
                 key={col}
-                className={cn(
-                  'kickoff-board-col',
-                  col === 'planned' && 'kickoff-board-col-planned',
-                  col === 'running' && 'kickoff-board-col-running',
-                  col === 'completed' && 'kickoff-board-col-completed'
-                )}
+                className="fs-col"
+                style={{ ['--col' as string]: colVar }}
                 aria-label={columnLabel(col)}
               >
-                <div
-                  className={cn(
-                    'kickoff-col-head',
-                    col === 'planned' && 'kickoff-col-head-planned',
-                    col === 'running' && 'kickoff-col-head-running',
-                    col === 'completed' && 'kickoff-col-head-completed'
-                  )}
-                >
-                  <h2
-                    className={cn(
-                      'kickoff-col-title',
-                      col === 'planned' && 'kickoff-col-title-planned',
-                      col === 'running' && 'kickoff-col-title-running',
-                      col === 'completed' && 'kickoff-col-title-completed'
-                    )}
-                  >
-                    {columnLabel(col)}
-                  </h2>
-                  <span className="kickoff-col-count">{items.length}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className={cn('fs-hd fs-col-title m-0')}>{columnLabel(col)}</h2>
+                  <span className="fs-col-count fs-hd">{allItems.length}</span>
                 </div>
 
-                <div className="kickoff-board-col-body">
-                  {items.length === 0 ? (
-                    <p className="kickoff-board-empty">Leer</p>
-                  ) : (
-                    items.map((tournament) => {
-                      const statusKey = normalizeStatus(tournament.status);
-                      const colKey = statusKey === 'other' ? col : statusKey;
-                      const moveTargets = COLUMNS.filter((c) => c !== colKey);
-                      return (
-                        <article
-                          key={tournament.id}
-                          className="kickoff-card kickoff-board-card"
-                          data-status={colKey}
+                {items.length === 0 ? (
+                  <p className="m-0 py-6 text-center text-sm text-[var(--muted-foreground)] border border-dashed border-[var(--border)]">
+                    Leer
+                  </p>
+                ) : (
+                  items.map((tournament) => {
+                    const statusKey = normalizeStatus(tournament.status);
+                    const colKey = statusKey === 'other' ? col : statusKey;
+                    return (
+                      <article
+                        key={tournament.id}
+                        className={cn(
+                          'fs-card',
+                          colKey === 'planned' && 'fs-card--planned',
+                          colKey === 'running' && 'fs-card--running',
+                          colKey === 'completed' && 'fs-card--done'
+                        )}
+                      >
+                        <button
+                          type="button"
+                          className="bg-transparent border-0 p-0 text-left cursor-pointer w-full"
+                          onClick={() => onOpen(tournament.id)}
                         >
-                          <div className="kickoff-board-card-body">
-                            <button
-                              type="button"
-                              className="kickoff-board-card-hit"
-                              onClick={() => onOpen(tournament.id)}
-                            >
-                              <h3 className="kickoff-board-card-title">{tournament.name}</h3>
-                              <div className="kickoff-board-card-meta">
-                                {modeLabel(tournament.mode)}
-                                {tournament.start_date ? ` · ${tournament.start_date}` : ''}
-                                {tournament.location_id && locationNames[tournament.location_id]
-                                  ? ` · ${locationNames[tournament.location_id]}`
-                                  : ''}
-                              </div>
-                              <div className="kickoff-board-card-progress">
-                                {readinessHint(tournament, colKey)}
-                              </div>
-                            </button>
-
-                            {canEdit && moveTargets.length > 0 && (
-                              <div className="kickoff-board-moves">
-                                {moveTargets.map((target) => (
-                                  <button
-                                    key={target}
-                                    type="button"
-                                    disabled={statusMovingId === tournament.id}
-                                    className="kickoff-move-chip"
-                                    onClick={() => onMoveStatus(tournament, target)}
-                                    title={`Status → ${columnLabel(target)}`}
-                                  >
-                                    {moveLabel(colKey, target)}
-                                  </button>
-                                ))}
-                              </div>
-                            )}
+                          <h3 className="fs-hd fs-h3-card text-foreground">{tournament.name}</h3>
+                          <div className="mt-2 text-[14px] leading-snug text-[var(--muted-foreground)]">
+                            {modeLabel(tournament.mode)}
+                            {tournament.start_date ? ` · ${tournament.start_date}` : ''}
+                            {tournament.location_id && locationNames[tournament.location_id]
+                              ? ` · ${locationNames[tournament.location_id]}`
+                              : ''}
                           </div>
+                          <div className="mt-2 text-[14px] text-[var(--fs-text-2)] bg-white/[0.04] px-2.5 py-1.5">
+                            {readinessHint(tournament, colKey)}
+                          </div>
+                        </button>
 
-                          {/* Vorlage: breites Lime-ÖFFNEN · dunkles START · Magenta-Trash */}
-                          <div className="kickoff-board-card-actions">
+                        {/* Öffnen grau · ein Status-Button farbig · Zurück grau · Trash nur Icon */}
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                          <button
+                            type="button"
+                            className="fs-mini"
+                            onClick={() => onOpen(tournament.id)}
+                          >
+                            Öffnen
+                          </button>
+
+                          {canEdit && colKey === 'planned' && (
                             <button
                               type="button"
-                              className="kickoff-board-open"
-                              onClick={() => onOpen(tournament.id)}
+                              className="fs-mini fs-mini--status"
+                              style={{ background: '#FFB800' }}
+                              disabled={statusMovingId === tournament.id}
+                              onClick={() => onMoveStatus(tournament, 'running')}
                             >
-                              Öffnen
+                              Starten ▸
                             </button>
-                            {canEdit && colKey === 'planned' && (
+                          )}
+                          {canEdit && colKey === 'running' && (
+                            <>
                               <button
                                 type="button"
-                                className="kickoff-board-start"
-                                onClick={() => onMoveStatus(tournament, 'running')}
+                                className="fs-mini fs-mini--status"
+                                style={{ background: '#C6FF00' }}
                                 disabled={statusMovingId === tournament.id}
+                                onClick={() => onMoveStatus(tournament, 'completed')}
                               >
-                                <Play size={13} weight="fill" />
-                                Start
+                                Abschliessen ▸
                               </button>
-                            )}
-                            {canEdit && (
                               <button
                                 type="button"
-                                className="kickoff-trash-btn"
-                                aria-label="Löschen"
-                                onClick={() =>
-                                  onDelete(tournament.id, tournament.name, tournament.status)
-                                }
+                                className="fs-mini"
+                                disabled={statusMovingId === tournament.id}
+                                onClick={() => onMoveStatus(tournament, 'planned')}
                               >
-                                <Trash size={16} weight="bold" />
+                                ◂ Zurück
                               </button>
-                            )}
-                          </div>
-                        </article>
-                      );
-                    })
-                  )}
-                </div>
+                            </>
+                          )}
+                          {canEdit && colKey === 'completed' && (
+                            <button
+                              type="button"
+                              className="fs-mini"
+                              disabled={statusMovingId === tournament.id}
+                              onClick={() => onMoveStatus(tournament, 'running')}
+                            >
+                              ◂ Zurück
+                            </button>
+                          )}
+
+                          {canEdit && (
+                            <button
+                              type="button"
+                              className="fs-mini fs-mini--danger"
+                              aria-label="Löschen"
+                              onClick={() =>
+                                onDelete(tournament.id, tournament.name, tournament.status)
+                              }
+                            >
+                              <Trash size={18} weight="bold" />
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })
+                )}
+
+                {hidden > 0 && (
+                  <button
+                    type="button"
+                    className="fs-mini w-full"
+                    onClick={() => setShowAllCompleted(true)}
+                  >
+                    Weitere {hidden} anzeigen
+                  </button>
+                )}
+                {col === 'completed' && showAllCompleted && allItems.length > COMPLETED_PREVIEW && (
+                  <button
+                    type="button"
+                    className="fs-mini w-full"
+                    onClick={() => setShowAllCompleted(false)}
+                  >
+                    Weniger anzeigen
+                  </button>
+                )}
               </section>
             );
           })}

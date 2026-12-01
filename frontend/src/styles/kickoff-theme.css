@@ -53,11 +53,13 @@
   --button-text-info: #0a0c12;
   --button-text-danger: #ffffff;
   --button-text-warning: #0a0c12;
-  --sidebar-bg: rgba(10, 12, 18, 0.98);
-  /* Spec/Vorlage: Active = linker Lime-Strich + leichter Tint, kein Vollgrün-Block */
-  --sidebar-active-bg: rgba(198, 255, 0, 0.1);
+  --sidebar-bg: #0D1018;
+  /* Prototyp: Active = VOLL lime (siehe kickoff-reference .fs-nav) */
+  --sidebar-active-bg: #C6FF00;
   --sidebar-hover-bg: rgba(255, 255, 255, 0.04);
   --sidebar-width: 272px;
+  --fs-surface-0: #0D1018;
+  --topbar-height: 72px;
   --font-family-base: var(--fs-font-body);
 
   --card-foreground: var(--foreground);
@@ -87,31 +89,19 @@
   100% { transform: translate3d(48px, 48px, 0); }
 }
 
+/* Hintergrund 1:1 wie .fs-root in kickoff-reference.css */
 :root[data-layout="kickoff"] body {
   background:
-    radial-gradient(ellipse 70% 52% at 10% 0%, rgba(25, 227, 255, 0.32), transparent 60%),
-    radial-gradient(ellipse 58% 48% at 92% 88%, rgba(198, 255, 0, 0.22), transparent 58%),
-    radial-gradient(ellipse 40% 35% at 70% 20%, rgba(255, 184, 0, 0.07), transparent 70%),
-    var(--background);
+    radial-gradient(900px 520px at 88% -8%, rgba(198, 255, 0, 0.12), transparent 60%),
+    radial-gradient(700px 420px at 20% 60%, rgba(25, 227, 255, 0.07), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 22px),
+    #0A0C12;
   color: var(--foreground);
   font-family: var(--fs-font-body);
 }
 
 :root[data-layout="kickoff"] body::before {
-  content: '';
-  position: fixed;
-  inset: -20%;
-  pointer-events: none;
-  z-index: -1;
-  /* Spec: diagonale Streifen unter Glows */
-  opacity: 0.14;
-  background: repeating-linear-gradient(
-    -28deg,
-    transparent 0 14px,
-    rgba(25, 227, 255, 0.55) 14px 15px,
-    transparent 15px 30px
-  );
-  animation: kickoff-stripe-drift 28s linear infinite;
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -130,7 +120,16 @@
 }
 
 :root[data-layout="kickoff"] h1.kickoff-display {
-  font-size: clamp(38px, 4vw, 54px);
+  font-size: 76px;
+  line-height: 0.92;
+}
+
+@media (max-width: 900px) {
+  :root[data-layout="kickoff"] h1.kickoff-display,
+  :root[data-layout="kickoff"] .fs-h1 {
+    font-size: clamp(38px, 12vw, 54px) !important;
+    line-height: 0.95;
+  }
 }
 
 :root[data-layout="kickoff"] .kickoff-card {
@@ -431,19 +430,12 @@
 }
 
 :root[data-layout="kickoff"] .sidebar-nav-item {
-  clip-path: none;
   border-radius: 0;
-  border-left: 3px solid transparent;
-  padding-left: 0.75rem !important;
-  font-size: 0.9rem;
 }
 
-:root[data-layout="kickoff"] .sidebar-nav-item.bg-sidebar-active,
-:root[data-layout="kickoff"] .sidebar-nav-item[class*='bg-sidebar-active'] {
-  background: var(--sidebar-active-bg) !important;
-  color: var(--primary) !important;
-  border-left-color: var(--primary);
-  font-weight: 700;
+:root[data-layout="kickoff"] .sidebar-nav-item[aria-current='page'] {
+  background: #C6FF00 !important;
+  color: #0A0C12 !important;
 }
 
 :root[data-layout="kickoff"] .topbar-shell,
@@ -467,10 +459,20 @@
 :root[data-layout="kickoff"] select {
   border-width: 2px !important;
   border-color: var(--border) !important;
-  background-color: var(--secondary) !important;
+  background-color: #0A0C12 !important;
   color: var(--foreground) !important;
   min-height: 48px;
   border-radius: 0 !important;
+  font-size: 16px;
+}
+
+:root[data-layout="kickoff"] .fs-search input {
+  border: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
 }
 
 :root[data-layout="kickoff"] input:focus-visible,

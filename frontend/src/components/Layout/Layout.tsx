@@ -102,7 +102,12 @@ export default function Layout({ children }: LayoutProps) {
         )}
         style={{ minHeight: 'calc(100vh - var(--topbar-height))' }}
       >
-        <main className={cn('flex-1 p-6 max-w-[1400px] w-full mx-auto', isKickoff && 'px-4 md:px-6')}>
+        <main
+          className={cn(
+            'flex-1 w-full mx-auto',
+            isKickoff ? 'fs-main max-w-none' : 'p-6 max-w-[1400px]'
+          )}
+        >
           {children}
         </main>
         <Footer />
