@@ -11,6 +11,9 @@ import {
   NginxLogResponse
 } from '../../types';
 import { ArrowLeft, ListBullets } from 'phosphor-react';
+import { useIsKickoffLayout } from '../../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner } from '../../components/kickoff';
+import { cn } from '@/lib/utils';
 
 type TabKey = 'page_views' | 'login_events' | 'api_requests' | 'admin_actions' | 'nginx';
 
@@ -39,6 +42,7 @@ const formatTimestamp = (value: string) => {
 export default function Logs() {
   const navigate = useNavigate();
   const { isAdmin } = useAuth();
+  const isKickoff = useIsKickoffLayout();
   const [activeTab, setActiveTab] = useState<TabKey>('page_views');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -106,17 +110,45 @@ export default function Logs() {
   }
 
   return (
-    <div className="p-8 max-w-[1200px] mx-auto">
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-3">
-          <ListBullets size={26} className="text-foreground" />
-          <h1 className="m-0 text-foreground">Logs</h1>
+    <div className={cn('max-w-[1200px] mx-auto', isKickoff ? 'p-0' : 'p-8')}>
+      {isKickoff ? (
+        <KickoffPageHeader
+          title="Logs"
+          subtitle="Seitenaufrufe, Login, API, Admin, Nginx"
+          actions={
+            <Button
+              variant="secondary"
+              className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+              onClick={() => navigate('/settings')}
+            >
+              <ArrowLeft size={18} className="mr-1" />
+              Zurück
+            </Button>
+          }
+        />
+      ) : (
+        <div className="flex justify-between items-center mb-6">
+          <div className="flex items-center gap-3">
+            <ListBullets size={26} className="text-foreground" />
+            <h1 className="m-0 text-foreground">Logs</h1>
+          </div>
+          <Button variant="secondary" onClick={() => navigate('/settings')}>
+            <ArrowLeft size={18} className="mr-2 align-middle" />
+            Zurück
+          </Button>
         </div>
-        <Button variant="secondary" onClick={() => navigate('/settings')}>
-          <ArrowLeft size={18} className="mr-2 align-middle" />
-          Zurück
-        </Button>
-      </div>
+      )}
+
+      {error && (
+        <StateBanner kind="error" className="mb-4">
+          {error}
+        </StateBanner>
+      )}
+      {loading && (
+        <StateBanner kind="loading" className="mb-4">
+          Logs werden geladen…
+        </StateBanner>
+      )}
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabKey)}>
         <TabsList className="flex gap-3 mb-4 flex-wrap">
@@ -182,15 +214,11 @@ export default function Logs() {
           </Card>
         )}
 
-        {error && (
-          <div className="mb-4 text-destructive">
-            {error}
-          </div>
-        )}
-
         <TabsContent value="page_views" className="mt-0">
           {loading && activeTab === 'page_views' ? (
-            <div className="p-4 text-muted-foreground">Lädt...</div>
+            <StateBanner kind="loading">Lädt…</StateBanner>
+          ) : pageViews.length === 0 ? (
+            <StateBanner kind="empty">Keine Seitenaufrufe.</StateBanner>
           ) : (
           <Card className="p-0 overflow-hidden">
               <table className="w-full border-collapse">
