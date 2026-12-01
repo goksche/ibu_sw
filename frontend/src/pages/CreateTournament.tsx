@@ -728,12 +728,12 @@ export default function CreateTournament() {
   ) : null;
 
   return (
-    <div className="flex gap-8 max-w-[1400px] mx-auto bg-background min-h-screen p-8">
+    <div className="flex gap-8 max-w-[1400px] mx-auto bg-background min-h-screen p-8 kickoff-wizard-page">
       {/* Linke Seite - Formular */}
       <div className="flex-1">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="m-0 text-foreground text-2xl font-semibold">{t('tournament.create.title')}</h1>
-          <Button variant="secondary" onClick={() => navigate('/dashboard')}>
+          <h1 className="kickoff-display m-0 text-foreground text-2xl font-semibold">{t('tournament.create.title')}</h1>
+          <Button variant="secondary" className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]" onClick={() => navigate('/tournaments')}>
             <ArrowLeft size={20} className="mr-2 align-middle" />
             {t('common.back')}
           </Button>

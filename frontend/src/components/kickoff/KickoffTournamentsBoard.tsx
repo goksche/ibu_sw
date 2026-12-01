@@ -2,6 +2,7 @@ import { Tournament } from '@/types';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { ArrowSquareOut, Plus, Trash, MagnifyingGlass, Play } from 'phosphor-react';
+import FilterPills from './FilterPills';
 
 type BoardColumn = 'planned' | 'running' | 'completed';
 
@@ -113,30 +114,17 @@ export default function KickoffTournamentsBoard({
             aria-label="Turniere suchen"
           />
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Modus filtern">
-          {[
+        <FilterPills
+          ariaLabel="Modus filtern"
+          value={modeFilter}
+          onChange={onModeFilter}
+          options={[
             { value: 'all', label: 'Alle' },
             { value: 'round_robin', label: 'Liga' },
             { value: 'knockout', label: 'KO' },
             { value: 'combined', label: 'Kombi' },
-          ].map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              aria-pressed={modeFilter === opt.value}
-              onClick={() => onModeFilter(opt.value)}
-              className={cn(
-                'min-h-9 px-3 text-xs font-bold uppercase tracking-wide border-2 cursor-pointer',
-                modeFilter === opt.value
-                  ? 'border-[var(--fs-info)] bg-[var(--fs-info)] text-[#0a0c12]'
-                  : 'border-border bg-transparent text-muted-foreground'
-              )}
-              style={{ clipPath: 'polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)' }}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+          ]}
+        />
       </div>
 
       {tournaments.length === 0 ? (

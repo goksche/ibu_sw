@@ -306,3 +306,126 @@
     padding-right: 1.5rem;
   }
 }
+
+/* ---- Global page chrome (alle Unterseiten unter Kickoff) ---- */
+
+:root[data-layout="kickoff"] main h2.text-2xl,
+:root[data-layout="kickoff"] main h2.font-semibold,
+:root[data-layout="kickoff"] main > div > h2:first-child {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.05;
+}
+
+:root[data-layout="kickoff"] main h3.text-lg {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+:root[data-layout="kickoff"] .bg-card,
+:root[data-layout="kickoff"] [class*='rounded-lg'].border {
+  background: var(--card);
+  border-color: var(--border);
+}
+
+:root[data-layout="kickoff"] table,
+:root[data-layout="kickoff"] .kickoff-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+:root[data-layout="kickoff"] table th,
+:root[data-layout="kickoff"] .kickoff-table th {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+:root[data-layout="kickoff"] table td,
+:root[data-layout="kickoff"] .kickoff-table td {
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+:root[data-layout="kickoff"] .overflow-x-auto {
+  border: 1px solid var(--border);
+}
+
+/* Tabs (Turnier-Detail Reiter) */
+:root[data-layout="kickoff"] [role='tablist'] {
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.35rem;
+}
+
+:root[data-layout="kickoff"] [role='tab'] {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  border-radius: 0 !important;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 0.75rem;
+  min-height: 40px;
+}
+
+:root[data-layout="kickoff"] [role='tab'][data-state='active'] {
+  background: rgba(198, 255, 0, 0.16) !important;
+  color: var(--primary) !important;
+}
+
+/* Dialoge: Overlay ~82 %, Kickoff-Clip */
+:root[data-layout="kickoff"] [data-radix-dialog-overlay],
+:root[data-layout="kickoff"] .fixed.inset-0.z-50.bg-black\/70 {
+  background: rgba(0, 0, 0, 0.82) !important;
+}
+
+:root[data-layout="kickoff"] [role='dialog'] {
+  background: var(--card) !important;
+  border: 2px solid var(--border) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+
+/* Filter pills */
+:root[data-layout="kickoff"] .kickoff-filter-pill {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  border-radius: 0;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+:root[data-layout="kickoff"] button:disabled,
+:root[data-layout="kickoff"] .kickoff-btn-skew:disabled {
+  opacity: 0.4;
+}
+
+/* Primary buttons default skew under kickoff (opt-in class preferred) */
+:root[data-layout="kickoff"] button.kickoff-btn-skew {
+  min-height: 48px;
+}
+
+/* Live Ticker fullscreen inherits kickoff tokens when preset active */
+:root[data-layout="kickoff"] .live-ticker-root,
+html[data-layout='kickoff'] body:has(.live-ticker-root) {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Motion */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-layout="kickoff"] * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

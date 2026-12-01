@@ -28,6 +28,7 @@ import Statistics from './pages/Statistics';
 import FeedbackPage from './pages/FeedbackPage';
 import TournamentModesWiki from './pages/TournamentModesWiki';
 import WikiOverview from './pages/WikiOverview';
+import KickoffStyleguide from './pages/KickoffStyleguide';
 import ParticipantMatchDialog from './components/ParticipantMatchDialog';
 import Layout from './components/Layout/Layout';
 import { useAuth } from './contexts/AuthContext';
@@ -263,6 +264,8 @@ function AppRoutes() {
                     element={isPowerAdmin ? <RegistrationManagement /> : <Navigate to="/dashboard" replace />}
                   />
                   <Route path="/settings" element={<Settings />} />
+                  <Route path="/styleguide" element={<KickoffStyleguide />} />
+                  <Route path="/kickoff/styleguide" element={<KickoffStyleguide />} />
                   <Route path="/profile/edit" element={<ProfileEdit />} />
                   <Route path="/profile/:id" element={<Profile />} />
                   <Route path="/" element={<Navigate to="/dashboard" replace />} />

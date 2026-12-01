@@ -56,6 +56,9 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
     { path: '/feedback', label: t('sidebar.feedback'), icon: <ChatCircle size={22} weight="bold" /> },
     { path: '/profile/edit', label: t('sidebar.profile'), icon: <UserCircle size={22} weight="bold" /> },
     { path: '/settings', label: t('sidebar.settings'), icon: <Gear size={22} weight="bold" /> },
+    ...(isKickoff
+      ? [{ path: '/styleguide', label: 'Komponenten', icon: <Info size={22} weight="bold" /> } as NavItem]
+      : []),
     { path: '/admin/users', label: t('sidebar.users'), icon: <UserGear size={22} weight="bold" />, adminOnly: true },
     { path: '/admin/logs', label: t('sidebar.logs'), icon: <ClipboardText size={22} weight="bold" />, adminOnly: true },
     { path: '/admin/registrations', label: t('sidebar.registrations'), icon: <UserList size={22} weight="bold" />, powerAdminOnly: true },

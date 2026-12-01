@@ -23,6 +23,8 @@ import {
 } from '../components/ui';
 import { cn } from '@/lib/utils';
 import { PencilSimple, Copy, Star, Trash, ArrowLeft, Television } from 'phosphor-react';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner } from '../components/kickoff';
 
 // Import tab content components
 import TournamentOverview from '../components/tournament/TournamentOverview';
@@ -40,6 +42,7 @@ export default function TournamentDetail() {
   const [searchParams] = useSearchParams();
   const tournamentId = id ? parseInt(id) : 0;
   const { isAuthenticated, canEdit } = useAuth();
+  const isKickoff = useIsKickoffLayout();
 
   const [tournament, setTournament] = useState<Tournament | null>(null);
   const [loading, setLoading] = useState(true);
@@ -210,8 +213,20 @@ export default function TournamentDetail() {
     }
   };
 
-  if (loading) return <div className="p-8 text-foreground">Wird geladen...</div>;
-  if (!tournament) return <div className="p-8 text-foreground">Turnier nicht gefunden.</div>;
+  if (loading) {
+    return (
+      <div className="p-8">
+        <StateBanner kind="loading">Turnier wird geladen…</StateBanner>
+      </div>
+    );
+  }
+  if (!tournament) {
+    return (
+      <div className="p-8">
+        <StateBanner kind="empty">Turnier nicht gefunden.</StateBanner>
+      </div>
+    );
+  }
 
   const groupPhaseEnabled =
     tournament.has_group_phase || tournament.mode === 'round_robin' || tournament.mode === 'combined';
@@ -219,15 +234,94 @@ export default function TournamentDetail() {
   const showGroupMatchesTab = groupPhaseEnabled && tournament.show_matches;
   const showTablesTab = groupPhaseEnabled && tournament.show_tables;
 
+  const statusLabel =
+    tournament.status === 'running'
+      ? 'Laufend'
+      : tournament.status === 'completed'
+        ? 'Abgeschlossen'
+        : 'Geplant';
+
   return (
-    <div className="p-8 max-w-[1600px] mx-auto bg-background min-h-screen">
+    <div className={cn('max-w-[1600px] mx-auto bg-background min-h-screen', isKickoff ? 'p-0' : 'p-8')}>
       {/* Header */}
+      {isKickoff ? (
+        <KickoffPageHeader
+          title={tournament.name}
+          subtitle={
+            <div className="flex gap-3 mt-1 items-center flex-wrap">
+              <span
+                className={cn(
+                  'kickoff-chip',
+                  tournament.status === 'running' || tournament.status === 'laufend'
+                    ? 'kickoff-chip-running'
+                    : tournament.status === 'completed' || tournament.status === 'abgeschlossen'
+                      ? 'kickoff-chip-completed'
+                      : 'kickoff-chip-planned'
+                )}
+              >
+                {statusLabel}
+              </span>
+              <span>{tournament.start_date}</span>
+              <span>
+                {tournament.mode === 'round_robin'
+                  ? 'Liga'
+                  : tournament.mode === 'knockout'
+                    ? 'KO'
+                    : 'Kombi'}
+              </span>
+              {locationName && <span>{locationName}</span>}
+            </div>
+          }
+          actions={
+            <div className="flex gap-2 flex-wrap">
+              {canEdit && (
+                <>
+                  <Button
+                    variant="primary"
+                    className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                    onClick={() => navigate(`/tournaments/${tournamentId}/edit`)}
+                  >
+                    <PencilSimple size={18} className="mr-1" />
+                    Bearbeiten
+                  </Button>
+                  <Button
+                    variant="danger"
+                    className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                    onClick={handleDeleteClick}
+                  >
+                    <Trash size={18} className="mr-1" />
+                    Löschen
+                  </Button>
+                </>
+              )}
+              <Button
+                variant="secondary"
+                className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                onClick={() =>
+                  window.open(`/tournaments/${tournamentId}/ticker`, '_blank', 'noopener,noreferrer')
+                }
+              >
+                <Television size={18} className="mr-1" />
+                Live Ticker
+              </Button>
+              <Button
+                variant="secondary"
+                className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                onClick={() => navigate('/tournaments')}
+              >
+                <ArrowLeft size={18} className="mr-1" />
+                Zurück
+              </Button>
+            </div>
+          }
+        />
+      ) : (
       <div className="flex justify-between mb-8 items-center">
         <div>
           <h1 className="m-0 text-foreground">{tournament.name}</h1>
           <div className="flex gap-4 mt-2 items-center flex-wrap">
             <Badge variant={getStatusBadgeVariant(tournament.status)}>
-              {tournament.status === 'running' ? 'Laufend' : tournament.status === 'completed' ? 'Abgeschlossen' : 'Geplant'}
+              {statusLabel}
             </Badge>
             {canEdit && tournament.status !== 'completed' && (
               <div className="inline-block min-w-[140px]">
@@ -300,6 +394,7 @@ export default function TournamentDetail() {
           </Button>
         </div>
       </div>
+      )}
 
       {/* Tab Navigation */}
       <Tabs value={activeTab} onValueChange={(v) => handleTabChange(v as TabType)}>
