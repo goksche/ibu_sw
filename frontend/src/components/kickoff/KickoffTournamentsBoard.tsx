@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Tournament } from '@/types';
 import { cn } from '@/lib/utils';
 import { MagnifyingGlass, Trash } from 'phosphor-react';
+import { StrokeArrowLeft, StrokeArrowRight } from './StrokeArrow';
 
 type BoardColumn = 'planned' | 'running' | 'completed';
 
@@ -25,15 +26,49 @@ function columnLabel(col: BoardColumn): string {
 
 function modeLabel(mode?: string): string {
   if (mode === 'round_robin') return 'Liga';
-  if (mode === 'knockout') return 'KO';
-  if (mode === 'combined') return 'Kombi';
+  if (mode === 'knockout') return 'KO-Phase';
+  if (mode === 'combined') return 'Kombiniert';
   return mode || '—';
 }
 
-function readinessHint(t: Tournament, col: BoardColumn): string {
-  if (col === 'completed') return 'Abgeschlossen';
+/** ISO / Date → Schweizer TT.MM.JJJJ */
+function formatSwissDate(raw?: string | null): string | null {
+  if (!raw) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+  if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+  try {
+    const d = new Date(raw);
+    if (!Number.isNaN(d.getTime())) {
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      return `${dd}.${mm}.${d.getFullYear()}`;
+    }
+  } catch {
+    /* ignore */
+  }
+  return raw;
+}
+
+function participantCount(t: Tournament): number | null {
+  const anyT = t as Tournament & {
+    participant_count?: number;
+    players_count?: number;
+    num_participants?: number;
+    participants?: unknown[];
+  };
+  if (typeof anyT.participant_count === 'number') return anyT.participant_count;
+  if (typeof anyT.players_count === 'number') return anyT.players_count;
+  if (typeof anyT.num_participants === 'number') return anyT.num_participants;
+  if (Array.isArray(anyT.participants)) return anyT.participants.length;
+  return null;
+}
+
+function readinessHint(t: Tournament, col: BoardColumn): string | null {
+  if (col === 'completed') {
+    const winner = (t as Tournament & { winner_name?: string }).winner_name;
+    return winner ? `Sieger: ${winner}` : null;
+  }
   if (col === 'running') {
-    if (t.has_group_phase && t.has_ko_phase) return 'Gruppen- / KO-Phase aktiv';
     if (t.has_ko_phase) return 'KO-Phase aktiv';
     if (t.has_group_phase) return 'Gruppenphase aktiv';
     return 'Laufend';
@@ -68,7 +103,7 @@ interface Props {
   onMoveStatus: (tournament: Tournament, next: BoardColumn) => void;
 }
 
-/** K2 Board — Klassen/Maße 1:1 aus kickoff-reference.css / Prototyp v2 */
+/** K2 Board — Prototyp v2 + Runde-2-Nachtrag */
 export default function KickoffTournamentsBoard({
   tournaments,
   locationNames,
@@ -95,9 +130,8 @@ export default function KickoffTournamentsBoard({
     filtered.filter((t) => normalizeStatus(t.status) === col);
 
   return (
-    <div className="kickoff-board-page flex flex-col gap-6">
-      {/* Kopf: Label über H1 76px · CTA fs-btn-lg */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="kickoff-board-page flex flex-col gap-6 fs-content">
+      <div className="fs-pagehead">
         <div className="min-w-0">
           <p className="fs-lb m-0 text-[18px]">Board · Status per Klick ändern</p>
           <h1 className="fs-hd fs-h1 text-foreground mt-1">Turniere</h1>
@@ -109,7 +143,6 @@ export default function KickoffTournamentsBoard({
         )}
       </div>
 
-      {/* Filter links (48px) · Suche rechts */}
       <div className="flex flex-wrap gap-3 items-center">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Modus filtern">
           {MODE_OPTIONS.map((opt) => (
@@ -130,16 +163,14 @@ export default function KickoffTournamentsBoard({
             type="search"
             value={searchTerm}
             onChange={(e) => onSearchTerm(e.target.value)}
-            placeholder="Suche…"
-            className="flex-1 bg-transparent border-0 outline-none text-foreground min-h-0 h-auto p-0"
+            placeholder="Turnier oder Spielort suchen…"
             aria-label="Turniere suchen"
-            style={{ minHeight: 0, borderWidth: 0, boxShadow: 'none' }}
           />
         </div>
       </div>
 
       {tournaments.length === 0 ? (
-        <div className="fs-card p-10 text-center" role="status">
+        <div className="fs-card text-center" role="status">
           <p className="text-[var(--muted-foreground)] mb-4">Noch keine Turniere vorhanden.</p>
           {canEdit && (
             <button type="button" className="fs-btn-p" onClick={onCreate}>
@@ -170,7 +201,7 @@ export default function KickoffTournamentsBoard({
                 aria-label={columnLabel(col)}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className={cn('fs-hd fs-col-title m-0')}>{columnLabel(col)}</h2>
+                  <h2 className="fs-hd fs-col-title m-0">{columnLabel(col)}</h2>
                   <span className="fs-col-count fs-hd">{allItems.length}</span>
                 </div>
 
@@ -182,6 +213,14 @@ export default function KickoffTournamentsBoard({
                   items.map((tournament) => {
                     const statusKey = normalizeStatus(tournament.status);
                     const colKey = statusKey === 'other' ? col : statusKey;
+                    const dateStr = formatSwissDate(tournament.start_date);
+                    const loc =
+                      tournament.location_id && locationNames[tournament.location_id]
+                        ? locationNames[tournament.location_id]
+                        : null;
+                    const count = participantCount(tournament);
+                    const note = readinessHint(tournament, colKey);
+
                     return (
                       <article
                         key={tournament.id}
@@ -198,19 +237,25 @@ export default function KickoffTournamentsBoard({
                           onClick={() => onOpen(tournament.id)}
                         >
                           <h3 className="fs-hd fs-h3-card text-foreground">{tournament.name}</h3>
-                          <div className="mt-2 text-[14px] leading-snug text-[var(--muted-foreground)]">
-                            {modeLabel(tournament.mode)}
-                            {tournament.start_date ? ` · ${tournament.start_date}` : ''}
-                            {tournament.location_id && locationNames[tournament.location_id]
-                              ? ` · ${locationNames[tournament.location_id]}`
-                              : ''}
+                          <div className="fs-card-meta mt-2">
+                            <span>
+                              {[dateStr, loc].filter(Boolean).join(' · ') || '—'}
+                            </span>
+                            <span>
+                              {modeLabel(tournament.mode)}
+                              {count != null ? ` · ${count} Teilnehmer` : ''}
+                            </span>
                           </div>
-                          <div className="mt-2 text-[14px] text-[var(--fs-text-2)] bg-white/[0.04] px-2.5 py-1.5">
-                            {readinessHint(tournament, colKey)}
-                          </div>
+                          {note && (
+                            <div
+                              className="fs-card-note mt-2"
+                              style={{ color: colVar }}
+                            >
+                              {note}
+                            </div>
+                          )}
                         </button>
 
-                        {/* Öffnen grau · ein Status-Button farbig · Zurück grau · Trash nur Icon */}
                         <div className="flex flex-wrap items-center gap-2 mt-1">
                           <button
                             type="button"
@@ -224,11 +269,10 @@ export default function KickoffTournamentsBoard({
                             <button
                               type="button"
                               className="fs-mini fs-mini--status"
-                              style={{ background: '#FFB800' }}
                               disabled={statusMovingId === tournament.id}
                               onClick={() => onMoveStatus(tournament, 'running')}
                             >
-                              Starten ▸
+                              Starten <StrokeArrowRight />
                             </button>
                           )}
                           {canEdit && colKey === 'running' && (
@@ -236,11 +280,10 @@ export default function KickoffTournamentsBoard({
                               <button
                                 type="button"
                                 className="fs-mini fs-mini--status"
-                                style={{ background: '#C6FF00' }}
                                 disabled={statusMovingId === tournament.id}
                                 onClick={() => onMoveStatus(tournament, 'completed')}
                               >
-                                Abschliessen ▸
+                                Abschliessen <StrokeArrowRight />
                               </button>
                               <button
                                 type="button"
@@ -248,7 +291,7 @@ export default function KickoffTournamentsBoard({
                                 disabled={statusMovingId === tournament.id}
                                 onClick={() => onMoveStatus(tournament, 'planned')}
                               >
-                                ◂ Zurück
+                                <StrokeArrowLeft /> Geplant
                               </button>
                             </>
                           )}
@@ -259,7 +302,7 @@ export default function KickoffTournamentsBoard({
                               disabled={statusMovingId === tournament.id}
                               onClick={() => onMoveStatus(tournament, 'running')}
                             >
-                              ◂ Zurück
+                              <StrokeArrowLeft /> Wieder öffnen
                             </button>
                           )}
 

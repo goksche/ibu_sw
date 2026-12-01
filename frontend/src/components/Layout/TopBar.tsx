@@ -1,13 +1,12 @@
 // TopBar Component - Top navigation bar with logout
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { List, SignOut } from 'phosphor-react';
+import { List } from 'phosphor-react';
 import { cn } from '@/lib/utils';
 import { useIsKickoffLayout } from '@/hooks/useLayoutPreset';
 
 interface TopBarProps {
   sidebarCollapsed: boolean;
-  /** Kickoff &lt;900px: opens navigation drawer */
   onMenuClick?: () => void;
   showDrawerMenu?: boolean;
 }
@@ -36,15 +35,11 @@ export default function TopBar({ sidebarCollapsed, onMenuClick, showDrawerMenu }
       >
         <div className="flex items-center gap-3 min-w-0">
           {showDrawerMenu && (
-            <button
-              type="button"
-              aria-label="Menü öffnen"
-              onClick={onMenuClick}
-              className="fs-mini shrink-0"
-            >
+            <button type="button" aria-label="Menü öffnen" onClick={onMenuClick} className="fs-mini shrink-0">
               <List size={22} weight="bold" />
             </button>
           )}
+          <span className="fs-top-dot shrink-0" aria-hidden />
           <span className="text-[15px] text-[var(--fs-text-2)] truncate">
             {user ? (
               <>
@@ -55,8 +50,7 @@ export default function TopBar({ sidebarCollapsed, onMenuClick, showDrawerMenu }
             )}
           </span>
         </div>
-        <button type="button" onClick={handleLogout} className="fs-mini shrink-0">
-          <SignOut size={18} />
+        <button type="button" onClick={handleLogout} className="fs-logout shrink-0">
           Logout
         </button>
       </header>
@@ -79,8 +73,7 @@ export default function TopBar({ sidebarCollapsed, onMenuClick, showDrawerMenu }
         onClick={handleLogout}
         className="flex items-center gap-2 px-3 py-1.5 bg-transparent border border-border text-muted-foreground rounded-md text-sm transition-colors hover:border-destructive hover:text-destructive"
       >
-        <SignOut size={18} />
-        <span>Logout</span>
+        Logout
       </button>
     </header>
   );

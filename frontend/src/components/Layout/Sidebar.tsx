@@ -55,7 +55,8 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
     { path: '/feedback', label: t('sidebar.feedback'), icon: <ChatCircle size={22} weight="bold" /> },
     { path: '/profile/edit', label: t('sidebar.profile'), icon: <UserCircle size={22} weight="bold" /> },
     { path: '/settings', label: t('sidebar.settings'), icon: <Gear size={22} weight="bold" /> },
-    ...(isKickoff
+    /* Styleguide nur in Dev — nicht in produktiver Navigation */
+    ...(isKickoff && import.meta.env.DEV
       ? [{ path: '/styleguide', label: 'Komponenten', icon: <Info size={22} weight="bold" /> } as NavItem]
       : []),
     { path: '/admin/users', label: t('sidebar.users'), icon: <UserGear size={22} weight="bold" />, adminOnly: true },
@@ -112,12 +113,12 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
           <div
             className={cn(
               'text-foreground tracking-wide leading-tight',
-              isKickoff ? 'fs-hd text-[20px]' : 'text-base font-bold'
+              isKickoff ? 'fs-brand-name' : 'text-base font-bold'
             )}
           >
             {t('sidebar.brandName')}
           </div>
-          <div className="text-[0.7rem] text-muted-foreground tracking-wide">
+          <div className={cn(isKickoff ? 'fs-brand-sub' : 'text-[0.7rem] text-muted-foreground tracking-wide')}>
             {t('sidebar.brandSubtitle')}
           </div>
         </div>
@@ -177,30 +178,53 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
       {navBlock}
       {userBlock}
 
-      <div className="border-t border-border px-1 py-1.5 shrink-0">
-        <LanguageSwitcher collapsed={collapsed} />
-      </div>
-
-      <div className="border-t border-border p-2 shrink-0">
-        <button
-          onClick={onToggle}
-          title={collapsed ? t('sidebar.expand') : t('sidebar.collapseTitle')}
-          className={cn(
-            'sidebar-nav-item',
-            'w-full flex items-center gap-2 py-2.5 px-3 bg-transparent border-none text-muted-foreground cursor-pointer rounded-md transition-colors text-sm hover:bg-sidebar-hover hover:text-foreground',
-            collapsed ? 'justify-center' : 'justify-end'
-          )}
-        >
-          {collapsed ? (
-            <CaretRight size={18} weight="bold" />
-          ) : (
-            <>
-              <span>{t('sidebar.collapse')}</span>
-              <CaretLeft size={18} weight="bold" />
-            </>
-          )}
-        </button>
-      </div>
+      {isKickoff ? (
+        <>
+          <LanguageSwitcher collapsed={collapsed} />
+          <div className="fs-collapse">
+            <button
+              type="button"
+              onClick={onToggle}
+              title={collapsed ? t('sidebar.expand') : t('sidebar.collapseTitle')}
+            >
+              {collapsed ? (
+                <CaretRight size={16} weight="bold" />
+              ) : (
+                <>
+                  <span>{t('sidebar.collapse')}</span>
+                  <CaretLeft size={16} weight="bold" />
+                </>
+              )}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="border-t border-border px-1 py-1.5 shrink-0">
+            <LanguageSwitcher collapsed={collapsed} />
+          </div>
+          <div className="border-t border-border p-2 shrink-0">
+            <button
+              onClick={onToggle}
+              title={collapsed ? t('sidebar.expand') : t('sidebar.collapseTitle')}
+              className={cn(
+                'sidebar-nav-item',
+                'w-full flex items-center gap-2 py-2.5 px-3 bg-transparent border-none text-muted-foreground cursor-pointer rounded-md transition-colors text-sm hover:bg-sidebar-hover hover:text-foreground',
+                collapsed ? 'justify-center' : 'justify-end'
+              )}
+            >
+              {collapsed ? (
+                <CaretRight size={18} weight="bold" />
+              ) : (
+                <>
+                  <span>{t('sidebar.collapse')}</span>
+                  <CaretLeft size={18} weight="bold" />
+                </>
+              )}
+            </button>
+          </div>
+        </>
+      )}
     </aside>
   );
 }
@@ -227,12 +251,13 @@ function SidebarNavItem({
         'sidebar-nav-item w-full flex items-center border-none cursor-pointer whitespace-nowrap overflow-hidden',
         isKickoff
           ? cn(
-              'gap-3.5 min-h-11 px-4 justify-start text-left',
+              'gap-3.5 min-h-11 justify-start text-left',
               'font-[family-name:var(--fs-font-display)] italic font-bold text-[19px] tracking-[0.05em] uppercase',
+              /* 12 px Abstand zum Seitenleisten-Rand kommt vom .fs-nav padding */
+              collapsed ? 'justify-center px-2' : 'px-4',
               active
                 ? 'bg-[#C6FF00] text-[#0A0C12] font-extrabold'
-                : 'bg-transparent text-[#C9D0E0] hover:text-foreground',
-              collapsed && 'justify-center px-2'
+                : 'bg-transparent text-[#C9D0E0] hover:text-foreground'
             )
           : cn(
               'gap-3 rounded-md transition-colors text-sm mb-0.5',

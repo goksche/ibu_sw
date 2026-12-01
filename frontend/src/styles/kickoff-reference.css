@@ -147,3 +147,54 @@
   .fs-board { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .fs-aside { transition: none; } }
+
+
+/* ===== Nachtrag Runde 2 ===== */
+
+/* HINTERGRUND: muss auf dem äussersten Wrapper liegen, der die ganze Fensterfläche füllt.
+   Alle Wrapper darüber (Layout-Container, <main>, Content-Div) müssen transparent sein,
+   sonst deckt ein bg-background/bg-card das Muster ab. Nur Seitenleiste (#0D1018) und
+   Kopfleiste (rgba(10,12,18,.88)) behalten eine eigene Fläche. */
+html[data-layout="kickoff"], [data-layout="kickoff"] body { background: #0A0C12; }
+[data-layout="kickoff"] .fs-root { background-attachment: fixed; }   /* Muster bleibt beim Scrollen stehen (App scrollt im Container) */
+[data-layout="kickoff"] .fs-main, [data-layout="kickoff"] .fs-content { background: transparent; }
+
+/* Statusfarbe des Weiter-Buttons = Farbe der AKTUELLEN Spalte (nicht des Ziel-Status) */
+.fs-card--planned .fs-mini--status { background: #19E3FF; }   /* Geplant -> «Starten»      cyan  */
+.fs-card--running .fs-mini--status { background: #FFB800; }   /* Laufend -> «Abschliessen» amber */
+.fs-card--done    .fs-mini--status { background: #C6FF00; }
+/* Pfeil im Button: Strichpfeil (Linie 3.2 px, 16 px), KEIN gefülltes Dreieck: <path d="M5 12h14M13 6l6 6-6 6"/> */
+/* Zurück-Button: Pfeil links + Name des Ziel-Status: «← Geplant», «← Laufend», bei Abgeschlossen «← Wieder öffnen» */
+
+/* Pills und Buttons NIE abrunden (shadcn-Klassen rounded-* entfernen) */
+[data-layout="kickoff"] .fs-pill, [data-layout="kickoff"] .fs-btn, [data-layout="kickoff"] .fs-mini, [data-layout="kickoff"] .fs-chip { border-radius: 0; }
+
+/* Sprachwahl unten in der Seitenleiste: Textkürzel statt Flaggen (5 Sprachen der App) */
+.fs-lang { flex: none; border-top: 1px solid #1E2433; padding: 12px 16px; display: flex; gap: 6px; }
+.fs-lang button { flex: 1; height: 40px; border: 0; background: transparent; color: #9AA3B8; cursor: pointer;
+  font-family: var(--fs-font-display); font-style: italic; font-weight: 700; font-size: 17px; letter-spacing: .06em; }
+.fs-lang button[aria-pressed="true"] { background: #1E2433; color: #FFFFFF; font-weight: 800;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.fs-collapse { flex: none; border-top: 1px solid #1E2433; padding: 10px 12px; }
+.fs-collapse button { width: 100%; min-height: 44px; border: 0; background: transparent; color: #9AA3B8; display: flex; align-items: center; justify-content: flex-end; gap: 8px; font: 14px var(--fs-font-body); cursor: pointer; }
+
+/* Marke und Untertitel in der Seitenleiste */
+.fs-brand-sub { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #9AA3B8; }
+.fs-brand-name { font: italic 800 23px var(--fs-font-display); letter-spacing: .03em; text-transform: uppercase; line-height: 1.1; }
+
+/* Kopfleiste: lime Marker links, Logout als schräger Button */
+.fs-top-dot { width: 10px; height: 10px; background: #C6FF00; transform: skewX(-20deg); }
+.fs-top .fs-logout { height: 44px; padding: 0 28px; border: 0; background: #1E2433; color: #F2F5FA; cursor: pointer;
+  font: italic 800 18px var(--fs-font-display); letter-spacing: .08em; text-transform: uppercase;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+
+/* Seitenkopf: Titel links, Aktionen UNTEN bündig zur H1 */
+.fs-pagehead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; flex-wrap: wrap; }
+
+/* Suchfeld: Eingabe selbst transparent, keine zweite Box im Feld */
+.fs-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; box-shadow: none; color: #F2F5FA; font: 16px var(--fs-font-body); }
+
+/* Karteninhalt */
+.fs-card-meta { font-size: 14px; color: #C9D0E0; display: flex; flex-direction: column; gap: 2px; }
+.fs-card-meta span:last-child { color: #9AA3B8; }
+.fs-card-note { font-size: 14px; font-weight: 700; }          /* Farbe = Statusfarbe der Spalte, KEINE graue Box */

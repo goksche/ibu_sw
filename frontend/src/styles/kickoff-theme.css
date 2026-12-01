@@ -89,19 +89,56 @@
   100% { transform: translate3d(48px, 48px, 0); }
 }
 
-/* Hintergrund 1:1 wie .fs-root in kickoff-reference.css */
+/* Runde 2: Muster auf .fs-root (fixed); body nur Basis; Zwischenwrapper transparent */
 :root[data-layout="kickoff"] body {
-  background:
-    radial-gradient(900px 520px at 88% -8%, rgba(198, 255, 0, 0.12), transparent 60%),
-    radial-gradient(700px 420px at 20% 60%, rgba(25, 227, 255, 0.07), transparent 60%),
-    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 22px),
-    #0A0C12;
+  background: #0A0C12;
   color: var(--foreground);
   font-family: var(--fs-font-body);
 }
 
 :root[data-layout="kickoff"] body::before {
   display: none;
+}
+
+:root[data-layout="kickoff"] .fs-root {
+  /* App-Shell bleibt Flex (fixed Sidebar); Hintergrund 1:1 aus Referenz */
+  display: flex;
+  flex-direction: column;
+  grid-template-columns: unset;
+  background:
+    radial-gradient(900px 520px at 88% -8%, rgba(198, 255, 0, 0.12), transparent 60%),
+    radial-gradient(700px 420px at 20% 60%, rgba(25, 227, 255, 0.07), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 22px),
+    #0A0C12;
+  background-attachment: fixed;
+}
+
+:root[data-layout="kickoff"] .kickoff-shell,
+:root[data-layout="kickoff"] .kickoff-main,
+:root[data-layout="kickoff"] .fs-content,
+:root[data-layout="kickoff"] .fs-main,
+:root[data-layout="kickoff"] main,
+:root[data-layout="kickoff"] footer {
+  background: transparent !important;
+}
+
+:root[data-layout="kickoff"] .fs-aside,
+:root[data-layout="kickoff"] .sidebar-shell {
+  background: #0D1018 !important;
+}
+
+:root[data-layout="kickoff"] .fs-top,
+:root[data-layout="kickoff"] .topbar-shell {
+  background: rgba(10, 12, 18, 0.88) !important;
+}
+
+:root[data-layout="kickoff"] .fs-pill,
+:root[data-layout="kickoff"] .fs-btn,
+:root[data-layout="kickoff"] .fs-btn-p,
+:root[data-layout="kickoff"] .fs-btn-s,
+:root[data-layout="kickoff"] .fs-mini,
+:root[data-layout="kickoff"] .fs-chip {
+  border-radius: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
