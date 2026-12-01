@@ -234,10 +234,18 @@ export default function TournamentDetail() {
   const showGroupMatchesTab = groupPhaseEnabled && tournament.show_matches;
   const showTablesTab = groupPhaseEnabled && tournament.show_tables;
 
+  // Runtime may still send DE labels; normalize without TS2367 on the typed union.
+  const rawStatus = String(tournament.status).toLowerCase();
+  const normalizedStatus: 'planned' | 'running' | 'completed' =
+    rawStatus === 'running' || rawStatus === 'laufend'
+      ? 'running'
+      : rawStatus === 'completed' || rawStatus === 'abgeschlossen'
+        ? 'completed'
+        : 'planned';
   const statusLabel =
-    tournament.status === 'running'
+    normalizedStatus === 'running'
       ? 'Laufend'
-      : tournament.status === 'completed'
+      : normalizedStatus === 'completed'
         ? 'Abgeschlossen'
         : 'Geplant';
 
@@ -252,15 +260,31 @@ export default function TournamentDetail() {
               <span
                 className={cn(
                   'kickoff-chip',
-                  tournament.status === 'running' || tournament.status === 'laufend'
+                  normalizedStatus === 'running'
                     ? 'kickoff-chip-running'
-                    : tournament.status === 'completed' || tournament.status === 'abgeschlossen'
+                    : normalizedStatus === 'completed'
                       ? 'kickoff-chip-completed'
                       : 'kickoff-chip-planned'
                 )}
               >
                 {statusLabel}
               </span>
+              {canEdit && normalizedStatus !== 'completed' && (
+                <div className="inline-block min-w-[140px]">
+                  <Select
+                    label=""
+                    value={normalizedStatus}
+                    onChange={(e) => handleStatusChange(e.target.value)}
+                    disabled={statusUpdating}
+                    error={statusError || undefined}
+                    options={[
+                      { value: 'planned', label: 'Geplant' },
+                      { value: 'running', label: 'Laufend' },
+                      { value: 'completed', label: 'Abgeschlossen' },
+                    ]}
+                  />
+                </div>
+              )}
               <span>{tournament.start_date}</span>
               <span>
                 {tournament.mode === 'round_robin'
@@ -273,7 +297,7 @@ export default function TournamentDetail() {
             </div>
           }
           actions={
-            <div className="flex gap-2 flex-wrap">
+            <div className="flex gap-2 flex-wrap w-full">
               {canEdit && (
                 <>
                   <Button
@@ -283,6 +307,26 @@ export default function TournamentDetail() {
                   >
                     <PencilSimple size={18} className="mr-1" />
                     Bearbeiten
+                  </Button>
+                  <Button
+                    variant="info"
+                    className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                    onClick={handleDuplicate}
+                  >
+                    <Copy size={18} className="mr-1" />
+                    Duplizieren
+                  </Button>
+                  <Button
+                    variant={tournament?.is_template ? 'success' : 'warning'}
+                    className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                    onClick={handleToggleTemplate}
+                  >
+                    <Star
+                      size={18}
+                      weight={tournament?.is_template ? 'fill' : 'regular'}
+                      className="mr-1"
+                    />
+                    {tournament?.is_template ? 'Vorlage entfernen' : 'Als Vorlage'}
                   </Button>
                   <Button
                     variant="danger"

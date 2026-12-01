@@ -13,7 +13,7 @@ import { settingsService, DEFAULT_APP_SETTINGS } from '../services/settingsServi
 import { AppSettings, Participant, Tournament } from '../types';
 import { cn } from '@/lib/utils';
 import KOBracket from '../components/tournament/KOBracket';
-import { getCurrentLayoutPreset } from '../utils/layout';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
 
 type Slide =
   | { type: 'title' }
@@ -25,6 +25,7 @@ export default function LiveTicker() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const isKickoff = useIsKickoffLayout();
   const tournamentId = id ? parseInt(id) : 0;
 
   const [tournament, setTournament] = useState<Tournament | null>(null);
@@ -538,8 +539,6 @@ export default function LiveTicker() {
       </div>
     );
   };
-
-  const isKickoff = getCurrentLayoutPreset() === 'kickoff';
 
   if (loading && slides.length === 0) {
     return <div className="live-ticker-root p-8 text-foreground">Lädt...</div>;

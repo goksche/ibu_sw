@@ -23,7 +23,11 @@ export default function KickoffPageHeader({
           <div className="mt-2 text-sm text-muted-foreground">{subtitle}</div>
         )}
       </div>
-      {actions && <div className="flex flex-wrap gap-2 shrink-0">{actions}</div>}
+      {actions && (
+        <div className="flex flex-wrap gap-2 min-w-0 w-full sm:w-auto sm:max-w-[min(100%,36rem)] justify-start sm:justify-end">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }
