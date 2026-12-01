@@ -44,24 +44,28 @@ export default function Sidebar({ collapsed, onToggle, onNavigate }: SidebarProp
   const { isAdmin, isPowerAdmin } = useAuth();
   const isKickoff = useIsKickoffLayout();
 
+  /* Kickoff-Prototyp: Icons ~16 px (nicht 22), Active-Pill schlank */
+  const iconSize = isKickoff ? 16 : 22;
+  const iconWeight = (isKickoff ? 'regular' : 'bold') as 'regular' | 'bold';
+
   const navItems: NavItem[] = [
-    { path: '/dashboard', label: t('sidebar.dashboard'), icon: <House size={22} weight="bold" /> },
-    { path: '/tournaments', label: t('sidebar.tournaments'), icon: <Trophy size={22} weight="bold" /> },
-    { path: '/wiki', label: 'Wiki', icon: <Info size={22} weight="bold" /> },
-    { path: '/leagues', label: t('sidebar.leagues'), icon: <ChartLine size={22} weight="bold" /> },
-    { path: '/locations', label: t('sidebar.locations'), icon: <MapPin size={22} weight="bold" /> },
-    { path: '/participants', label: t('sidebar.participants'), icon: <Users size={22} weight="bold" /> },
-    { path: '/statistics', label: t('sidebar.statistics'), icon: <ChartBar size={22} weight="bold" /> },
-    { path: '/feedback', label: t('sidebar.feedback'), icon: <ChatCircle size={22} weight="bold" /> },
-    { path: '/profile/edit', label: t('sidebar.profile'), icon: <UserCircle size={22} weight="bold" /> },
-    { path: '/settings', label: t('sidebar.settings'), icon: <Gear size={22} weight="bold" /> },
+    { path: '/dashboard', label: t('sidebar.dashboard'), icon: <House size={iconSize} weight={iconWeight} /> },
+    { path: '/tournaments', label: t('sidebar.tournaments'), icon: <Trophy size={iconSize} weight={iconWeight} /> },
+    { path: '/wiki', label: 'Wiki', icon: <Info size={iconSize} weight={iconWeight} /> },
+    { path: '/leagues', label: t('sidebar.leagues'), icon: <ChartLine size={iconSize} weight={iconWeight} /> },
+    { path: '/locations', label: t('sidebar.locations'), icon: <MapPin size={iconSize} weight={iconWeight} /> },
+    { path: '/participants', label: t('sidebar.participants'), icon: <Users size={iconSize} weight={iconWeight} /> },
+    { path: '/statistics', label: t('sidebar.statistics'), icon: <ChartBar size={iconSize} weight={iconWeight} /> },
+    { path: '/feedback', label: t('sidebar.feedback'), icon: <ChatCircle size={iconSize} weight={iconWeight} /> },
+    { path: '/profile/edit', label: t('sidebar.profile'), icon: <UserCircle size={iconSize} weight={iconWeight} /> },
+    { path: '/settings', label: t('sidebar.settings'), icon: <Gear size={iconSize} weight={iconWeight} /> },
     /* Styleguide nur in Dev — nicht in produktiver Navigation */
     ...(isKickoff && import.meta.env.DEV
-      ? [{ path: '/styleguide', label: 'Komponenten', icon: <Info size={22} weight="bold" /> } as NavItem]
+      ? [{ path: '/styleguide', label: 'Komponenten', icon: <Info size={iconSize} weight={iconWeight} /> } as NavItem]
       : []),
-    { path: '/admin/users', label: t('sidebar.users'), icon: <UserGear size={22} weight="bold" />, adminOnly: true },
-    { path: '/admin/logs', label: t('sidebar.logs'), icon: <ClipboardText size={22} weight="bold" />, adminOnly: true },
-    { path: '/admin/registrations', label: t('sidebar.registrations'), icon: <UserList size={22} weight="bold" />, powerAdminOnly: true },
+    { path: '/admin/users', label: t('sidebar.users'), icon: <UserGear size={iconSize} weight={iconWeight} />, adminOnly: true },
+    { path: '/admin/logs', label: t('sidebar.logs'), icon: <ClipboardText size={iconSize} weight={iconWeight} />, adminOnly: true },
+    { path: '/admin/registrations', label: t('sidebar.registrations'), icon: <UserList size={iconSize} weight={iconWeight} />, powerAdminOnly: true },
   ];
 
   const isActive = (path: string): boolean => {
@@ -251,13 +255,13 @@ function SidebarNavItem({
         'sidebar-nav-item w-full flex items-center border-none cursor-pointer whitespace-nowrap overflow-hidden',
         isKickoff
           ? cn(
-              'gap-3.5 min-h-11 justify-start text-left',
-              'font-[family-name:var(--fs-font-display)] italic font-bold text-[19px] tracking-[0.05em] uppercase',
-              /* 12 px Abstand zum Seitenleisten-Rand kommt vom .fs-nav padding */
-              collapsed ? 'justify-center px-2' : 'px-4',
+              /* Vorlage: schlanke Pill (~36 px), kleines Icon; linke Kante senkrecht */
+              'gap-3 min-h-9 h-9 justify-start text-left',
+              'font-[family-name:var(--fs-font-display)] italic text-[18px] tracking-[0.04em] uppercase leading-none',
+              collapsed ? 'justify-center px-2' : 'pl-3.5 pr-5',
               active
                 ? 'bg-[#C6FF00] text-[#0A0C12] font-extrabold'
-                : 'bg-transparent text-[#C9D0E0] hover:text-foreground'
+                : 'bg-transparent text-[#C9D0E0] font-bold hover:text-foreground'
             )
           : cn(
               'gap-3 rounded-md transition-colors text-sm mb-0.5',
@@ -269,12 +273,17 @@ function SidebarNavItem({
       )}
       style={
         isKickoff && active
-          ? { clipPath: 'polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%)' }
+          ? {
+              /* Links senkrecht, rechts schräg — wie Prototyp-Screenshot */
+              clipPath: 'polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%)',
+            }
           : undefined
       }
     >
-      <span className="min-w-[22px] flex items-center justify-center">{item.icon}</span>
-      {!collapsed && <span>{item.label}</span>}
+      <span className={cn('flex items-center justify-center shrink-0', isKickoff ? 'w-4' : 'min-w-[22px]')}>
+        {item.icon}
+      </span>
+      {!collapsed && <span className="truncate">{item.label}</span>}
     </button>
   );
 }

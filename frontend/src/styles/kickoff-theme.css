@@ -473,6 +473,7 @@
 :root[data-layout="kickoff"] .sidebar-nav-item[aria-current='page'] {
   background: #C6FF00 !important;
   color: #0A0C12 !important;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
 }
 
 :root[data-layout="kickoff"] .topbar-shell,
