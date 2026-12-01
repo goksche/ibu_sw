@@ -13,12 +13,15 @@ import { Button, Card, CardContent, CardHeader, CardTitle, Input, Textarea } fro
 import { cn } from '@/lib/utils';
 import { ArrowLeft } from 'phosphor-react';
 import TournamentModeVisualization from '../components/tournament/TournamentModeVisualization';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner } from '../components/kickoff';
 
 export default function EditTournament() {
   type KODrawModeValue = 'random_first_round' | 'random_each_round' | 'predefined_slots' | 'cross' | 'draw';
 
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const isKickoff = useIsKickoffLayout();
   const tournamentId = id ? parseInt(id) : 0;
   const [loading, setLoading] = useState(false);
   const [loadingTournament, setLoadingTournament] = useState(true);
@@ -651,25 +654,41 @@ export default function EditTournament() {
   }
 
   return (
-    <div className="p-8 flex gap-8 max-w-[1400px] mx-auto bg-background min-h-screen">
+    <div className={cn('flex gap-8 max-w-[1400px] mx-auto bg-background min-h-screen kickoff-wizard-page', isKickoff ? 'p-0' : 'p-8')}>
       {/* Linke Seite - Formular */}
       <div className="flex-1">
-        <div className="flex justify-between mb-8 items-center">
-          <h1 className="m-0 text-foreground">Turnier bearbeiten</h1>
-          <Button variant="secondary" onClick={() => navigate(`/tournaments/${tournamentId}`)}>
-            <ArrowLeft size={20} className="mr-2 align-middle" />
-            Zurück
-          </Button>
-        </div>
+        {isKickoff ? (
+          <KickoffPageHeader
+            title="Turnier bearbeiten"
+            actions={
+              <Button
+                variant="secondary"
+                className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                onClick={() => navigate(`/tournaments/${tournamentId}`)}
+              >
+                <ArrowLeft size={20} className="mr-1" />
+                Zurück
+              </Button>
+            }
+          />
+        ) : (
+          <div className="flex justify-between mb-8 items-center">
+            <h1 className="m-0 text-foreground">Turnier bearbeiten</h1>
+            <Button variant="secondary" onClick={() => navigate(`/tournaments/${tournamentId}`)}>
+              <ArrowLeft size={20} className="mr-2 align-middle" />
+              Zurück
+            </Button>
+          </div>
+        )}
 
         {loadingTournament && (
-          <div className="p-8 text-center text-muted-foreground">Turnier wird geladen...</div>
+          <StateBanner kind="loading">Turnier wird geladen…</StateBanner>
         )}
 
         {error && (
-          <div className="p-4 bg-destructive/20 text-destructive rounded-lg mb-4 border border-destructive">
+          <StateBanner kind="error" className="mb-4">
             {error}
-          </div>
+          </StateBanner>
         )}
 
         {!loadingTournament && (
