@@ -9,6 +9,8 @@ import {
   ParticipantDetailStats,
   DateRangeParams,
 } from '../services/statisticsService';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner, FilterPills } from '../components/kickoff';
 
 const MODE_KEYS: Record<string, string> = {
   round_robin: 'common.mode.groupPhase',
@@ -147,6 +149,7 @@ function SimpleLineChart({ data, labelKey, valueKey }: { data: any[]; labelKey: 
 
 export default function Statistics() {
   const { t } = useTranslation();
+  const isKickoff = useIsKickoffLayout();
   const [overview, setOverview] = useState<OverviewStats | null>(null);
   const [ranking, setRanking] = useState<ParticipantsRankingResponse | null>(null);
   const [selectedParticipant, setSelectedParticipant] = useState<ParticipantDetailStats | null>(null);
@@ -237,16 +240,23 @@ export default function Statistics() {
   }, [overview, t]);
 
   if (loading && !overview) {
-    return <div className="p-8 text-foreground">{t('common.loading')}</div>;
+    return (
+      <div className="p-8">
+        <StateBanner kind="loading">{t('common.loading')}</StateBanner>
+      </div>
+    );
   }
 
   return (
     <div>
-      {/* Header */}
-      <div className="mb-6">
-        <h2 className="text-2xl font-semibold text-foreground m-0">{t('statistics.title')}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t('statistics.subtitle')}</p>
-      </div>
+      {isKickoff ? (
+        <KickoffPageHeader title={t('statistics.title')} subtitle={t('statistics.subtitle')} />
+      ) : (
+        <div className="mb-6">
+          <h2 className="text-2xl font-semibold text-foreground m-0">{t('statistics.title')}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t('statistics.subtitle')}</p>
+        </div>
+      )}
 
       {/* Filter */}
       <Card className="mb-6">
@@ -254,7 +264,15 @@ export default function Statistics() {
           <div className="flex flex-wrap items-center gap-3">
             <Funnel size={18} className="text-muted-foreground" />
             <span className="text-sm font-medium text-foreground mr-2">{t('statistics.period')}</span>
-            {PRESETS.map((p) => (
+            {isKickoff ? (
+              <FilterPills
+                ariaLabel={t('statistics.period')}
+                value={activePreset || ''}
+                onChange={(v) => handlePreset(v as '1m' | '3m' | '6m' | '12m')}
+                options={PRESETS.map((p) => ({ value: p.value, label: p.label }))}
+              />
+            ) : (
+              PRESETS.map((p) => (
               <button
                 key={p.value}
                 onClick={() => handlePreset(p.value)}
@@ -266,7 +284,8 @@ export default function Statistics() {
               >
                 {p.label}
               </button>
-            ))}
+            ))
+            )}
             <div className="h-5 w-px bg-border mx-1" />
             <input
               type="date"

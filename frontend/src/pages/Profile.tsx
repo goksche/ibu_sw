@@ -5,6 +5,9 @@ import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { profileService, ProfilePublic } from '../services/profileService';
 import { ArrowLeft, UserCircle } from 'phosphor-react';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner } from '../components/kickoff';
+import { cn } from '@/lib/utils';
 
 function resolveAvatarUrl(url?: string | null): string | null {
   if (!url) return null;
@@ -21,6 +24,7 @@ export default function Profile() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const isKickoff = useIsKickoffLayout();
   const [profile, setProfile] = useState<ProfilePublic | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -40,17 +44,31 @@ export default function Profile() {
     load();
   }, [id]);
 
-  if (loading) return <div className="p-8 text-foreground">{t('common.loadingShort')}</div>;
+  if (loading) {
+    return (
+      <div className="p-8">
+        <StateBanner kind="loading">{t('common.loadingShort')}</StateBanner>
+      </div>
+    );
+  }
 
   if (error || !profile) {
     return (
-      <div className="p-8 max-w-[600px] mx-auto text-center">
-        <UserCircle size={64} className="text-muted-foreground mx-auto mb-4" />
-        <h2 className="text-foreground mb-2">{t('profile.notAvailable')}</h2>
-        <p className="text-muted-foreground mb-4">{error || t('profile.notAvailableDesc')}</p>
-        <Button variant="secondary" onClick={() => navigate(-1)}>
-          <ArrowLeft size={18} className="mr-2" /> {t('common.back')}
-        </Button>
+      <div className="p-8 max-w-[600px] mx-auto">
+        <StateBanner
+          kind="empty"
+          action={
+            <Button
+              variant="secondary"
+              className={cn(isKickoff && 'kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]')}
+              onClick={() => navigate(-1)}
+            >
+              <ArrowLeft size={18} className="mr-2" /> {t('common.back')}
+            </Button>
+          }
+        >
+          {error || t('profile.notAvailableDesc')}
+        </StateBanner>
       </div>
     );
   }
@@ -58,13 +76,28 @@ export default function Profile() {
   const avatarSrc = resolveAvatarUrl(profile.avatar_url);
 
   return (
-    <div className="p-8 max-w-[600px] mx-auto">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="m-0 text-foreground">{t('profile.title')}</h1>
-        <Button variant="secondary" onClick={() => navigate(-1)}>
-          <ArrowLeft size={18} className="mr-2" /> {t('common.back')}
-        </Button>
-      </div>
+    <div className={cn('max-w-[600px] mx-auto', isKickoff ? 'p-0' : 'p-8')}>
+      {isKickoff ? (
+        <KickoffPageHeader
+          title={t('profile.title')}
+          actions={
+            <Button
+              variant="secondary"
+              className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+              onClick={() => navigate(-1)}
+            >
+              <ArrowLeft size={18} className="mr-1" /> {t('common.back')}
+            </Button>
+          }
+        />
+      ) : (
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="m-0 text-foreground">{t('profile.title')}</h1>
+          <Button variant="secondary" onClick={() => navigate(-1)}>
+            <ArrowLeft size={18} className="mr-2" /> {t('common.back')}
+          </Button>
+        </div>
+      )}
 
       <Card>
         <CardContent className="pt-6">

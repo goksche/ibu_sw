@@ -5,6 +5,9 @@ import { leagueService } from '../services/leagueService';
 import { League, LeagueStandingsResponse } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { PencilSimple, Trash, ArrowLeft, Trophy, Lightning } from 'phosphor-react';
+import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import { KickoffPageHeader, StateBanner } from '../components/kickoff';
+import { cn } from '@/lib/utils';
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   geplant: { label: 'Geplant', color: 'bg-info/15 text-info border-info/30' },
@@ -42,6 +45,7 @@ export default function LeagueDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { canEdit } = useAuth();
+  const isKickoff = useIsKickoffLayout();
   const [league, setLeague] = useState<League | null>(null);
   const [standings, setStandings] = useState<LeagueStandingsResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -97,14 +101,80 @@ export default function LeagueDetail() {
     }
   };
 
-  if (loading) return <div className="p-8 text-foreground">Wird geladen...</div>;
-  if (!league) return <div className="p-8 text-foreground">Meisterschaft nicht gefunden.</div>;
+  if (loading) {
+    return (
+      <div className="p-8">
+        <StateBanner kind="loading">Meisterschaft wird geladen…</StateBanner>
+      </div>
+    );
+  }
+  if (!league) {
+    return (
+      <div className="p-8">
+        <StateBanner kind="empty">Meisterschaft nicht gefunden.</StateBanner>
+      </div>
+    );
+  }
 
   const statusInfo = STATUS_LABELS[league.status] || STATUS_LABELS.geplant;
 
   return (
-    <div className="p-8 bg-background min-h-screen text-foreground">
-      {/* Header */}
+    <div className={cn('bg-background min-h-screen text-foreground', isKickoff ? 'p-0' : 'p-8')}>
+      {isKickoff ? (
+        <KickoffPageHeader
+          title={league.name}
+          subtitle={
+            <div className="flex flex-wrap gap-2 items-center">
+              <span
+                className={cn(
+                  'kickoff-chip',
+                  league.status === 'laufend'
+                    ? 'kickoff-chip-running'
+                    : league.status === 'abgeschlossen'
+                      ? 'kickoff-chip-completed'
+                      : 'kickoff-chip-planned'
+                )}
+              >
+                {statusInfo.label}
+              </span>
+              <span>{MODE_LABELS[league.league_mode] || league.league_mode}</span>
+            </div>
+          }
+          actions={
+            <div className="flex gap-2 flex-wrap">
+              <Button
+                variant="secondary"
+                className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                onClick={() => navigate('/leagues')}
+              >
+                <ArrowLeft size={18} className="mr-1" />
+                Zurück
+              </Button>
+              {canEdit && (
+                <>
+                  <Button
+                    variant="secondary"
+                    className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                    onClick={() => navigate(`/leagues/${league.id}/edit`)}
+                  >
+                    <PencilSimple size={18} className="mr-1" />
+                    Bearbeiten
+                  </Button>
+                  <Button
+                    variant="danger"
+                    className="kickoff-btn-skew kickoff-btn-sm min-h-[38px] h-[38px]"
+                    onClick={handleDelete}
+                    disabled={deleting}
+                  >
+                    <Trash size={18} className="mr-1" />
+                    Löschen
+                  </Button>
+                </>
+              )}
+            </div>
+          }
+        />
+      ) : (
       <div className="flex justify-between items-center mb-6">
         <Button variant="secondary" onClick={() => navigate('/leagues')}>
           <ArrowLeft size={18} className="mr-2 align-middle" />
@@ -123,8 +193,10 @@ export default function LeagueDetail() {
           </div>
         )}
       </div>
+      )}
 
       {/* Title + Status */}
+      {!isKickoff && (
       <Card className="mb-6">
         <CardContent className="p-6">
           <div className="flex items-center gap-4 mb-2">
@@ -195,6 +267,7 @@ export default function LeagueDetail() {
           )}
         </CardContent>
       </Card>
+      )}
 
       {/* Gesamtrangliste */}
       <Card className="mb-6">
@@ -213,7 +286,7 @@ export default function LeagueDetail() {
           </div>
 
           {!standings || standings.entries.length === 0 ? (
-            <span className="text-muted-foreground">Keine Daten vorhanden. Turniere müssen erst durchgeführt werden.</span>
+            <StateBanner kind="empty">Keine Daten vorhanden. Turniere müssen erst durchgeführt werden.</StateBanner>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse">

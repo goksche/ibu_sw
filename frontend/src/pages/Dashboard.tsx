@@ -19,6 +19,7 @@ import {
   CopySimple,
 } from 'phosphor-react';
 import { useIsKickoffLayout } from '../hooks/useLayoutPreset';
+import { StateBanner } from '../components/kickoff';
 import { cn } from '@/lib/utils';
 
 function getLeagueStatus(league: League): string {
@@ -97,8 +98,8 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="p-8 text-foreground" role="status">
-        Wird geladen...
+      <div className="p-8">
+        <StateBanner kind="loading">Dashboard wird geladen…</StateBanner>
       </div>
     );
   }
