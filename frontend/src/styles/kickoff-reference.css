@@ -124,8 +124,8 @@
   display: flex; align-items: center; gap: 14px; min-height: 44px; padding: 0 16px; text-decoration: none; color: #C9D0E0;
   font-family: var(--fs-font-display); font-style: italic; font-weight: 700; font-size: 19px; letter-spacing: .05em; text-transform: uppercase;
 }
-/* aktiver Punkt: VOLL lime, dunkle Schrift, schräg – nicht abgedunkelt */
-.fs-nav a[aria-current="page"] { background: #C6FF00; color: #0A0C12; font-weight: 800; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+/* aktiver Punkt: VOLL lime, dunkle Schrift, Parallelogramm (links UND rechts schräg) */
+.fs-nav a[aria-current="page"] { background: #C6FF00; color: #0A0C12; font-weight: 800; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }  /* Parallelogramm: BEIDE Seiten schräg (links oben 10 px eingerückt) */
 .fs-nav-section { margin: 12px 4px 4px; padding: 14px 12px 4px; border-top: 1px solid #1E2433; font: 600 13px var(--fs-font-display); letter-spacing: .2em; text-transform: uppercase; color: #9AA3B8; }
 
 /* Kopfleiste 72 px: «Angemeldet als» links, Logout rechts */

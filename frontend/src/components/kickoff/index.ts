@@ -7,3 +7,4 @@ export { default as KickoffCard } from './KickoffCard';
 export { KICKOFF_ICON_MAP } from './icons';
 export type { KickoffIconKey } from './icons';
 export { default as KickoffTournamentsBoard } from './KickoffTournamentsBoard';
+export { default as KickoffDashboard } from './KickoffDashboard';

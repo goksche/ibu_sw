@@ -32,18 +32,15 @@
   "common.round": "Round",
   "common.match": "Match",
   "common.result": "Result",
-
   "common.status.planned": "Planned",
   "common.status.running": "Running",
   "common.status.completed": "Completed",
   "common.status.active": "Active",
   "common.status.inactive": "Inactive",
-
   "common.visibility.public": "Public – visible to everyone",
   "common.visibility.shared": "Shared – only for invited users",
   "common.visibility.private": "Private – only for you",
   "common.visibility.label": "Visibility",
-
   "common.mode.roundRobin": "League",
   "common.mode.knockout": "Knockout Phase",
   "common.mode.combined": "Combined",
@@ -53,31 +50,26 @@
   "common.mode.groupPhase": "Group Stage",
   "common.mode.koPhase": "Knockout Phase",
   "common.mode.combi": "Combined",
-
   "common.tieBreaking.wins": "Wins",
   "common.tieBreaking.diff": "Difference",
   "common.tieBreaking.goalsFor": "GF",
   "common.tieBreaking.directEncounter": "Head-to-head",
   "common.tieBreaking.decisionMatch": "Tiebreak match",
-
   "common.koStartRound.roundOf32": "Round of 32",
   "common.koStartRound.roundOf16": "Round of 16",
   "common.koStartRound.quarterfinal": "Quarterfinal",
   "common.koStartRound.semifinal": "Semifinal",
   "common.koStartRound.final": "Final",
-
   "common.groupDistribution.random": "Random",
   "common.groupDistribution.seeded": "Seeded",
   "common.groupDistribution.randomLabel": "Random",
   "common.groupDistribution.seededLabel": "Seeded",
   "common.groupDistribution.manualLabel": "Manual (group assignment)",
-
   "common.scoring.points": "Points",
   "common.scoring.difference": "Difference",
   "common.scoring.wins": "Wins",
   "common.scoring.pointsDistribution": "Standard point distribution: Win 3, Draw 1, Loss 0.",
   "common.scoring.points310": "Points (3/1/0)",
-
   "common.leagueVariant.classic": "Classic League (Round Robin)",
   "common.leagueVariant.classicShort": "Classic",
   "common.leagueVariant.double": "Double League",
@@ -87,14 +79,12 @@
   "common.leagueVariant.classicDesc": "Everyone plays everyone once (Standard Round Robin)",
   "common.leagueVariant.doubleDesc": "Everyone plays everyone twice (2x Round Robin)",
   "common.leagueVariant.multipleDesc": "Everyone plays everyone multiple times (configurable multiplier)",
-
   "common.spielfeldAssignment.random": "Overall schedule (fair) – round-based across all groups",
   "common.spielfeldAssignment.groupFixed": "Group assignment fixed – one playing field per group (set in Groups tab)",
   "common.spielfeldAssignment.groupRandom": "Group random – each group randomly assigned a playing field",
   "common.spielfeldAssignment.fairShort": "Fair (round-based)",
   "common.spielfeldAssignment.fixedShort": "Fixed per group",
   "common.spielfeldAssignment.randomShort": "Random per group",
-
   "common.table.player": "Player",
   "common.table.games": "GP",
   "common.table.wins": "W",
@@ -108,24 +98,19 @@
   "common.table.tournaments": "T",
   "common.table.goals": "Goals",
   "common.table.winRate": "%",
-
   "common.participants": "Participants",
   "common.tournaments": "Tournaments",
   "common.leagues": "Championships",
   "common.locations": "Venues",
   "common.spielfelder": "Playing Fields",
-
   "common.selectPlaceholder": "-- Please select --",
   "common.noTemplate": "-- No template --",
   "common.noLocation": "— No venue —",
-
   "common.confirm.delete": "Are you sure you want to delete this entry?",
-
   "common.error.saveFailed": "Save failed.",
   "common.error.loadFailed": "Data could not be loaded.",
   "common.error.deleteFailed": "Delete failed.",
   "common.error.networkError": "Network error",
-
   "login.title": "Login",
   "login.appName": "FinalStage.ch",
   "login.appDescription": "Tournament Management",
@@ -140,7 +125,6 @@
   "login.networkError": "Server unreachable. The dev server falls back to a remote API if your local backend (port 8000) is down. Check your network and that \"npm run dev\" is running.",
   "login.invalidCode": "Invalid or expired code",
   "login.noAccount": "No account yet? Register",
-
   "register.title": "Register",
   "register.firstName": "First name",
   "register.lastName": "Last name",
@@ -161,7 +145,6 @@
   "register.notificationMessage": "You will be notified by email once your account has been activated.",
   "register.goToLogin": "Go to login",
   "register.alreadyAccount": "Already have an account? Sign in",
-
   "dashboard.title": "Dashboard",
   "dashboard.welcome": "Welcome to FinalStage.ch — Version {{version}}",
   "dashboard.tournamentsTotal": "Total tournaments",
@@ -174,7 +157,6 @@
   "dashboard.quickAccess": "Quick access",
   "dashboard.locations": "Venues",
   "dashboard.participants": "Participants",
-
   "tournament.create.title": "Create new tournament",
   "tournament.create.name": "Tournament name *",
   "tournament.create.description": "Description",
@@ -256,7 +238,6 @@
   "tournament.create.currentSettings": "Current settings",
   "tournament.create.noGroupPhase": "No Group Stage active.",
   "tournament.create.noKoPhase": "No Knockout Phase active.",
-
   "tournament.edit.title": "Edit tournament",
   "tournament.edit.loading": "Loading tournament...",
   "tournament.edit.invalidId": "Invalid tournament ID",
@@ -273,7 +254,6 @@
   "tournament.edit.currentMode": "Current mode: {{mode}}",
   "tournament.edit.drawChangeHint": "When changing the draw type, the KO bracket may need to be regenerated (Matches → Knockout Phase).",
   "tournament.edit.manualPairingsKO": "Pairings are manually set in the tournament section \"Matches\" / \"Knockout Phase\" (save round 1, then round 2, …).",
-
   "tournament.detail.notFound": "Tournament not found.",
   "tournament.detail.edit": "Edit",
   "tournament.detail.duplicate": "Duplicate",
@@ -302,7 +282,6 @@
   "tournament.detail.deletePasswordError": "Password required or incorrect. Please enter password 414141.",
   "tournament.detail.deleteError": "Error deleting the tournament",
   "tournament.detail.deleting": "Deleting...",
-
   "tournament.participants.title": "Participant Management",
   "tournament.participants.count": "Tournament participants ({{count}})",
   "tournament.participants.add": "+ Add participant",
@@ -336,7 +315,6 @@
   "tournament.participants.seedingGroupsLocked": "Groups already exist — seeded players can only be changed before group generation.",
   "tournament.participants.seedingHiddenReasonDistribution": "The “Seeded” column and save action only appear when group draw is “Seeded”. Currently stored: {{distribution}}. Change it under Edit.",
   "tournament.participants.seedingBlockedNeedTwoGroups": "Group draw is “Seeded”, but only {{count}} group(s) are configured. Seeded players are available here from two groups upward. Under Edit, set the number of groups to at least 2.",
-
   "tournament.groups.title": "Group Management",
   "tournament.groups.count": "Groups ({{count}})",
   "tournament.groups.noGroupPhase": "This tournament has no Group Stage configured.",
@@ -369,7 +347,6 @@
   "tournament.groups.roundRobinSuccess": "Round Robin successfully generated!\nGroups: {{groups}}\nMatches: {{matches}}",
   "tournament.groups.spielfeldReadonlyHint": "Only users with edit permission can change the court assignment per group.",
   "tournament.groups.roundRobinError": "Error generating matches",
-
   "tournament.matches.title": "Matches and Results",
   "tournament.matches.selectGroup": "Select group",
   "tournament.matches.groupLabel": "Group: {{name}}",
@@ -382,7 +359,6 @@
   "tournament.matches.player2": "Player 2",
   "tournament.matches.action": "Action",
   "tournament.matches.saveError": "Error saving the result",
-
   "tournament.mode.roundRobin.title": "League",
   "tournament.mode.roundRobin.description": "League championship with groups (optional) - NO Knockout Phase.",
   "tournament.mode.roundRobin.features.allPlay": "All participants play against each other",
@@ -410,7 +386,6 @@
   "tournament.mode.combined.features.phase2": "Phase 2: Knockout Phase with final",
   "tournament.mode.combined.features.bronze": "Bronze match for 3rd place available",
   "tournament.mode.combined.features.suitable": "Suitable for large tournaments with many participants",
-
   "tournament.ko.structure.singleElimination": "Single Elimination",
   "tournament.ko.structure.singleEliminationDesc": "Principle: 1 loss = eliminated. Fast and simple. The loser of each match is immediately eliminated. Supports byes if the number of participants is not a power of 2. 3rd place match optionally configurable.",
   "tournament.ko.structure.singleEliminationWithThird": "Single Elimination with 3rd Place Match (Bronze Match)",
@@ -438,7 +413,6 @@
   "tournament.ko.structure.singleEliminationWithRankingShort": "Single KO + ranking",
   "tournament.ko.structure.consolationBracketShort": "Consolation Bracket",
   "tournament.ko.structure.doubleEliminationShort": "Double Elimination",
-
   "tournament.ko.draw.fullRandom": "Fully Random Draw",
   "tournament.ko.draw.fullRandomDesc": "All participants are randomly paired. No pre-sorting or seeding rules. Anyone can face anyone.",
   "tournament.ko.draw.fullRandomQualifiedDesc": "All qualified participants are randomly paired, regardless of group placement or Group Stage performance.",
@@ -462,18 +436,15 @@
   "tournament.ko.draw.potSystemShort": "Pot System",
   "tournament.ko.draw.manualShort": "Manual",
   "tournament.ko.draw.overallSeedingShort": "Overall Seeding",
-
   "tournament.ko.drawMode.randomFirst": "a) First round random, then fixed bracket",
   "tournament.ko.drawMode.randomFirstDesc": "The first KO round is drawn randomly. From then on, the bracket stays fixed (classic bracket flow).",
   "tournament.ko.drawMode.randomEachRound": "b) Each round randomly redrawn",
   "tournament.ko.drawMode.randomEachRoundDesc": "After each round, the winners are redrawn. Final without further draw.",
   "tournament.ko.drawMode.predefinedSlots": "c) Fixed bracket with slot designations",
   "tournament.ko.drawMode.predefinedSlotsDesc": "The bracket is fixed from the start. Later rounds show only slot designations until the qualifiers are determined.",
-
   "tournament.ko.thirdPlaceMatch": "3rd Place Match",
   "tournament.ko.noSameGroup": "No pairing same group",
   "tournament.ko.noSamePosition": "No same position",
-
   "tournament.overview.groups": "Groups: {{count}}",
   "tournament.overview.participantsPerGroup": "Participants per group: {{count}}",
   "tournament.overview.distribution": "Distribution: {{label}}",
@@ -483,7 +454,6 @@
   "tournament.overview.koSize": "KO start size: {{size}}",
   "tournament.overview.structure": "Structure: {{label}}",
   "tournament.overview.draw": "Draw: {{label}}",
-
   "league.create.title": "Create new championship",
   "league.create.step1": "1. Basic data",
   "league.create.namePlaceholder": "Championship name",
@@ -543,7 +513,6 @@
   "league.create.submitting": "Saving...",
   "league.create.error": "Error creating the championship",
   "league.create.koSelectLabel": "-- Select --",
-
   "league.edit.title": "Edit championship",
   "league.edit.loading": "Loading...",
   "league.edit.notFound": "Championship not found.",
@@ -565,7 +534,6 @@
   "league.edit.submitting": "Saving...",
   "league.edit.error": "Error saving",
   "league.edit.topPlacementsLabel": "Top placements",
-
   "league.detail.notFound": "Championship not found.",
   "league.detail.loadError": "Championship could not be loaded.",
   "league.detail.deleteConfirm": "Really delete championship \"{{name}}\"?",
@@ -588,7 +556,6 @@
   "league.detail.noTournaments": "No tournaments assigned",
   "league.detail.participantsCount": "Participants ({{count}})",
   "league.detail.noParticipants": "No participants assigned",
-
   "leagues.title": "Championships / Leagues",
   "leagues.newLeague": "New Championship",
   "leagues.noLeagues": "No championships found.",
@@ -596,7 +563,6 @@
   "leagues.tournamentCount": "{{count}} tournaments",
   "leagues.statusLabels.liga": "League",
   "leagues.statusLabels.masters": "Masters",
-
   "participants.title": "Participant Management",
   "participants.newParticipant": "New Participant",
   "participants.editParticipant": "Edit Participant",
@@ -626,7 +592,6 @@
   "participants.saveError": "Error saving participant",
   "participants.deleteConfirm": "Are you sure you want to delete this participant?",
   "participants.deleteError": "Error deleting participant",
-
   "locations.title": "Venues / Locations",
   "locations.newLocation": "New Venue",
   "locations.noLocations": "No venues found.",
@@ -651,7 +616,6 @@
   "locations.detail.saveSpielfeldError": "Playing field could not be saved.",
   "locations.detail.deleteSpielfeldConfirm": "Delete playing field \"{{name}}\"?",
   "locations.detail.deleteSpielfeldError": "Playing field could not be deleted.",
-
   "settings.title": "Settings",
   "settings.mySettings": "My Settings",
   "settings.display": "Display",
@@ -693,14 +657,12 @@
   "settings.slides.groups": "Groups",
   "settings.slides.qualification": "Qualification",
   "settings.slides.ko": "Knockout Phase",
-
   "profile.title": "Profile",
   "profile.notAvailable": "Profile not available",
   "profile.notAvailableDesc": "This profile is private or does not exist.",
   "profile.unnamed": "Unnamed",
   "profile.aboutMe": "About me",
   "profile.loadError": "Profile not found or private.",
-
   "profile.edit.title": "My Profile",
   "profile.edit.avatar": "Profile picture",
   "profile.edit.uploadImage": "Upload image",
@@ -731,7 +693,6 @@
   "profile.edit.unlinkSuccess": "Link removed.",
   "profile.edit.unlinkError": "Unlinking failed.",
   "profile.edit.unlink": "Unlink",
-
   "statistics.title": "Statistics",
   "statistics.subtitle": "Analysis and rankings",
   "statistics.period": "Period:",
@@ -776,7 +737,6 @@
   "statistics.miniStat.losses": "Losses",
   "statistics.miniStat.goals": "Goals",
   "statistics.miniStat.diff": "Difference",
-
   "liveTicker.title": "Live Ticker",
   "liveTicker.loading": "Loading...",
   "liveTicker.noData": "No data available.",
@@ -811,14 +771,12 @@
   "liveTicker.completelyTied": "Completely tied!",
   "liveTicker.decisionMatchWinner": "Winner of tiebreak match",
   "liveTicker.tieGroupSize": "Tie with {{count}} participants",
-
   "platform.title": "Dashboard",
   "platform.welcome": "Welcome, {{username}}!",
   "platform.availableApps": "Available apps",
   "platform.noApps": "No apps available.",
   "platform.admin": "Admin",
   "platform.logout": "Logout",
-
   "admin.users.title": "User Management",
   "admin.users.subtitle": "Manage users and their roles",
   "admin.users.dbNote": "Changes are saved to the database",
@@ -843,7 +801,6 @@
   "admin.users.table.status": "Status",
   "admin.users.table.created": "Created",
   "admin.users.table.actions": "Actions",
-
   "admin.registrations.title": "Registrations",
   "admin.registrations.openCount": "({{count}} open)",
   "admin.registrations.loading": "Loading...",
@@ -873,7 +830,6 @@
   "admin.registrations.status.rejected": "Rejected",
   "admin.registrations.status.emailNotVerified": "Email not verified",
   "admin.registrations.status.pendingApproval": "Pending approval",
-
   "admin.logs.title": "Logs",
   "admin.logs.accessDenied": "Access denied",
   "admin.logs.noPermission": "You do not have permission for this page.",
@@ -903,13 +859,11 @@
   "admin.logs.table.action": "Action",
   "admin.logs.resultOk": "OK",
   "admin.logs.resultError": "Error",
-
   "admin.apps.title": "App Management",
   "admin.apps.newApp": "New App",
   "admin.apps.edit": "Edit",
   "admin.apps.delete": "Delete",
   "admin.apps.status": "Status: {{status}}",
-
   "sidebar.brandName": "FinalStage.ch",
   "sidebar.brandSubtitle": "Tournament Management",
   "sidebar.dashboard": "Dashboard",
@@ -928,7 +882,6 @@
   "sidebar.collapse": "Collapse",
   "sidebar.expand": "Expand sidebar",
   "sidebar.collapseTitle": "Collapse sidebar",
-
   "feedback.pageTitle": "Send feedback or report an issue",
   "feedback.pageIntro": "Describe the problem or suggestion. Page URL, app version and browser are appended automatically — please do not remove that block.",
   "feedback.type": "Type",
@@ -957,13 +910,10 @@
   "feedback.sendAnother": "Send another",
   "feedback.widgetOpen": "Give feedback",
   "feedback.widgetClose": "Close",
-
   "header.brandName": "FinalStage.ch",
   "header.brandSubtitle": "Tournament Management",
   "header.logout": "Logout",
-
   "footer.allRightsReserved": "All rights reserved.",
-
   "comments.title": "Comments",
   "comments.titleCount": "Comments ({{count}})",
   "comments.loading": "Loading...",
@@ -971,18 +921,15 @@
   "comments.placeholder": "Write a comment...",
   "comments.deleted": "[Comment deleted]",
   "comments.deleteTitle": "Delete",
-
   "comments.time.justNow": "just now",
   "comments.time.minutesAgo": "{{count}} min. ago",
   "comments.time.hoursAgo": "{{count}} hrs. ago",
   "comments.time.daysAgo_one": "{{count}} day ago",
   "comments.time.daysAgo_other": "{{count}} days ago",
-
   "comments.reactions.like": "Like",
   "comments.reactions.fire": "Fire",
   "comments.reactions.trophy": "Trophy",
   "comments.reactions.laugh": "Laugh",
-
   "sharing.title": "Visibility & Sharing",
   "sharing.public": "Public",
   "sharing.publicDesc": "Visible to everyone",
@@ -999,14 +946,12 @@
   "sharing.visibilityError": "Error changing visibility.",
   "sharing.shareError": "Error sharing.",
   "sharing.removeError": "Error removing.",
-
   "participantMatch.title": "Participant found",
   "participantMatch.description": "We found a participant matching your email address:",
   "participantMatch.linkPrompt": "Would you like to link your profile with this participant? Your tournament statistics will then be associated with your profile.",
   "participantMatch.decline": "No, thanks",
   "participantMatch.linking": "Linking...",
   "participantMatch.accept": "Yes, link",
-
   "tournaments.title": "Tournaments",
   "tournaments.newTournament": "New Tournament",
   "tournaments.searchPlaceholder": "Search tournaments...",
@@ -1029,7 +974,6 @@
   "tournaments.duplicateError": "Could not duplicate tournament.",
   "tournaments.export": "Export (JSON)",
   "tournaments.exportError": "Export failed.",
-
   "tournament.tables.selectParticipants": "Please select exactly {{count}} participants.",
   "tournament.tables.resetError": "Error resetting",
   "tournament.tables.basisPerGroup": "Basis per group: {{count}}",
@@ -1049,7 +993,6 @@
   "tournament.tables.groupsCreated": "Groups created",
   "tournament.tables.qualified": "Qualified",
   "tournament.tables.decisionMatchWinner": "Winner of tiebreak match",
-
   "tournament.matchesContent.spielfeldSaveError": "Error saving the playing field",
   "tournament.matchesContent.resultSaveError": "Error saving the result",
   "tournament.matchesContent.deleteDecisionConfirm": "Really delete all tiebreak matches?",
@@ -1068,10 +1011,10 @@
   "tournament.matchesContent.winnerOfRound": "Winner from round {{round}}",
   "tournament.matchesContent.drawInProgress": "Draw in progress...",
   "tournament.matchesContent.drawRound": "Draw round {{round}}",
-
   "tournament.koBracket.edit": "Edit",
   "tournament.koBracket.enter": "Enter",
   "tournament.koBracket.tournament": "Tournament:",
-
-  "app.loading": "Loading..."
+  "app.loading": "Loading...",
+  "dashboard.spielFieldLead": "The",
+  "dashboard.spielFieldAccent": "Field"
 }

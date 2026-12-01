@@ -269,7 +269,7 @@ function SidebarNavItem({
       )}
       style={
         isKickoff && active
-          ? { clipPath: 'polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%)' }
+          ? { clipPath: 'polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%)' }
           : undefined
       }
     >

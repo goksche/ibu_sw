@@ -3,6 +3,7 @@
 @import './styles/kickoff-theme.css';
 /* Prototyp v2 — Quelle der Wahrheit (Werte nicht approximieren) */
 @import './styles/kickoff-reference.css';
+@import './styles/kickoff-dashboard.css';
 
 @tailwind base;
 @tailwind components;

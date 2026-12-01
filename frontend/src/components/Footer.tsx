@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { infoService } from '../services/infoService';
+import { FRONTEND_BUILD_VERSION } from '../appFrontendVersion';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -31,11 +32,10 @@ export default function Footer() {
       &copy; {currentYear}{' '}
       <span className="font-medium text-foreground">GSmartSol</span>
       . Alle Rechte vorbehalten.
-      {apiLabel ? (
-        <span className="block mt-1 text-xs text-muted-foreground" title="Öffentliche Diagnose (ohne Login)">
-          {apiLabel}
-        </span>
-      ) : null}
+      <span className="block mt-1 text-[14px]" style={{ color: '#7E8799' }}>
+        Version {FRONTEND_BUILD_VERSION}
+        {apiLabel ? ` · ${apiLabel}` : ''}
+      </span>
     </footer>
   );
 }
