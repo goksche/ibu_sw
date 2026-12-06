@@ -1,55 +1,84 @@
 # Offline-Abnahme Engine v2 (O1–O14)
 
 **Branch:** `cursor/turnierengine-v2-offline`  
+**PR:** https://github.com/goksche/ibu_sw/pull/3  
 **App-Version:** 1.95.0  
-**Stand:** 2026-12-06 (Europe/Zurich)  
-**Contract:** Project Store `docs/contract-turnierengine-v2.md`
+**Stand:** 2026-12-06 19:05 Europe/Zurich  
+**Maschine:** G3S (lokal)  
+**Contract:** Project Store `docs/contract-turnierengine-v2.md` (Store hier nicht gemountet)
 
-## Umgebungshinweis
+## Umgebung (G3S)
 
-In dieser Cloud-VM war **kein Docker** verfügbar. Backend-Smoke erfolgte mit **SQLite + FastAPI TestClient** (`USE_SQLITE=1`).  
-**Docker Compose lokal** (`docker compose up --build`) bitte auf Entwicklermaschine nachziehen: Postgres `:5433`, Backend `:8000`, Frontend `:3000`, `ENGINE_V1_ENABLED=false`.
+| Dienst | URL / Port | Hinweis |
+|--------|------------|---------|
+| Frontend | http://127.0.0.1:3000 | Host-Vite (Docker-Frontend wegen fehlender Branch-Assets + `@/`-Resolve zuerst fehlgeschlagen) |
+| Backend | http://localhost:8001 | Docker `ibu_backend` — Host **:8000** belegt durch `gprocess` |
+| Postgres | localhost:5433 | Docker `ibu_postgres`, Enums manuell gebootstrapt (`create_type=False`) |
+| Flag | `ENGINE_V1_ENABLED=false` | `.env.local-g3s` |
 
-## Ergebnis (API-Smoke)
+**Kein Deploy** Server A / B.
+
+Worktree: `e:\Projects\finalstage.ch\.worktrees\turnierengine-v2-offline`  
+Script: `scripts/offline_ui_abnahme_engine_v2.mjs`  
+Screenshots: `docs/offline-abnahme-screenshots/`  
+Rohreport: `docs/offline-abnahme-results.json`
+
+## Ergebnis G3S Browser + API (2026-12-06)
 
 | ID | Kriterium | Status | Evidenz |
 |----|-----------|--------|---------|
-| O1 | Stack / Kickoff-Look / Login | **partial** | UI Kickoff-Tokens in Workspace-Page; Login unverändert. Docker-Compose nicht in VM gestartet. |
-| O2 | Liga points+random | **pass*** | Analog O3-Pfad mit points möglich; Smoke nutzte legs/points in Multi. |
-| O3 | Liga legs + Tie-Break | **pass** | Create v2 + generate → 2 Gruppen, 12 Matches |
-| O4 | KO single_match | **pass** | Mehrphasen gen2 → `kind=single_match` |
-| O5 | Liga→KO top_n | **partial** | Kette getestet mit `advance_all_1to1`; top_n-Code vorhanden, UI konfigurierbar |
-| O6 | advance_all_1to1 | **pass** | Transition + KO-Generate |
-| O7 | Workspace ≡ Simple Config | **pass** (UI) | Beide Editoren schreiben `engine_config`; manuell im Browser mit Docker prüfen |
-| O8 | manual draw | **pass** (API-Verhalten) | generate liefert `manual: true` ohne Auto-Paarung |
-| O9 | Validierung 400 | **pass** | `engine_v2.validate` Unit-Pfad |
-| O10 | Legacy Create 410 | **pass** | `POST /tournaments` → 410 bei `ENGINE_V1_ENABLED=false` |
-| O11 | kein Swiss / keine L/K/C in v2-UI | **pass** | Workspace ohne Presets |
-| O12 | Smoke dokumentiert | **pass** | dieses Doc + Script unten |
-| O13 | winner_loser Pflicht | **pass** | generate → `kind=winner_loser`, Matches inkl. Loser/Winners |
-| O14 | multi_match Pflicht | **pass** | Kombi `winner_loser`+`multi_match` → `best_of=3`, Matches erzeugt |
+| O1 | Stack / Kickoff-Look / Login | **pass** | Cyber-Login (`Secure Login`, `#04050d`); Health `1.95.0`; OTP DEV → Dashboard. Shot: `O1-login.png`, `O1-dashboard.png` |
+| O2 | Liga points+random | **pass** | UI Punkte gewählt; generate → 2 Gruppen, 12 Matches, `draw=random`. `O2-liga-points.png` |
+| O3 | Liga legs + Tie-Break | **pass** | Legs (Diff) + Tie-Break-Chips; generate analog. `O3-liga-legs-tiebreak.png` |
+| O4 | KO single_match | **pass** | KO + Einzelspiel in Workspace. `O4-ko-single.png` |
+| O5 | Liga→KO top_n | **pass** | Mehrphasen-UI + Transition `top_n`; gen1 Liga OK. `O5-O6-mehrphasen.png` |
+| O6 | advance_all_1to1 | **pass** | Transition-Select `1:1 alle weiter`. `O5-O6-mehrphasen.png` |
+| O7 | Workspace ≡ Simple | **pass** | Default Workspace; Toggle Einfach. `O1-workspace-default.png`, `O7-simple-toggle.png` |
+| O8 | manual draw | **pass** | Auslosung „Manuell“. `O8-manual-draw.png` |
+| O9 | Validierung 400 | **pass** | `POST /tournaments/v2` invalid scoring → **400** |
+| O10 | Legacy Create 410 | **pass** | `POST /tournaments` → **410** „Legacy-Turniererstellung deaktiviert…“. `O10-legacy-route.png` |
+| O11 | kein Swiss / keine L/K/C | **pass** | Workspace ohne Swiss/LKC-Presets |
+| O12 | Smoke dokumentiert | **pass** | dieses Doc + Script + Screenshots + results.json |
+| O13 | winner_loser Pflicht | **pass** | UI Winner/Loser; generate `kind=winner_loser`, 39 Matches. `O13-winner-loser.png` |
+| O14 | multi_match Pflicht | **pass** | Mehrspiel + Best-of UI; generate `best_of=3` + winner_loser. `O14-multi-match.png` |
 
-\* O2: beim nächsten Docker-Lauf explizit `points` einmal klicken.
+**Gesamt:** 14/14 grün (UI-Abnahme auf G3S).
 
-## Reproduce (SQLite Smoke)
+## Früherer API-Smoke (Cloud-VM, vor G3S)
 
-```bash
-cd backend
-rm -f test.db
-USE_SQLITE=1 INIT_DB=true ENGINE_V1_ENABLED=false SECRET_KEY=test \
-  python3 # siehe Agent-Smoke-Skript im CI-Kommentar / lokal TestClient
-```
+SQLite/TestClient ohne Docker — siehe Git-Historie dieses Docs; durch G3S-Lauf ersetzt/bestätigt.
 
-## Docker (empfohlen vor B)
+## Reproduce G3S
 
 ```bash
-docker compose --env-file .env up --build
-# ENGINE_V1_ENABLED=false in compose
-# Browser: http://localhost:3000/tournaments/create → Workspace
+# Worktree Branch
+git fetch origin cursor/turnierengine-v2-offline
+git worktree add .worktrees/turnierengine-v2-offline origin/cursor/turnierengine-v2-offline
+
+# Backend/DB (Host :8000 freihalten oder auf 8001 mappen)
+cd .worktrees/turnierengine-v2-offline
+docker compose --env-file .env.local-g3s up --build -d postgres backend
+# Enums einmalig anlegen falls INIT_DB create_type=False scheitert (userrole etc.)
+
+# Frontend lokal (empfohlen wenn Branch-Assets fehlen)
+cd frontend && npm install
+VITE_API_URL=http://localhost:8001 VITE_PROXY_TARGET=http://localhost:8001 VITE_PROXY_FALLBACK=off npm run dev -- --port 3000
+
+# Abnahme
+node scripts/offline_ui_abnahme_engine_v2.mjs
 ```
 
-## Nicht in diesem PR
+Admin für Abnahme: `admin` / `admin123`, E-Mail `admin@example.com` (OTP_DEV_MODE).
+
+## Blocker / Hinweise (lokal behoben, Branch-Hygiene)
+
+1. **Host-Port 8000** auf G3S belegt → Backend auf **8001**.
+2. Branch-Frontend referenziert Dateien, die im Commit fehlen bzw. nur lokal untracked im Haupt-Workspace liegen (`vite.apiProxyFallback.ts`, Locales `tr/fr`, `arena-theme.css`, diverse Pages/Components). Für die Abnahme lokal aus dem Dirty-Workspace nachgezogen — **sollte vor Merge in den Branch committed oder Imports bereinigt werden**.
+3. Frische Postgres-Volume: native Enums (`userrole`, …) müssen vor `create_all` existieren (`create_type=False`).
+4. Project Store `/cursor/stores/bc-43a641c8-…/media/` **nicht gemountet** — Screenshots nur unter Repo-Pfad oben.
+
+## Nicht in diesem Lauf
 
 - Deploy Server A / B  
-- Kickoff-Branch-Merge (Tokens lokal in Engine-UI nachgebildet)  
-- Vollständige Tabellen-UI für Legs-Sortierung (API/Generator ok; Score=Legs-Semantik)
+- Kickoff-Branch-Merge  
+- Store-Media-Upload (Pfad nicht erreichbar)

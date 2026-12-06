@@ -1,0 +1,138 @@
+{
+  "machine": "G3S",
+  "fe": "http://127.0.0.1:3000",
+  "api": "http://localhost:8001/api/v1",
+  "health": {
+    "status": "healthy",
+    "service": "backend",
+    "version": "1.95.0"
+  },
+  "results": [
+    {
+      "id": "O1",
+      "status": "pass",
+      "note": "version=1.95.0; cyberLogin=true; url=http://127.0.0.1:3000/dashboard",
+      "shot": "O1-login.png",
+      "at": "2026-12-06T18:03:12.898Z"
+    },
+    {
+      "id": "O7",
+      "status": "pass",
+      "note": "Workspace default; bodySnippet=FS FinalStage.ch Turnier-Verwaltung Dashboard Turniere Wiki Meisterschaften Spielorte Teilnehmer Statistiken Feedback / ",
+      "shot": "O1-workspace-default.png",
+      "at": "2026-12-06T18:03:14.572Z"
+    },
+    {
+      "id": "O11",
+      "status": "pass",
+      "note": "kein Swiss / keine L/K/C-Presets in v2-UI",
+      "shot": "O1-workspace-default.png",
+      "at": "2026-12-06T18:03:14.573Z"
+    },
+    {
+      "id": "O7b",
+      "status": "pass",
+      "note": "Simple-Editor aktiv",
+      "shot": "O7-simple-toggle.png",
+      "at": "2026-12-06T18:03:15.150Z"
+    },
+    {
+      "id": "O2",
+      "status": "pass",
+      "note": "id=2 {\"step\":\"generate_phase\",\"message\":\"Liga-Phase generiert\",\"phase_id\":\"phase_1\",\"groups_created\":2,\"matches_created\":12,\"draw\":\"random\"}",
+      "shot": "O2-liga-points.png",
+      "at": "2026-12-06T18:03:21.245Z"
+    },
+    {
+      "id": "O3",
+      "status": "pass",
+      "note": "chips≈4; {\"step\":\"generate_phase\",\"message\":\"Liga-Phase generiert\",\"phase_id\":\"phase_1\",\"groups_created\":2,\"matches_created\":12,\"draw\":\"random\"}",
+      "shot": "O3-liga-legs-tiebreak.png",
+      "at": "2026-12-06T18:03:27.059Z"
+    },
+    {
+      "id": "O4",
+      "status": "pass",
+      "note": "KO + Einzelspiel konfigurierbar",
+      "shot": "O4-ko-single.png",
+      "at": "2026-12-06T18:03:28.548Z"
+    },
+    {
+      "id": "O13",
+      "status": "pass",
+      "note": "Winner/Loser wählbar",
+      "shot": "O13-winner-loser.png",
+      "at": "2026-12-06T18:03:28.968Z"
+    },
+    {
+      "id": "O14",
+      "status": "pass",
+      "note": "multi_match + Best-of UI=true",
+      "shot": "O14-multi-match.png",
+      "at": "2026-12-06T18:03:29.333Z"
+    },
+    {
+      "id": "O13b",
+      "status": "pass",
+      "note": "generate: {\"step\":\"generate_phase\",\"message\":\"KO-Phase generiert\",\"phase_id\":\"phase_1\",\"matches_created\":39,\"kind\":\"winner_loser\",\"best_of\":3,\"draw\":\"random\"}",
+      "shot": "O14-multi-match.png",
+      "at": "2026-12-06T18:03:34.276Z"
+    },
+    {
+      "id": "O14b",
+      "status": "pass",
+      "note": "generate multi: {\"step\":\"generate_phase\",\"message\":\"KO-Phase generiert\",\"phase_id\":\"phase_1\",\"matches_created\":39,\"kind\":\"winner_loser\",\"best_of\":3,\"draw\":\"random\"}",
+      "shot": null,
+      "at": "2026-12-06T18:03:34.276Z"
+    },
+    {
+      "id": "O5",
+      "status": "pass",
+      "note": "Mehrphasen + top_n Transition UI",
+      "shot": "O5-O6-mehrphasen.png",
+      "at": "2026-12-06T18:03:36.078Z"
+    },
+    {
+      "id": "O6",
+      "status": "pass",
+      "note": "advance_all_1to1 Transition UI",
+      "shot": "O5-O6-mehrphasen.png",
+      "at": "2026-12-06T18:03:36.078Z"
+    },
+    {
+      "id": "O5b",
+      "status": "pass",
+      "note": "create/gen: {\"step\":\"generate_phase\",\"message\":\"Liga-Phase generiert\",\"phase_id\":\"phase_1\",\"groups_created\":2,\"matches_created\":12,\"draw\":\"random\"}",
+      "shot": "O5-O6-mehrphasen.png",
+      "at": "2026-12-06T18:03:40.788Z"
+    },
+    {
+      "id": "O8",
+      "status": "pass",
+      "note": "Manuell-Auslosung wählbar",
+      "shot": "O8-manual-draw.png",
+      "at": "2026-12-06T18:03:41.959Z"
+    },
+    {
+      "id": "O9",
+      "status": "pass",
+      "note": "invalid → HTTP 400",
+      "shot": null,
+      "at": "2026-12-06T18:03:41.978Z"
+    },
+    {
+      "id": "O10",
+      "status": "pass",
+      "note": "POST /tournaments → 410 {\"detail\":\"Legacy-Turniererstellung deaktiviert. Bitte POST /api/v1/tournaments/v2 mit engine_config nutzen.\"}",
+      "shot": null,
+      "at": "2026-12-06T18:03:41.991Z"
+    },
+    {
+      "id": "O12",
+      "status": "pass",
+      "note": "Screenshots: E:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-screenshots; Report: E:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-results.json",
+      "shot": null,
+      "at": "2026-12-06T18:03:43.069Z"
+    }
+  ]
+}
