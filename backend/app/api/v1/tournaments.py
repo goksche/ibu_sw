@@ -393,11 +393,15 @@ def _tournament_response_with_summary(db: Session, tournament: Tournament) -> To
 async def get_tournaments(
     skip: int = 0,
     limit: int = 100,
+    include_archived: bool = Query(False),
     current_user = Depends(require_viewer_or_above),
     db: Session = Depends(get_db)
 ):
-    """Get all tournaments with pagination (filtered by visibility)"""
-    tournaments = get_visible_tournaments_query(db, current_user).offset(skip).limit(limit).all()
+    """Get all tournaments with pagination (filtered by visibility). Archivierte v1 standardmäßig ausgeblendet."""
+    q = get_visible_tournaments_query(db, current_user)
+    if not include_archived:
+        q = q.filter(Tournament.archived_at.is_(None))
+    tournaments = q.offset(skip).limit(limit).all()
     return [_tournament_response_with_summary(db, t) for t in tournaments]
 
 
@@ -462,7 +466,16 @@ async def create_tournament(
     current_user = Depends(require_user_or_admin),
     db: Session = Depends(get_db)
 ):
-    """Create a new tournament"""
+    """Create a new tournament (Legacy v1 — deaktiviert wenn ENGINE_V1_ENABLED=false)."""
+    from app.core.config import settings as app_settings
+    if not app_settings.ENGINE_V1_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_410_GONE,
+            detail=(
+                "Legacy-Turniererstellung deaktiviert. "
+                "Bitte POST /api/v1/tournaments/v2 mit engine_config nutzen."
+            ),
+        )
     requested_has_ko = bool(
         tournament_data.has_ko_phase or tournament_data.mode in {TournamentMode.KNOCKOUT, TournamentMode.COMBINED}
     )

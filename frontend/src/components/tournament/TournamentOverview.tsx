@@ -1,8 +1,11 @@
 // Tournament Overview Tab
+import { useState } from 'react';
 import { Tournament } from '../../types';
 import { cn } from '@/lib/utils';
 import { Card, CardContent } from '../ui/Card';
 import TournamentModeVisualization from './TournamentModeVisualization';
+import { tournamentService } from '../../services/tournamentService';
+import { formatApiErrorMessage } from '../../utils/apiErrors';
 
 interface TournamentOverviewProps {
   tournament: Tournament;
@@ -11,6 +14,10 @@ interface TournamentOverviewProps {
 }
 
 export default function TournamentOverview({ tournament, locationName }: TournamentOverviewProps) {
+  const [genMsg, setGenMsg] = useState<string | null>(null);
+  const [genErr, setGenErr] = useState<string | null>(null);
+  const [genLoading, setGenLoading] = useState(false);
+  const isEngineV2 = (tournament.engine_version ?? 1) >= 2;
   // Labels für Gleichstandsregeln
   const tieBreakingRuleLabels: Record<string, string> = {
     'wins': 'Siege',
@@ -51,8 +58,42 @@ export default function TournamentOverview({ tournament, locationName }: Tournam
     'draw': 'Legacy: Draw'
   };
 
+  const runGenerateNext = async () => {
+    setGenLoading(true);
+    setGenErr(null);
+    setGenMsg(null);
+    try {
+      const res = await tournamentService.generateNext(tournament.id);
+      setGenMsg(JSON.stringify(res));
+    } catch (e) {
+      setGenErr(formatApiErrorMessage(e));
+    } finally {
+      setGenLoading(false);
+    }
+  };
+
   return (
     <div className="max-w-[1200px] mx-auto">
+      {isEngineV2 && (
+        <Card className="mb-8 border-[#19E3FF]/40">
+          <CardContent className="p-6">
+            <h2 className="mt-0 mb-3 text-xl font-semibold text-foreground">Engine v2</h2>
+            <p className="mb-3 text-sm text-muted-foreground">
+              Nächsten Generierungs-Schritt ausführen (Phase / Transition laut Config).
+            </p>
+            <button
+              type="button"
+              onClick={runGenerateNext}
+              disabled={genLoading}
+              className="rounded bg-[#C6FF00] px-4 py-2 font-bold text-[#0A0C12] disabled:opacity-50"
+            >
+              {genLoading ? '…' : 'Generate Next'}
+            </button>
+            {genMsg && <pre className="mt-3 overflow-auto text-xs">{genMsg}</pre>}
+            {genErr && <p className="mt-2 text-sm text-destructive">{genErr}</p>}
+          </CardContent>
+        </Card>
+      )}
       {/* Basic Information Card */}
       <Card className="mb-8">
         <CardContent className="p-8">

@@ -11,9 +11,12 @@ class Settings(BaseSettings):
     
     # App Info
     APP_NAME: str = "IBU Turniere API"
-    APP_VERSION: str = "1.8.3"
+    APP_VERSION: str = "1.95.0"
     DEBUG: bool = False
     DEPLOY_LABEL: Optional[str] = None
+
+    # Engine v2: Legacy-Create/Generate nur wenn true (Offline/B Default: false)
+    ENGINE_V1_ENABLED: bool = False
     
     # Database
     POSTGRES_HOST: str = "localhost"

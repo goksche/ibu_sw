@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Tournaments from './pages/Tournaments';
 import CreateTournament from './pages/CreateTournament';
+import EngineTournamentCreate from './pages/EngineTournamentCreate';
 import Participants from './pages/Participants';
 import TournamentDetail from './pages/TournamentDetail';
 import EditTournament from './pages/EditTournament';
@@ -189,10 +190,14 @@ function AppRoutes() {
                   <Route path="/tournaments" element={<Tournaments />} />
                   <Route 
                     path="/tournaments/create" 
-                    element={canEdit ? <CreateTournament /> : <Navigate to="/dashboard" replace />} 
+                    element={canEdit ? <EngineTournamentCreate /> : <Navigate to="/dashboard" replace />} 
                   />
                   <Route
                     path="/tournaments/create/wizard"
+                    element={canEdit ? <EngineTournamentCreate /> : <Navigate to="/dashboard" replace />}
+                  />
+                  <Route
+                    path="/tournaments/create/legacy"
                     element={canEdit ? <CreateTournament /> : <Navigate to="/dashboard" replace />}
                   />
                   <Route path="/tournaments/:id" element={<TournamentDetail />} />
