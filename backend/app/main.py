@@ -11,7 +11,7 @@ logger = logging.getLogger("ibu.api")
 
 from app.core.config import settings
 from app.core.database import init_db, SessionLocal
-from app.api.v1 import auth, tournaments, participants, groups, matches, tables, info, leagues, locations, access_requests, settings as settings_router, logs as logs_router
+from app.api.v1 import auth, tournaments, participants, groups, matches, tables, info, leagues, locations, access_requests, settings as settings_router, logs as logs_router, engine_v2
 from app.api.v1.platform import dashboard, feedback
 from app.api.v1.platform.admin import users, apps, permissions, deployment, logs as admin_logs
 from app.models.logs import ApiRequestLog, AdminActionLog
@@ -102,6 +102,7 @@ async def request_logging_middleware(request: Request, call_next):
 # Include API Routers
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(tournaments.router, prefix="/api/v1")
+app.include_router(engine_v2.router, prefix="/api/v1")
 app.include_router(participants.router, prefix="/api/v1")
 app.include_router(groups.router, prefix="/api/v1/groups", tags=["Groups"])
 app.include_router(matches.router, prefix="/api/v1/matches", tags=["Matches"])

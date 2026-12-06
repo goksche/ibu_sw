@@ -147,18 +147,18 @@ class TournamentResponse(TournamentBase):
     ko_block_same_position: bool
     ko_random_seed: int | None
     league_scoring_system: LeagueScoringSystem | None
-    league_points_win: int
-    league_points_draw: int
-    league_points_loss: int
+    league_points_win: int = 3
+    league_points_draw: int = 1
+    league_points_loss: int = 0
     tie_breaking_rules: list[str] | None
-    head_referee: str | None
-    scorekeeper: str | None
+    head_referee: str | None = None
+    scorekeeper: str | None = None
     league_variant: LeagueVariant | None
-    league_rounds_multiplier: int | None
-    is_template: bool
-    seeded_participant_ids: list[int] | None
-    show_matches: bool
-    show_tables: bool
+    league_rounds_multiplier: int | None = None
+    is_template: bool = False
+    seeded_participant_ids: list[int] | None = None
+    show_matches: bool = True
+    show_tables: bool = True
     visibility: str = "public"
     location_id: int | None = None
     spielfeld_assignment_mode: str | None = None
@@ -169,6 +169,9 @@ class TournamentResponse(TournamentBase):
     participant_count: int | None = None
     # Abgeschlossene Turniere: Sieger (Platz 1 aus KO- oder Gruppenwertung)
     winner_name: str | None = None
+    engine_version: int = 1
+    engine_config: dict | None = None
+    archived_at: datetime | None = None
 
     class Config:
         from_attributes = True

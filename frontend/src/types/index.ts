@@ -129,6 +129,10 @@ export interface Tournament {
   participant_count?: number | null;
   /** Bei status completed: Sieger (Platz 1), falls auswertbar */
   winner_name?: string | null;
+  /** Engine v2 */
+  engine_version?: number;
+  engine_config?: Record<string, unknown> | null;
+  archived_at?: string | null;
 }
 
 export interface Spielfeld {

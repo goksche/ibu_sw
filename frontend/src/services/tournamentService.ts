@@ -15,9 +15,38 @@ export const tournamentService = {
     return response.data;
   },
 
-  // Create tournament
+  // Create tournament (Legacy v1 — oft 410 wenn ENGINE_V1_ENABLED=false)
   async create(data: Partial<Tournament>): Promise<Tournament> {
     const response = await api.post<Tournament>('/tournaments', data);
+    return response.data;
+  },
+
+  /** Engine v2 Create */
+  async createV2(engine_config: Record<string, unknown>): Promise<Tournament> {
+    const response = await api.post<Tournament>('/tournaments/v2', { engine_config });
+    return response.data;
+  },
+
+  async validateEngineConfig(engine_config: Record<string, unknown>) {
+    const response = await api.post<{ valid: boolean; errors: string[]; normalized?: Record<string, unknown> }>(
+      '/tournaments/engine-config/validate',
+      { engine_config },
+    );
+    return response.data;
+  },
+
+  async generateNext(id: number) {
+    const response = await api.post(`/tournaments/${id}/generate-next`);
+    return response.data;
+  },
+
+  async generatePhase(id: number, phaseId: string) {
+    const response = await api.post(`/tournaments/${id}/phases/${phaseId}/generate`);
+    return response.data;
+  },
+
+  async applyTransition(id: number, transitionId: string) {
+    const response = await api.post(`/tournaments/${id}/transitions/${transitionId}/apply`);
     return response.data;
   },
 

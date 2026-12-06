@@ -50,5 +50,20 @@ def init_db():
     from app.models import user, tournament, participant, group, match, league, location, access_request, app_settings, logs
     from app.models.platform import app, permission, feedback, deployment
     Base.metadata.create_all(bind=engine)
+    # Engine v2 columns (idempotent) for existing Postgres volumes
+    if not USE_SQLITE:
+        try:
+            with engine.begin() as conn:
+                conn.exec_driver_sql(
+                    "ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS engine_version SMALLINT NOT NULL DEFAULT 1"
+                )
+                conn.exec_driver_sql(
+                    "ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS engine_config JSONB NULL"
+                )
+                conn.exec_driver_sql(
+                    "ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS archived_at TIMESTAMP NULL"
+                )
+        except Exception as e:
+            print(f"engine_v2 migrate note: {e}")
     print("Database tables initialized")
 

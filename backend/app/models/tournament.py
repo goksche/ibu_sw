@@ -130,6 +130,14 @@ class Tournament(Base):
     show_matches = Column(Boolean, default=True, nullable=False)
     show_tables = Column(Boolean, default=True, nullable=False)
     spielfeld_assignment_mode = Column(String(20), default='random', nullable=True)
+
+    # Visibility (public|shared|private)
+    visibility = Column(String(10), default="public", nullable=False)
+
+    # Engine v2
+    engine_version = Column(Integer, default=1, nullable=False)
+    engine_config = Column(JSON, nullable=True)
+    archived_at = Column(DateTime, nullable=True)
     
     # Timestamps
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
