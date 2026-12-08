@@ -4,6 +4,7 @@ import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 import Footer from '../Footer';
 import { cn } from '@/lib/utils';
+import { useIsKickoffLayout } from '@/hooks/useLayoutPreset';
 
 const SIDEBAR_STORAGE_KEY = 'sidebar-collapsed';
 
@@ -12,6 +13,7 @@ interface LayoutProps {
 }
 
 export default function Layout({ children }: LayoutProps) {
+  const isKickoff = useIsKickoffLayout();
   const [collapsed, setCollapsed] = useState(() => {
     try {
       const stored = localStorage.getItem(SIDEBAR_STORAGE_KEY);
@@ -21,17 +23,16 @@ export default function Layout({ children }: LayoutProps) {
     }
   });
 
-  // Responsive: auto-collapse on small screens
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth < 768) {
+      if (window.innerWidth < (isKickoff ? 900 : 768)) {
         setCollapsed(true);
       }
     };
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [isKickoff]);
 
   const toggleCollapsed = () => {
     setCollapsed((prev) => {
@@ -46,18 +47,29 @@ export default function Layout({ children }: LayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <div
+      className={cn(
+        'min-h-screen text-foreground flex flex-col',
+        isKickoff ? 'fs-root kickoff-shell bg-transparent' : 'bg-background',
+      )}
+    >
       <Sidebar collapsed={collapsed} onToggle={toggleCollapsed} />
       <TopBar sidebarCollapsed={collapsed} />
 
       <div
         className={cn(
-          'flex-1 flex flex-col transition-[margin-left] duration-300 ease-in-out',
-          collapsed ? 'ml-[var(--sidebar-collapsed-width)]' : 'ml-[var(--sidebar-width)]'
+          'kickoff-main fs-content flex-1 flex flex-col transition-[margin-left] duration-300 ease-in-out',
+          isKickoff && 'bg-transparent',
+          collapsed ? 'ml-[var(--sidebar-collapsed-width)]' : 'ml-[var(--sidebar-width)]',
         )}
         style={{ minHeight: 'calc(100vh - var(--topbar-height))' }}
       >
-        <main className="flex-1 p-6 max-w-[1400px] w-full mx-auto">
+        <main
+          className={cn(
+            'flex-1 w-full mx-auto',
+            isKickoff ? 'fs-main max-w-none bg-transparent' : 'p-6 max-w-[1400px]',
+          )}
+        >
           {children}
         </main>
         <Footer />

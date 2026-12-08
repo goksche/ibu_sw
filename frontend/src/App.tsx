@@ -64,6 +64,7 @@ function AppRoutes() {
   useEffect(() => {
     if (loading) return;
     if (!isAuthenticated) {
+      /* Login bleibt Cyber/standard — nicht Kickoff */
       applyLayoutPreset('standard');
       applyFontFamily(DEFAULT_FONT_FAMILY);
       return;
@@ -75,7 +76,7 @@ function AppRoutes() {
         applyLayoutPreset(userSettings.layout as any);
         applyFontFamily(userSettings.font_family as any);
       } catch {
-        applyLayoutPreset('standard');
+        applyLayoutPreset('kickoff');
         applyFontFamily(DEFAULT_FONT_FAMILY);
       }
     };
