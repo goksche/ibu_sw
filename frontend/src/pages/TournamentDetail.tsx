@@ -8,12 +8,6 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Button,
   Input,
-  Badge,
-  Select,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
   Dialog,
   DialogContent,
   DialogHeader,
@@ -22,7 +16,7 @@ import {
   DialogFooter,
 } from '../components/ui';
 import { cn } from '@/lib/utils';
-import { PencilSimple, Copy, Star, Trash, ArrowLeft, Television } from 'phosphor-react';
+import { useIsKickoffLayout } from '@/hooks/useLayoutPreset';
 
 // Import tab content components
 import TournamentOverview from '../components/tournament/TournamentOverview';
@@ -31,8 +25,9 @@ import TournamentGroupsContent from '../components/tournament/TournamentGroupsCo
 import TournamentMatchesContent from '../components/tournament/TournamentMatchesContent';
 import TournamentTables from '../components/tournament/TournamentTables';
 import TournamentOverallScheduleContent from '../components/tournament/TournamentOverallScheduleContent';
-
-type TabType = 'overview' | 'participants' | 'groups' | 'group_matches' | 'tables' | 'ko';
+import KickoffTournamentDetailHeader, {
+  TournamentDetailTab,
+} from '../components/tournament/KickoffTournamentDetailHeader';
 
 export default function TournamentDetail() {
   const navigate = useNavigate();
@@ -40,10 +35,11 @@ export default function TournamentDetail() {
   const [searchParams] = useSearchParams();
   const tournamentId = id ? parseInt(id) : 0;
   const { isAuthenticated, canEdit } = useAuth();
+  const isKickoff = useIsKickoffLayout();
 
   const [tournament, setTournament] = useState<Tournament | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<TabType>('overview');
+  const [activeTab, setActiveTab] = useState<TournamentDetailTab>('overview');
   const [groupMatchesView, setGroupMatchesView] = useState<'group' | 'overall'>('group');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
@@ -70,7 +66,7 @@ export default function TournamentDetail() {
         setActiveTab('group_matches');
         setGroupMatchesView('group');
       } else if (['overview', 'participants', 'groups', 'group_matches', 'tables', 'ko'].includes(tabParam)) {
-        setActiveTab(tabParam as TabType);
+        setActiveTab(tabParam as TournamentDetailTab);
       }
     }
 
@@ -107,7 +103,7 @@ export default function TournamentDetail() {
     }
   };
 
-  const handleTabChange = (tab: TabType) => {
+  const handleTabChange = (tab: TournamentDetailTab) => {
     setActiveTab(tab);
     // Update URL without navigation
     const newUrl = `/tournaments/${tournamentId}?tab=${tab}`;
@@ -194,23 +190,13 @@ export default function TournamentDetail() {
     }
   };
 
-  const getStatusBadgeVariant = (status: string): 'success' | 'warning' | 'error' | 'info' | 'default' => {
-    switch (status.toLowerCase()) {
-      case 'planned':
-      case 'geplant':
-        return 'info';
-      case 'running':
-      case 'laufend':
-        return 'warning';
-      case 'completed':
-      case 'abgeschlossen':
-        return 'success';
-      default:
-        return 'default';
-    }
-  };
-
-  if (loading) return <div className="p-8 text-foreground">Wird geladen...</div>;
+  if (loading) {
+    return (
+      <div className={cn(isKickoff ? 'kickoff-detail-shell px-6 py-10' : 'p-8 text-foreground')}>
+        Wird geladen...
+      </div>
+    );
+  }
   if (!tournament) return <div className="p-8 text-foreground">Turnier nicht gefunden.</div>;
 
   const groupPhaseEnabled =
@@ -220,188 +206,99 @@ export default function TournamentDetail() {
   const showTablesTab = groupPhaseEnabled && tournament.show_tables;
 
   return (
-    <div className="p-8 max-w-[1600px] mx-auto bg-background min-h-screen">
-      {/* Header */}
-      <div className="flex justify-between mb-8 items-center">
-        <div>
-          <h1 className="m-0 text-foreground">{tournament.name}</h1>
-          <div className="flex gap-4 mt-2 items-center flex-wrap">
-            <Badge variant={getStatusBadgeVariant(tournament.status)}>
-              {tournament.status === 'running' ? 'Laufend' : tournament.status === 'completed' ? 'Abgeschlossen' : 'Geplant'}
-            </Badge>
-            {canEdit && tournament.status !== 'completed' && (
-              <div className="inline-block min-w-[140px]">
-                <Select
-                  label=""
-                  value={tournament.status}
-                  onChange={(e) => handleStatusChange(e.target.value)}
-                  disabled={statusUpdating}
-                  error={statusError || undefined}
-                  options={[
-                    { value: 'planned', label: 'Geplant' },
-                    { value: 'running', label: 'Laufend' },
-                    { value: 'completed', label: 'Abgeschlossen' },
-                  ]}
-                />
-              </div>
-            )}
-            <span className="text-muted-foreground text-sm">{tournament.start_date}</span>
-            <span className="text-muted-foreground text-sm">
-              {tournament.mode === 'round_robin' ? 'Round Robin' : tournament.mode === 'knockout' ? 'KO-Phase' : 'Kombiniert'}
-            </span>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          {canEdit && (
-            <>
-              <Button
-                variant="primary"
-                onClick={() => navigate(`/tournaments/${tournamentId}/edit`)}
-              >
-                <PencilSimple size={20} className="mr-2 align-middle" />
-                Bearbeiten
-              </Button>
-              <Button
-                variant="info"
-                onClick={handleDuplicate}
-              >
-                <Copy size={20} className="mr-2 align-middle" />
-                Duplizieren
-              </Button>
-              <Button
-                variant={tournament?.is_template ? 'success' : 'warning'}
-                onClick={handleToggleTemplate}
-              >
-                <Star size={20} weight={tournament?.is_template ? 'fill' : 'regular'} className="mr-2 align-middle" />
-                {tournament?.is_template ? 'Vorlage entfernen' : 'Als Vorlage speichern'}
-              </Button>
-              <Button
-                variant="danger"
-                onClick={handleDeleteClick}
-              >
-                <Trash size={20} className="mr-2 align-middle" />
-                Löschen
-              </Button>
-            </>
-          )}
-          <Button
-            variant="secondary"
-            onClick={() => window.open(`/tournaments/${tournamentId}/ticker`, '_blank', 'noopener,noreferrer')}
-          >
-            <Television size={20} className="mr-2 align-middle" />
-            Live Ticker
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => navigate('/dashboard')}
-          >
-            <ArrowLeft size={20} className="mr-2 align-middle" />
-            Zurück
-          </Button>
-        </div>
-      </div>
-
-      {/* Tab Navigation */}
-      <Tabs value={activeTab} onValueChange={(v) => handleTabChange(v as TabType)}>
-        <TabsList className="flex gap-2 border-b-2 border-border mb-8 rounded-none bg-transparent p-0 h-auto w-full justify-start">
-          <TabsTrigger
-            value="overview"
-            className="rounded-none border-b-2 border-transparent -mb-0.5 data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:font-bold bg-transparent px-6 py-3 shadow-none"
-          >
-            Übersicht
-          </TabsTrigger>
-          <TabsTrigger
-            value="participants"
-            className="rounded-none border-b-2 border-transparent -mb-0.5 data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:font-bold bg-transparent px-6 py-3 shadow-none"
-          >
-            Teilnehmer
-          </TabsTrigger>
-          {groupPhaseEnabled && (
-            <TabsTrigger
-              value="groups"
-              className="rounded-none border-b-2 border-transparent -mb-0.5 data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:font-bold bg-transparent px-6 py-3 shadow-none"
-            >
-              Gruppen
-            </TabsTrigger>
-          )}
-          {showGroupMatchesTab && (
-            <TabsTrigger
-              value="group_matches"
-              className="rounded-none border-b-2 border-transparent -mb-0.5 data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:font-bold bg-transparent px-6 py-3 shadow-none"
-            >
-              Gruppenspiele
-            </TabsTrigger>
-          )}
-          {showTablesTab && tournament.ko_structure !== 'consolation_bracket' && (
-            <TabsTrigger
-              value="tables"
-              className="rounded-none border-b-2 border-transparent -mb-0.5 data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:font-bold bg-transparent px-6 py-3 shadow-none"
-            >
-              Tabellen
-            </TabsTrigger>
-          )}
-          {koPhaseEnabled && (
-            <TabsTrigger
-              value="ko"
-              className="rounded-none border-b-2 border-transparent -mb-0.5 data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:font-bold bg-transparent px-6 py-3 shadow-none"
-            >
-              KO-Phase
-            </TabsTrigger>
-          )}
-        </TabsList>
-
-        {/* Tab Content */}
-        <div>
-          <TabsContent value="overview" className="mt-0">
-            <TournamentOverview tournament={tournament} locationName={locationName} />
-          </TabsContent>
-          <TabsContent value="participants" className="mt-0">
-            <TournamentParticipantsContent tournamentId={tournamentId} />
-          </TabsContent>
-          <TabsContent value="groups" className="mt-0">
-            {groupPhaseEnabled && (
-              <TournamentGroupsContent tournamentId={tournamentId} tournament={tournament} />
-            )}
-          </TabsContent>
-          <TabsContent value="group_matches" className="mt-0">
-            {showGroupMatchesTab && (
-              <div>
-                <div className="flex gap-2 mb-6 flex-wrap">
-                  <Button
-                    variant={groupMatchesView === 'group' ? 'info' : 'secondary'}
-                    className={cn(groupMatchesView === 'group' && 'font-bold')}
+    <>
+      <KickoffTournamentDetailHeader
+      tournament={tournament}
+      locationName={locationName}
+      activeTab={activeTab}
+      onTabChange={handleTabChange}
+      canEdit={canEdit}
+      groupPhaseEnabled={groupPhaseEnabled}
+      showGroupMatchesTab={showGroupMatchesTab}
+      showTablesTab={showTablesTab && tournament.ko_structure !== 'consolation_bracket'}
+      koPhaseEnabled={koPhaseEnabled}
+      statusUpdating={statusUpdating}
+      statusError={statusError}
+      onStatusChange={handleStatusChange}
+      onEdit={() => navigate(`/tournaments/${tournamentId}/edit`)}
+      onDuplicate={handleDuplicate}
+      onToggleTemplate={handleToggleTemplate}
+      onDelete={handleDeleteClick}
+      onOpenTicker={() => window.open(`/tournaments/${tournamentId}/ticker`, '_blank', 'noopener,noreferrer')}
+      onBack={() => navigate('/dashboard')}
+    >
+      {activeTab === 'overview' && <TournamentOverview tournament={tournament} locationName={locationName} />}
+      {activeTab === 'participants' && (
+        <TournamentParticipantsContent tournamentId={tournamentId} tournament={tournament} />
+      )}
+      {activeTab === 'groups' && groupPhaseEnabled && (
+        <TournamentGroupsContent tournamentId={tournamentId} tournament={tournament} />
+      )}
+      {activeTab === 'group_matches' && showGroupMatchesTab && (
+        <div className={cn(isKickoff && 'kickoff-detail-tab-panel')}>
+          {isKickoff ? (
+            <div className="kickoff-tab-section">
+              <div className="kickoff-tab-section-head">
+                <h2 className="kickoff-tab-h2">Gruppenspiele</h2>
+                <div className="kickoff-tab-toggle" role="group" aria-label="Spielplan-Ansicht">
+                  <button
+                    type="button"
+                    className="kickoff-tab-toggle-btn"
+                    aria-pressed={groupMatchesView === 'group'}
                     onClick={() => setGroupMatchesView('group')}
                   >
                     Spielplan pro Gruppe
-                  </Button>
-                  <Button
-                    variant={groupMatchesView === 'overall' ? 'info' : 'secondary'}
-                    className={cn(groupMatchesView === 'overall' && 'font-bold')}
+                  </button>
+                  <button
+                    type="button"
+                    className="kickoff-tab-toggle-btn"
+                    aria-pressed={groupMatchesView === 'overall'}
                     onClick={() => setGroupMatchesView('overall')}
                   >
                     Gesamtspielplan
-                  </Button>
+                  </button>
                 </div>
-                {groupMatchesView === 'group' ? (
-                  <TournamentMatchesContent tournamentId={tournamentId} tournament={tournament} view="group" />
-                ) : (
-                  <TournamentOverallScheduleContent tournamentId={tournamentId} tournament={tournament} />
-                )}
               </div>
-            )}
-          </TabsContent>
-          <TabsContent value="tables" className="mt-0">
-            {showTablesTab && tournament.ko_structure !== 'consolation_bracket' && (
-              <TournamentTables tournamentId={tournamentId} tournament={tournament} />
-            )}
-          </TabsContent>
-          <TabsContent value="ko" className="mt-0">
-            {koPhaseEnabled && (
-              <TournamentMatchesContent tournamentId={tournamentId} tournament={tournament} view="ko" />
-            )}
-          </TabsContent>
+              {groupMatchesView === 'group' ? (
+                <TournamentMatchesContent tournamentId={tournamentId} tournament={tournament} view="group" />
+              ) : (
+                <TournamentOverallScheduleContent tournamentId={tournamentId} tournament={tournament} />
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="flex gap-2 mb-6 flex-wrap">
+                <Button
+                  variant={groupMatchesView === 'group' ? 'info' : 'secondary'}
+                  className={cn(groupMatchesView === 'group' && 'font-bold')}
+                  onClick={() => setGroupMatchesView('group')}
+                >
+                  Spielplan pro Gruppe
+                </Button>
+                <Button
+                  variant={groupMatchesView === 'overall' ? 'info' : 'secondary'}
+                  className={cn(groupMatchesView === 'overall' && 'font-bold')}
+                  onClick={() => setGroupMatchesView('overall')}
+                >
+                  Gesamtspielplan
+                </Button>
+              </div>
+              {groupMatchesView === 'group' ? (
+                <TournamentMatchesContent tournamentId={tournamentId} tournament={tournament} view="group" />
+              ) : (
+                <TournamentOverallScheduleContent tournamentId={tournamentId} tournament={tournament} />
+              )}
+            </>
+          )}
         </div>
-      </Tabs>
+      )}
+      {activeTab === 'tables' && showTablesTab && tournament.ko_structure !== 'consolation_bracket' && (
+        <TournamentTables tournamentId={tournamentId} tournament={tournament} />
+      )}
+      {activeTab === 'ko' && koPhaseEnabled && (
+        <TournamentMatchesContent tournamentId={tournamentId} tournament={tournament} view="ko" />
+      )}
+      </KickoffTournamentDetailHeader>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={showDeleteDialog} onOpenChange={(open) => !open && handleDeleteCancel()}>
@@ -466,6 +363,6 @@ export default function TournamentDetail() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }

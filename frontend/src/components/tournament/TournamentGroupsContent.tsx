@@ -1,4 +1,4 @@
-// Tournament Groups Content (for Tab)
+// Tournament Groups Content (for Tab) — Kickoff K5 restyle when layout=kickoff
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { tournamentService } from '../../services/tournamentService';
@@ -6,6 +6,7 @@ import { locationService } from '../../services/locationService';
 import { participantService } from '../../services/participantService';
 import { groupService, GroupWithParticipants } from '../../services/groupService';
 import { Tournament, Participant } from '../../types';
+import { useIsKickoffLayout } from '@/hooks/useLayoutPreset';
 import { Button } from '../ui/Button';
 import { Card, CardContent } from '../ui/Card';
 import { Input } from '../ui/Input';
@@ -16,8 +17,35 @@ interface TournamentGroupsContentProps {
   tournament: Tournament;
 }
 
+const CARD_COLORS = ['lime', 'cyan', 'amber', 'magenta'] as const;
+
+function PlusIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+function TrashIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 7h14M10 7V5h4v2M8 7l1 12h6l1-12" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+function XIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" />
+    </svg>
+  );
+}
+
 export default function TournamentGroupsContent({ tournamentId, tournament }: TournamentGroupsContentProps) {
   const { canEdit } = useAuth();
+  const isKickoff = useIsKickoffLayout();
   const [groups, setGroups] = useState<GroupWithParticipants[]>([]);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,8 +56,16 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
   const [selectedParticipantId, setSelectedParticipantId] = useState<string>('');
   const [generating, setGenerating] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [_generateResult, setGenerateResult] = useState<{message: string, groups_processed?: number, matches_created?: number, groups_created?: number, participants_assigned?: number, distribution_method?: string} | null>(null);
+  const [_generateResult, setGenerateResult] = useState<{
+    message: string;
+    groups_processed?: number;
+    matches_created?: number;
+    groups_created?: number;
+    participants_assigned?: number;
+    distribution_method?: string;
+  } | null>(null);
   const [spielfeldIdToName, setSpielfeldIdToName] = useState<Record<number, string>>({});
+  const [groupMatchCounts, setGroupMatchCounts] = useState<Record<number, number>>({});
 
   useEffect(() => {
     loadData();
@@ -43,10 +79,12 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
     const loadLocations = async () => {
       try {
         const locations = await locationService.getAll();
-        const loc = locations.find(l => l.id === tournament.location_id);
+        const loc = locations.find((l) => l.id === tournament.location_id);
         if (loc?.spielfelder) {
           const map: Record<number, string> = {};
-          loc.spielfelder.forEach(s => { map[s.id] = s.name; });
+          loc.spielfelder.forEach((s) => {
+            map[s.id] = s.name;
+          });
           setSpielfeldIdToName(map);
         } else {
           setSpielfeldIdToName({});
@@ -65,9 +103,7 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
       try {
         const baseGroups = await groupService.getGroups(tournamentId);
         try {
-          groupsData = await Promise.all(
-            baseGroups.map(async (g) => await groupService.getGroup(g.id))
-          );
+          groupsData = await Promise.all(baseGroups.map(async (g) => await groupService.getGroup(g.id)));
         } catch (err) {
           console.error('Failed to load group details:', err);
           groupsData = baseGroups as unknown as GroupWithParticipants[];
@@ -85,6 +121,20 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
         console.error('Failed to load participants:', err);
         setParticipants([]);
       }
+
+      try {
+        const { matchService } = await import('../../services/matchService');
+        const matches = await matchService.getGroupMatches(tournamentId);
+        const counts: Record<number, number> = {};
+        (matches || []).forEach((m) => {
+          if (m.group_id && !m.is_decision_match) {
+            counts[m.group_id] = (counts[m.group_id] || 0) + 1;
+          }
+        });
+        setGroupMatchCounts(counts);
+      } catch {
+        setGroupMatchCounts({});
+      }
     } finally {
       setLoading(false);
     }
@@ -92,7 +142,6 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     try {
       await groupService.createGroup({ tournament_id: tournamentId, name: formData.name });
       setShowCreateForm(false);
@@ -106,7 +155,6 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
 
   const handleAddParticipant = async (groupId: number) => {
     if (!selectedParticipantId) return;
-
     try {
       await groupService.addParticipant(groupId, { participant_id: parseInt(selectedParticipantId) });
       setShowAddParticipantForm(null);
@@ -120,7 +168,6 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
 
   const handleRemoveParticipant = async (groupId: number, participantId: number) => {
     if (!confirm('Möchten Sie diesen Teilnehmer aus der Gruppe entfernen?')) return;
-
     try {
       await groupService.removeParticipant(groupId, participantId);
       loadData();
@@ -132,7 +179,6 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
 
   const handleDeleteGroup = async (groupId: number) => {
     if (!confirm('Möchten Sie diese Gruppe wirklich löschen?')) return;
-
     try {
       await groupService.deleteGroup(groupId);
       loadData();
@@ -143,21 +189,25 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleGenerateGroups = async () => {
-    if (!confirm('Möchten Sie wirklich die Gruppen neu generieren? Bestehende Gruppen und Spiele werden dabei gelöscht.')) {
+    if (
+      !confirm(
+        'Möchten Sie wirklich die Gruppen neu generieren? Bestehende Gruppen und Spiele werden dabei gelöscht.'
+      )
+    ) {
       return;
     }
-
     setGenerating(true);
     setGenerateResult(null);
-
     try {
       const result = await tournamentService.generateGroups(tournamentId);
       setGenerateResult(result);
-      alert(`Gruppen erfolgreich generiert!\nGruppen: ${result.groups_created}\nTeilnehmer: ${result.participants_assigned}\nMethode: ${result.distribution_method}`);
+      alert(
+        `Gruppen erfolgreich generiert!\nGruppen: ${result.groups_created}\nTeilnehmer: ${result.participants_assigned}\nMethode: ${result.distribution_method}`
+      );
       loadData();
     } catch (err: any) {
       console.error('Failed to generate groups:', err);
@@ -168,17 +218,22 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
   };
 
   const handleGenerateRoundRobin = async () => {
-    if (!confirm('Möchten Sie wirklich alle Spiele für dieses Turnier generieren? Bestehende Spiele werden dabei überschrieben.')) {
+    if (
+      !confirm(
+        'Möchten Sie wirklich alle Spiele für dieses Turnier generieren? Bestehende Spiele werden dabei überschrieben.'
+      )
+    ) {
       return;
     }
-
     setGenerating(true);
     setGenerateResult(null);
-
     try {
       const result = await tournamentService.generateRoundRobin(tournamentId);
       setGenerateResult(result);
-      alert(`Round Robin erfolgreich generiert!\nGruppen: ${result.groups_processed}\nSpiele: ${result.matches_created}`);
+      alert(
+        `Round Robin erfolgreich generiert!\nGruppen: ${result.groups_processed}\nSpiele: ${result.matches_created}`
+      );
+      loadData();
     } catch (err: any) {
       console.error('Failed to generate round robin:', err);
       alert(err.response?.data?.detail || 'Fehler beim Generieren der Spiele');
@@ -202,6 +257,7 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
   });
 
   const availableParticipants = participants.filter((participant) => !assignedParticipantIds.has(participant.id));
+  const seededIds = new Set(tournament.seeded_participant_ids || []);
 
   const handleGroupSpielfeldChange = async (groupId: number, spielfeldId: number | null) => {
     try {
@@ -215,10 +271,235 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
 
   if (loading) return <div className="text-muted-foreground">Wird geladen...</div>;
 
+  if (isKickoff) {
+    return (
+      <div className="kickoff-tab-section">
+        {!groupPhaseEnabled && (
+          <p className="kickoff-tab-drawer-empty">Dieses Turnier hat keine Gruppenphase konfiguriert.</p>
+        )}
+
+        <div className="kickoff-tab-section-head">
+          <div>
+            <p className="kickoff-tab-eyebrow">Gruppenverwaltung</p>
+            <h2 className="kickoff-tab-h2">Gruppen ({groups.length})</h2>
+          </div>
+          {canEdit && groupPhaseEnabled && (
+            <div className="kickoff-tab-actions">
+              {!showCreateForm && (
+                <button
+                  type="button"
+                  className="kickoff-tab-btn kickoff-tab-btn-secondary"
+                  onClick={() => setShowCreateForm(true)}
+                >
+                  <PlusIcon />
+                  Neue Gruppe
+                </button>
+              )}
+              <button
+                type="button"
+                className="kickoff-tab-btn kickoff-tab-btn-secondary"
+                onClick={handleGenerateGroups}
+                disabled={generating}
+              >
+                {generating ? 'Generiere…' : 'Gruppen generieren'}
+              </button>
+              {groups.length > 0 && (
+                <button
+                  type="button"
+                  className="kickoff-tab-btn kickoff-tab-btn-primary"
+                  style={{ padding: '0 30px' }}
+                  onClick={handleGenerateRoundRobin}
+                  disabled={generating}
+                >
+                  {generating ? 'Generiere…' : 'Spielplan generieren'}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {showCreateForm && (
+          <form className="kickoff-tab-new-group-form" onSubmit={handleSubmit}>
+            <div>
+              <p className="kickoff-tab-label">Gruppenname</p>
+              <input
+                className="kickoff-tab-input"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+                placeholder="z.B. Gruppe A"
+              />
+            </div>
+            <button
+              type="submit"
+              className="kickoff-tab-btn kickoff-tab-btn-primary-sm"
+              disabled={!formData.name.trim()}
+            >
+              Speichern
+            </button>
+            <button
+              type="button"
+              className="kickoff-tab-btn kickoff-tab-btn-outline"
+              onClick={() => {
+                setShowCreateForm(false);
+                setFormData({ name: '' });
+              }}
+            >
+              Abbrechen
+            </button>
+          </form>
+        )}
+
+        {groups.length === 0 ? (
+          <p className="kickoff-tab-drawer-empty">Noch keine Gruppen vorhanden.</p>
+        ) : (
+          <div className="kickoff-tab-groups-grid">
+            {groups.map((group, index) => {
+              const color = CARD_COLORS[index % CARD_COLORS.length];
+              const matchCount = groupMatchCounts[group.id] ?? 0;
+              return (
+                <section
+                  key={group.id}
+                  className={`kickoff-tab-card kickoff-tab-card--${color} kickoff-tab-group-card`}
+                >
+                  <div className="kickoff-tab-group-title-row">
+                    <h3 className="kickoff-tab-group-title">{group.name}</h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span className="kickoff-tab-group-badge">{matchCount} Spiele</span>
+                      {canEdit && (
+                        <button
+                          type="button"
+                          className="kickoff-tab-icon-btn kickoff-tab-icon-btn--sm kickoff-tab-icon-btn--danger"
+                          aria-label={`${group.name} löschen`}
+                          onClick={() => handleDeleteGroup(group.id)}
+                        >
+                          <TrashIcon />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="kickoff-tab-group-members-head">
+                    <p className="kickoff-tab-group-members-label">
+                      Teilnehmer ({group.participants?.length || 0})
+                    </p>
+                    {canEdit && showAddParticipantForm !== group.id && (
+                      <button
+                        type="button"
+                        className="kickoff-tab-btn kickoff-tab-btn-outline-sm"
+                        onClick={() => setShowAddParticipantForm(group.id)}
+                      >
+                        + Teilnehmer hinzufügen
+                      </button>
+                    )}
+                  </div>
+
+                  {(!group.participants || group.participants.length === 0) &&
+                  showAddParticipantForm !== group.id ? (
+                    <p className="kickoff-tab-drawer-empty">Keine Teilnehmer</p>
+                  ) : (
+                    <ul className="kickoff-tab-group-members">
+                      {(group.participants || []).map((participant, pIdx) => {
+                        const name = `${participant.first_name || ''} ${participant.last_name || ''}`.trim();
+                        return (
+                          <li key={participant.id} className="kickoff-tab-group-member">
+                            <div className="kickoff-tab-plaque kickoff-tab-plaque--group">{pIdx + 1}</div>
+                            <span className="kickoff-tab-group-member-name">{name}</span>
+                            {seededIds.has(participant.id) && (
+                              <span className="kickoff-tab-seeded-mark">Gesetzt</span>
+                            )}
+                            {canEdit && (
+                              <button
+                                type="button"
+                                className="kickoff-tab-icon-btn kickoff-tab-icon-btn--sm kickoff-tab-icon-btn--danger"
+                                aria-label={`${name} entfernen`}
+                                onClick={() => handleRemoveParticipant(group.id, participant.id)}
+                              >
+                                <XIcon />
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+
+                  {showAddParticipantForm === group.id && (
+                    <div className="kickoff-tab-new-group-form" style={{ width: '100%' }}>
+                      <select
+                        className="kickoff-tab-select"
+                        value={selectedParticipantId}
+                        onChange={(e) => setSelectedParticipantId(e.target.value)}
+                        style={{ minWidth: 200, flex: 1 }}
+                      >
+                        <option value="">Teilnehmer auswählen...</option>
+                        {availableParticipants.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.first_name} {p.last_name}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        className="kickoff-tab-btn kickoff-tab-btn-primary-sm"
+                        disabled={!selectedParticipantId}
+                        onClick={() => handleAddParticipant(group.id)}
+                      >
+                        Speichern
+                      </button>
+                      <button
+                        type="button"
+                        className="kickoff-tab-btn kickoff-tab-btn-outline"
+                        onClick={() => {
+                          setShowAddParticipantForm(null);
+                          setSelectedParticipantId('');
+                        }}
+                      >
+                        Abbrechen
+                      </button>
+                    </div>
+                  )}
+
+                  {tournament.spielfeld_assignment_mode === 'group_fixed' && (
+                    <div className="kickoff-tab-group-foot">
+                      <span className="kickoff-tab-label">Spielfeld</span>
+                      {spielfelderList.length > 0 ? (
+                        <select
+                          className="kickoff-tab-select"
+                          value={group.spielfeld_id ?? ''}
+                          onChange={(e) =>
+                            handleGroupSpielfeldChange(
+                              group.id,
+                              e.target.value === '' ? null : Number(e.target.value)
+                            )
+                          }
+                        >
+                          <option value="">Kein Spielfeld</option>
+                          {spielfelderList.map((sf) => (
+                            <option key={sf.id} value={sf.id}>
+                              {sf.name}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span className="kickoff-tab-drawer-empty">Keine Spielfelder</span>
+                      )}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div>
       {!groupPhaseEnabled && (
-        <div className="p-4 bg-warning/20 border border-warning rounded-lg mb-8 text-warning">
+        <div className="p-4 bg-warning/20 border border-warning mb-8 text-warning">
           ⚠️ Dieses Turnier hat keine Gruppenphase konfiguriert.
         </div>
       )}
@@ -229,9 +510,7 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
             <h3 className="text-foreground mt-0 font-semibold">Neue Gruppe erstellen</h3>
             <form onSubmit={handleSubmit}>
               <div className="mb-4">
-                <Label className="block mb-2 font-bold text-foreground">
-                  Gruppennamen *
-                </Label>
+                <Label className="block mb-2 font-bold text-foreground">Gruppennamen *</Label>
                 <Input
                   type="text"
                   name="name"
@@ -248,7 +527,10 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
                 </Button>
                 <Button
                   type="button"
-                  onClick={() => { setShowCreateForm(false); setFormData({ name: '' }); }}
+                  onClick={() => {
+                    setShowCreateForm(false);
+                    setFormData({ name: '' });
+                  }}
                   variant="secondary"
                 >
                   Abbrechen
@@ -264,28 +546,17 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
         {canEdit && (
           <div className="flex gap-2 flex-wrap">
             {!showCreateForm && groupPhaseEnabled && (
-              <Button 
-                onClick={handleGenerateGroups}
-                disabled={generating}
-                variant="warning"
-              >
+              <Button onClick={handleGenerateGroups} disabled={generating} variant="warning">
                 {generating ? '⏳ Generiere...' : '🎲 Gruppen generieren'}
               </Button>
             )}
             {!showCreateForm && groupPhaseEnabled && groups.length > 0 && (
-              <Button 
-                onClick={handleGenerateRoundRobin}
-                disabled={generating}
-                variant="info"
-              >
+              <Button onClick={handleGenerateRoundRobin} disabled={generating} variant="info">
                 {generating ? '⏳ Generiere...' : '⚽ Spielplan generieren'}
               </Button>
             )}
             {!showCreateForm && groupPhaseEnabled && (
-              <Button 
-                onClick={() => setShowCreateForm(true)}
-                variant="success"
-              >
+              <Button onClick={() => setShowCreateForm(true)} variant="success">
                 + Neue Gruppe
               </Button>
             )}
@@ -312,21 +583,20 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
                   </Button>
                 )}
               </div>
-
               <CardContent className="p-4">
                 {tournament.spielfeld_assignment_mode === 'group_fixed' && (
                   <div className="mb-4">
-                    <Label className="block mb-1.5 text-sm text-muted-foreground">
-                      Spielfeld (Gruppe)
-                    </Label>
+                    <Label className="block mb-1.5 text-sm text-muted-foreground">Spielfeld (Gruppe)</Label>
                     {spielfelderList.length > 0 ? (
                       <select
                         value={group.spielfeld_id ?? ''}
-                        onChange={(e) => handleGroupSpielfeldChange(
-                          group.id,
-                          e.target.value === '' ? null : Number(e.target.value)
-                        )}
-                        className="flex h-10 w-full rounded-md border border-input bg-muted px-3 py-2 text-sm text-foreground"
+                        onChange={(e) =>
+                          handleGroupSpielfeldChange(
+                            group.id,
+                            e.target.value === '' ? null : Number(e.target.value)
+                          )
+                        }
+                        className="flex h-10 w-full border border-input bg-muted px-3 py-2 text-sm text-foreground"
                       >
                         <option value="">– Kein Spielfeld –</option>
                         {spielfelderList.map((sf) => (
@@ -345,14 +615,18 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
                 <h3 className="mb-2 text-sm text-muted-foreground">
                   Teilnehmer ({group.participants.length})
                 </h3>
-
                 {group.participants.length === 0 ? (
                   <p className="text-muted-foreground text-sm">Keine Teilnehmer</p>
                 ) : (
                   <ul className="list-none p-0 m-0 mb-4">
                     {group.participants.map((participant) => (
-                      <li key={participant.id} className="flex justify-between items-center p-2 bg-muted mb-2 rounded-lg border border-border">
-                        <span className="text-foreground">{participant.first_name} {participant.last_name}</span>
+                      <li
+                        key={participant.id}
+                        className="flex justify-between items-center p-2 bg-muted mb-2 border border-border"
+                      >
+                        <span className="text-foreground">
+                          {participant.first_name} {participant.last_name}
+                        </span>
                         <Button
                           onClick={() => handleRemoveParticipant(group.id, participant.id)}
                           variant="danger"
@@ -365,19 +639,20 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
                     ))}
                   </ul>
                 )}
-
                 {showAddParticipantForm === group.id ? (
-                  <div className="p-3 bg-warning/20 rounded-lg border border-warning">
+                  <div className="p-3 bg-warning/20 border border-warning">
                     <select
                       value={selectedParticipantId}
                       onChange={(e) => setSelectedParticipantId(e.target.value)}
-                      className="flex h-10 w-full rounded-md border border-input bg-muted px-3 py-2 text-sm text-foreground mb-2"
+                      className="flex h-10 w-full border border-input bg-muted px-3 py-2 text-sm text-foreground mb-2"
                     >
                       <option value="">Teilnehmer auswählen...</option>
                       {availableParticipants.length === 0 ? (
-                        <option value="" disabled>Keine verfügbaren Teilnehmer</option>
+                        <option value="" disabled>
+                          Keine verfügbaren Teilnehmer
+                        </option>
                       ) : (
-                        availableParticipants.map(p => (
+                        availableParticipants.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.first_name} {p.last_name}
                           </option>
@@ -394,7 +669,10 @@ export default function TournamentGroupsContent({ tournamentId, tournament }: To
                         Hinzufügen
                       </Button>
                       <Button
-                        onClick={() => { setShowAddParticipantForm(null); setSelectedParticipantId(''); }}
+                        onClick={() => {
+                          setShowAddParticipantForm(null);
+                          setSelectedParticipantId('');
+                        }}
                         variant="secondary"
                         className="flex-1 p-2"
                       >
