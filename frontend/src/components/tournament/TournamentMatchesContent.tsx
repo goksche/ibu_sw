@@ -1,4 +1,4 @@
-// Tournament Matches Content (for Tab)
+// Tournament Matches Content (for Tab) — Kickoff K6 restyle when layout=kickoff (group view)
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { groupService, GroupWithParticipants } from '../../services/groupService';
@@ -9,6 +9,7 @@ import { tournamentService } from '../../services/tournamentService';
 import { locationService } from '../../services/locationService';
 import { Tournament, Participant } from '../../types';
 import { cn } from '@/lib/utils';
+import { useIsKickoffLayout } from '@/hooks/useLayoutPreset';
 import { Button } from '../ui';
 import KOBracket from './KOBracket';
 
@@ -18,8 +19,41 @@ interface TournamentMatchesContentProps {
   view?: 'group' | 'ko' | 'both';
 }
 
+function CheckIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 12.5l5 5L19 7" stroke="currentColor" strokeWidth="4" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+function XIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+function TrashIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 7h14M10 7V5h4v2M8 7l1 12h6l1-12" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+function PlusIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" />
+    </svg>
+  );
+}
+
 export default function TournamentMatchesContent({ tournamentId, tournament, view = 'both' }: TournamentMatchesContentProps) {
   const { canEdit } = useAuth();
+  const isKickoff = useIsKickoffLayout();
   const [groups, setGroups] = useState<GroupWithParticipants[]>([]);
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [groupMatches, setGroupMatches] = useState<GroupMatch[]>([]);
@@ -484,8 +518,525 @@ export default function TournamentMatchesContent({ tournamentId, tournament, vie
   const regularGroupMatches = groupMatches.filter(m => !m.is_decision_match);
   const decisionGroupMatches = groupMatches.filter(m => m.is_decision_match);
   const canGenerateKo = canEdit && tournament.mode === 'knockout' && tournament.has_ko_phase && !tournament.has_group_phase && !isManualKo;
+  const showDecisionCard =
+    tournament.tie_breaking_rules?.includes('decision_match') || decisionGroupMatches.length > 0;
 
   const scoreInputClasses = 'w-[60px] py-1 text-center border border-border rounded-md bg-background text-foreground';
+
+  const fieldLabel = (spielfeldId: number | null | undefined) =>
+    spielfeldId ? (spielfeldIdToName[spielfeldId] ?? `#${spielfeldId}`) : '–';
+
+  const renderKickoffScoreCell = (match: GroupMatch) => {
+    const hasScore = match.score1 !== null && match.score2 !== null;
+    if (editingMatch === match.id) {
+      return (
+        <div className="kickoff-tab-score-inputs">
+          <input
+            type="number"
+            value={scoreForm.score1}
+            onChange={(e) => setScoreForm({ ...scoreForm, score1: e.target.value })}
+            className="kickoff-tab-score-input"
+            min="0"
+            aria-label="Ergebnis Spieler 1"
+          />
+          <span>:</span>
+          <input
+            type="number"
+            value={scoreForm.score2}
+            onChange={(e) => setScoreForm({ ...scoreForm, score2: e.target.value })}
+            className="kickoff-tab-score-input"
+            min="0"
+            aria-label="Ergebnis Spieler 2"
+          />
+        </div>
+      );
+    }
+    return (
+      <span className={cn('kickoff-tab-match-score', !hasScore && 'is-empty')}>
+        {hasScore ? `${match.score1} : ${match.score2}` : '- : -'}
+      </span>
+    );
+  };
+
+  const renderKickoffActionCell = (match: GroupMatch) => {
+    const hasScore = match.score1 !== null && match.score2 !== null;
+    if (!canEdit) return <span className="kickoff-tab-match-field">–</span>;
+    if (editingMatch === match.id) {
+      return (
+        <div className="kickoff-tab-match-actions">
+          <button
+            type="button"
+            className="kickoff-tab-score-icon-btn kickoff-tab-score-icon-btn--save"
+            onClick={() => handleSave(match.id)}
+            aria-label="Ergebnis speichern"
+          >
+            <CheckIcon />
+          </button>
+          <button
+            type="button"
+            className="kickoff-tab-score-icon-btn kickoff-tab-score-icon-btn--cancel"
+            onClick={handleCancel}
+            aria-label="Eingabe abbrechen"
+          >
+            <XIcon />
+          </button>
+        </div>
+      );
+    }
+    return (
+      <div className="kickoff-tab-match-actions">
+        <button
+          type="button"
+          className={cn(
+            'kickoff-tab-btn kickoff-tab-btn-action',
+            hasScore ? 'kickoff-tab-btn-action--edit' : 'kickoff-tab-btn-action--enter'
+          )}
+          onClick={() => handleEdit(match)}
+        >
+          {hasScore ? 'Ändern' : 'Eintragen'}
+        </button>
+      </div>
+    );
+  };
+
+  const renderKickoffPlayer = (participantId: number | null, scoreSelf: number | null, scoreOther: number | null) => {
+    const name = getParticipantName(participantId);
+    const isWinner =
+      scoreSelf !== null && scoreOther !== null && scoreSelf !== scoreOther && scoreSelf > scoreOther;
+    return (
+      <span className={cn('kickoff-tab-match-player', isWinner && 'is-winner')}>{name}</span>
+    );
+  };
+
+  // Kickoff K6: group matches path (view=group or matchType=group)
+  if (isKickoff && view !== 'ko' && matchType === 'group') {
+    return (
+      <div className="kickoff-tab-matches">
+        {groups.length === 0 ? (
+          <p className="kickoff-tab-drawer-empty">
+            Noch keine Gruppen vorhanden. Bitte erstellen Sie zuerst Gruppen im Tab „Gruppen“.
+          </p>
+        ) : (
+          <>
+            <div className="kickoff-tab-chips" role="group" aria-label="Gruppen">
+              {groups.map((group) => (
+                <button
+                  key={group.id}
+                  type="button"
+                  className="kickoff-tab-chip"
+                  aria-pressed={selectedGroupId === group.id}
+                  onClick={() => setSelectedGroupId(group.id)}
+                >
+                  {group.name}
+                </button>
+              ))}
+            </div>
+
+            {selectedGroup && (
+              <>
+                {regularGroupMatches.length === 0 ? (
+                  <p className="kickoff-tab-drawer-empty">
+                    Noch keine Spiele vorhanden. Bitte generieren Sie die Spiele im Tab „Gruppen“.
+                  </p>
+                ) : (
+                  <section className="kickoff-tab-card kickoff-tab-card--lime kickoff-tab-match-card">
+                    <div className="kickoff-tab-match-table">
+                      <div className="kickoff-tab-match-head">
+                        <span>Runde</span>
+                        <span>Spiel</span>
+                        <span>Spielfeld</span>
+                        <span>Spieler 1</span>
+                        <span>Spieler 2</span>
+                        <span>Ergebnis</span>
+                        <span>Aktion</span>
+                      </div>
+                      {regularGroupMatches
+                        .sort((a, b) => (a.round - b.round) || (a.match_no - b.match_no))
+                        .map((match) => (
+                          <div
+                            key={match.id}
+                            className={cn(
+                              'kickoff-tab-match-row',
+                              editingMatch === match.id && 'is-editing'
+                            )}
+                          >
+                            <span className="kickoff-tab-match-round">{match.round}</span>
+                            <span className="kickoff-tab-match-num">{match.match_no}</span>
+                            <span className="kickoff-tab-match-field">{fieldLabel(match.spielfeld_id)}</span>
+                            {renderKickoffPlayer(match.player1_id, match.score1, match.score2)}
+                            {renderKickoffPlayer(match.player2_id, match.score2, match.score1)}
+                            {renderKickoffScoreCell(match)}
+                            {renderKickoffActionCell(match)}
+                          </div>
+                        ))}
+                    </div>
+                  </section>
+                )}
+
+                {showDecisionCard && (
+                  <section className="kickoff-tab-card kickoff-tab-card--magenta kickoff-tab-decision-card">
+                    <div className="kickoff-tab-section-head" style={{ marginBottom: 0 }}>
+                      <div>
+                        <h3 className="kickoff-tab-decision-title">Entscheidungsspiele</h3>
+                        <p className="kickoff-tab-decision-copy">
+                          {decisionGroupMatches.length === 0
+                            ? 'Noch keine Entscheidungsspiele vorhanden.'
+                            : 'Ergebnis der Entscheidungsspiele für Gleichstände.'}
+                        </p>
+                      </div>
+                      {canEdit && (
+                        <div className="kickoff-tab-actions">
+                          <button
+                            type="button"
+                            className="kickoff-tab-btn kickoff-tab-btn-outline"
+                            onClick={handleGenerateDecisionMatches}
+                            disabled={decisionMatchesLoading}
+                            aria-label="Entscheidungsspiele erzeugen"
+                          >
+                            <PlusIcon />
+                            Erzeugen
+                          </button>
+                          <button
+                            type="button"
+                            className="kickoff-tab-btn kickoff-tab-btn-outline"
+                            onClick={handleDeleteDecisionMatches}
+                            disabled={decisionMatchesLoading || decisionGroupMatches.length === 0}
+                            aria-label="Entscheidungsspiele löschen"
+                          >
+                            <TrashIcon />
+                            Löschen
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    {decisionGroupMatches.length > 0 && (
+                      <div className="kickoff-tab-decision-list">
+                        {decisionGroupMatches
+                          .sort((a, b) => (a.round - b.round) || (a.match_no - b.match_no))
+                          .map((match) => (
+                            <div
+                              key={match.id}
+                              className="kickoff-tab-decision-row kickoff-tab-decision-row--with-action"
+                            >
+                              <span className="kickoff-tab-decision-group">
+                                {selectedGroup.name}
+                              </span>
+                              {renderKickoffPlayer(match.player1_id, match.score1, match.score2)}
+                              {renderKickoffPlayer(match.player2_id, match.score2, match.score1)}
+                              {renderKickoffScoreCell(match)}
+                              {renderKickoffActionCell(match)}
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                  </section>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
+
+  // Kickoff K8: KO phase
+  if (isKickoff && (view === 'ko' || matchType === 'ko')) {
+    const roundLabel = (round: number, maxRound: number) => {
+      if (round === 99) return 'Bronze';
+      if (round === maxRound) return 'Finale';
+      if (round === maxRound - 1) return 'Halbfinale';
+      if (round === maxRound - 2) return 'Viertelfinale';
+      if (round === maxRound - 3) return 'Achtelfinale';
+      return `Runde ${round}`;
+    };
+    const roundColor = (round: number, maxRound: number): 'lime' | 'cyan' | 'amber' => {
+      if (round === 99) return 'amber';
+      if (round === maxRound - 1) return 'cyan';
+      return 'lime';
+    };
+    const matchTitle = (match: KnockoutMatch, maxRound: number) => {
+      if (match.round === 99) return 'Bronze';
+      if (match.round === maxRound) return 'Finale';
+      return `Spiel ${match.match_no}`;
+    };
+    const mainRounds = Array.from(
+      new Set(koMatches.filter((m) => m.round !== 99 && m.round > 0).map((m) => m.round))
+    ).sort((a, b) => a - b);
+    const maxRound = mainRounds.length ? Math.max(...mainRounds) : 1;
+    const bronze = koMatches.find((m) => m.round === 99);
+    const editingKo = editingMatch ? koMatches.find((m) => m.id === editingMatch) : null;
+    const scoreEqualError =
+      editingKo &&
+      scoreForm.score1 !== '' &&
+      scoreForm.score2 !== '' &&
+      Number(scoreForm.score1) === Number(scoreForm.score2)
+        ? 'Im KO-Spiel braucht es einen Sieger. Bitte unterschiedliche Werte eingeben.'
+        : null;
+
+    const renderKoPlayerName = (match: KnockoutMatch, slot: 1 | 2) => {
+      const id = slot === 1 ? match.player1_id : match.player2_id;
+      if (id == null) return { text: 'Offen', open: true };
+      return { text: getParticipantNameById(id), open: false };
+    };
+
+    const renderKoGameCard = (match: KnockoutMatch) => {
+      const color = roundColor(match.round, maxRound);
+      const hasScore = match.score1 !== null && match.score2 !== null;
+      const playable = canEnterKoResult(match) || hasScore;
+      const p1 = renderKoPlayerName(match, 1);
+      const p2 = renderKoPlayerName(match, 2);
+      const p1Winner = hasScore && match.score1 !== match.score2 && (match.score1 as number) > (match.score2 as number);
+      const p2Winner = hasScore && match.score1 !== match.score2 && (match.score2 as number) > (match.score1 as number);
+      const isFinale = match.round === maxRound && match.round !== 99;
+      return (
+        <article
+          key={match.id}
+          className={cn(
+            'kickoff-tab-ko-game',
+            color === 'cyan' && 'kickoff-tab-ko-game--cyan',
+            color === 'amber' && 'kickoff-tab-ko-game--amber'
+          )}
+        >
+          <div className={cn('kickoff-tab-ko-game-band', isFinale && 'kickoff-tab-ko-game-band--finale')}>
+            {matchTitle(match, maxRound)}
+          </div>
+          <div className={cn('kickoff-tab-ko-player-row', p1.open && 'is-open', p1Winner && 'is-winner')}>
+            <span>{p1.text}</span>
+            <span className="kickoff-tab-ko-player-score">{hasScore && !p1.open ? match.score1 : ''}</span>
+          </div>
+          <div className={cn('kickoff-tab-ko-player-row', p2.open && 'is-open', p2Winner && 'is-winner')}>
+            <span>{p2.text}</span>
+            <span className="kickoff-tab-ko-player-score">{hasScore && !p2.open ? match.score2 : ''}</span>
+          </div>
+          <div className="kickoff-tab-ko-game-actions">
+            {canEdit ? (
+              <button
+                type="button"
+                className={cn(
+                  'kickoff-tab-btn kickoff-tab-btn-action',
+                  !playable
+                    ? 'kickoff-tab-btn-action--disabled'
+                    : hasScore
+                      ? 'kickoff-tab-btn-action--edit'
+                      : 'kickoff-tab-btn-action--enter'
+                )}
+                disabled={!playable}
+                onClick={() => handleEdit(match)}
+              >
+                {!playable ? 'Nicht spielbar' : hasScore ? 'Ändern' : 'Eintragen'}
+              </button>
+            ) : null}
+          </div>
+        </article>
+      );
+    };
+
+    return (
+      <div className="kickoff-tab-section">
+        <div className="kickoff-tab-section-head">
+          <h2 className="kickoff-tab-h2">KO-Phase</h2>
+          <div className="kickoff-tab-toggle" role="group" aria-label="KO-Ansicht">
+            <button
+              type="button"
+              className="kickoff-tab-toggle-btn"
+              aria-pressed={koViewMode === 'bracket'}
+              onClick={() => setKoViewMode('bracket')}
+            >
+              Turnierbaum
+            </button>
+            <button
+              type="button"
+              className="kickoff-tab-toggle-btn"
+              aria-pressed={koViewMode === 'table'}
+              onClick={() => setKoViewMode('table')}
+            >
+              Liste
+            </button>
+          </div>
+        </div>
+
+        {canGenerateKo && (
+          <button
+            type="button"
+            className="kickoff-tab-btn kickoff-tab-btn-primary"
+            onClick={handleGenerateKo}
+          >
+            KO-Bracket generieren
+          </button>
+        )}
+
+        {koMatches.length === 0 ? (
+          <p className="kickoff-tab-drawer-empty">Noch keine KO-Spiele vorhanden.</p>
+        ) : koViewMode === 'bracket' ? (
+          <div className="kickoff-tab-ko-tree-outer">
+            <div className="kickoff-tab-ko-tree">
+              {mainRounds.map((round) => {
+                const color = roundColor(round, maxRound);
+                const label = roundLabel(round, maxRound);
+                const games = koMatches
+                  .filter((m) => m.round === round)
+                  .sort((a, b) => a.match_no - b.match_no);
+                const finaleCol =
+                  round === maxRound
+                    ? [...games, ...(bronze ? [bronze] : [])]
+                    : games;
+                return (
+                  <div key={round} className="kickoff-tab-ko-col">
+                    <h3
+                      className={cn(
+                        'kickoff-tab-ko-col-title',
+                        color === 'cyan' ? 'kickoff-tab-ko-col-title--cyan' : 'kickoff-tab-ko-col-title--lime'
+                      )}
+                    >
+                      {round === maxRound && bronze ? 'Finale / Bronze' : label}
+                    </h3>
+                    <div className="kickoff-tab-ko-col-games">
+                      {finaleCol.map((m) => renderKoGameCard(m))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="kickoff-tab-ko-list">
+            {[...mainRounds].reverse().concat(bronze ? [99] : []).map((round) => {
+              const color = roundColor(round, maxRound);
+              const games = koMatches
+                .filter((m) => m.round === round)
+                .sort((a, b) => a.match_no - b.match_no);
+              return (
+                <section
+                  key={round}
+                  className={cn(
+                    'kickoff-tab-card kickoff-tab-card--corner-20 kickoff-tab-ko-list-card',
+                    `kickoff-tab-card--${color}`
+                  )}
+                >
+                  <h3 className="kickoff-tab-ko-list-title">{roundLabel(round, maxRound)}</h3>
+                  {games.map((match) => {
+                    const hasScore = match.score1 !== null && match.score2 !== null;
+                    const playable = canEnterKoResult(match) || hasScore;
+                    const p1Winner =
+                      hasScore && match.score1 !== match.score2 && (match.score1 as number) > (match.score2 as number);
+                    const p2Winner =
+                      hasScore && match.score1 !== match.score2 && (match.score2 as number) > (match.score1 as number);
+                    return (
+                      <div key={match.id} className="kickoff-tab-ko-list-row">
+                        <span className="kickoff-tab-ko-list-matchname">{matchTitle(match, maxRound)}</span>
+                        <span className={cn('kickoff-tab-match-player', p1Winner && 'is-winner')}>
+                          {renderKoPlayerName(match, 1).text}
+                        </span>
+                        <span className={cn('kickoff-tab-match-score', !hasScore && 'is-empty')}>
+                          {hasScore ? `${match.score1} : ${match.score2}` : '- : -'}
+                        </span>
+                        <span className={cn('kickoff-tab-match-player', p2Winner && 'is-winner')}>
+                          {renderKoPlayerName(match, 2).text}
+                        </span>
+                        {canEdit ? (
+                          <button
+                            type="button"
+                            className={cn(
+                              'kickoff-tab-btn kickoff-tab-btn-action',
+                              !playable
+                                ? 'kickoff-tab-btn-action--disabled'
+                                : hasScore
+                                  ? 'kickoff-tab-btn-action--edit'
+                                  : 'kickoff-tab-btn-action--enter'
+                            )}
+                            disabled={!playable}
+                            onClick={() => handleEdit(match)}
+                          >
+                            {!playable ? 'Nicht spielbar' : hasScore ? 'Ändern' : 'Eintragen'}
+                          </button>
+                        ) : (
+                          <span />
+                        )}
+                      </div>
+                    );
+                  })}
+                </section>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Keep existing manual KO / draw tools available below for functions not in prototype */}
+        {isManualKo && canEdit && koMatches.length > 0 && (
+          <div className="kickoff-tab-card kickoff-tab-card--cyan kickoff-tab-participants-card">
+            <h2 className="kickoff-tab-h2-sm">Manuelle Paarungen</h2>
+            <p className="kickoff-tab-participants-hint">
+              Bestehende manuelle Auslosung bleibt nutzbar; Steuerung wie bisher.
+            </p>
+            <KOBracket
+              matches={koMatches}
+              participants={participants}
+              onMatchEdit={handleMatchEditClick}
+              editingMatchId={editingMatch}
+              drawMode={tournament.ko_distribution}
+              tournamentId={tournamentId}
+              koDistribution={tournament.ko_distribution}
+              koDrawMethod={tournament.ko_draw_method}
+              onRefresh={refreshKoMatches}
+            />
+          </div>
+        )}
+
+        {editingKo && (
+          <div
+            className="kickoff-tab-dialog-scrim"
+            role="presentation"
+            onClick={handleCancel}
+          >
+            <div
+              className="kickoff-tab-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="kickoff-ko-result-title"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p className="kickoff-tab-eyebrow">{matchTitle(editingKo, maxRound)}</p>
+              <h2 id="kickoff-ko-result-title" className="kickoff-tab-dialog-title">
+                Ergebnis eintragen
+              </h2>
+              <div className="kickoff-tab-dialog-grid">
+                <label htmlFor="ko-score-1">{getKoParticipantLabel(editingKo, 1)}</label>
+                <input
+                  id="ko-score-1"
+                  type="number"
+                  min="0"
+                  value={scoreForm.score1}
+                  onChange={(e) => setScoreForm({ ...scoreForm, score1: e.target.value })}
+                />
+                <label htmlFor="ko-score-2">{getKoParticipantLabel(editingKo, 2)}</label>
+                <input
+                  id="ko-score-2"
+                  type="number"
+                  min="0"
+                  value={scoreForm.score2}
+                  onChange={(e) => setScoreForm({ ...scoreForm, score2: e.target.value })}
+                />
+              </div>
+              {scoreEqualError && <p className="kickoff-tab-dialog-error">{scoreEqualError}</p>}
+              <div className="kickoff-tab-dialog-actions">
+                <button type="button" className="kickoff-tab-btn kickoff-tab-btn-outline" onClick={handleCancel}>
+                  Abbrechen
+                </button>
+                <button
+                  type="button"
+                  className="kickoff-tab-btn kickoff-tab-btn-primary-sm"
+                  disabled={!!scoreEqualError}
+                  onClick={() => handleSave(editingKo.id)}
+                >
+                  Speichern
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div>

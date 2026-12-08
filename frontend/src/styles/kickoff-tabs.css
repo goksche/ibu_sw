@@ -1034,6 +1034,17 @@ html[data-layout='kickoff'] .kickoff-tab-decision-group {
   color: var(--ko-magenta);
 }
 
+/* K6: decision row with dedicated Aktion column (score + action) */
+html[data-layout='kickoff'] .kickoff-tab-decision-row--with-action {
+  grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1fr) 150px 180px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-decision-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 /* ========== K7 Tables ========== */
 html[data-layout='kickoff'] .kickoff-tab-tables-grid {
   display: grid;
