@@ -1,5 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Protest+Guerrilla&family=Source+Sans+3:wght@400;500;600;700&family=Baskervville&family=Bodoni+Moda:wght@400;500;600;700&family=GFS+Didot&family=Tinos:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Protest+Guerrilla&family=Source+Sans+3:wght@400;500;600;700&family=Baskervville&family=Bodoni+Moda:wght@400;500;600;700&family=GFS+Didot&family=Tinos:wght@400;700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,600;1,700;1,800&display=swap');
 @import './styles/arena-theme.css';
+@import './styles/kickoff-theme.css';
+@import './styles/kickoff-reference.css';
+@import './styles/kickoff-dashboard.css';
+@import './styles/kickoff-pass2.css';
+@import './styles/kickoff-tabs.css';
 
 @tailwind base;
 @tailwind components;
@@ -488,7 +493,7 @@
   --info: #00d4ff;
   --info-foreground: #04050d;
 
-  /* Native Widgets (Select/Date): nicht hellgrau auf weiÃŸ (Windows/Chrome) */
+  /* Native Widgets (Select/Date): nicht hellgrau auf weiß (Windows/Chrome) */
   color-scheme: dark;
 }
 
@@ -551,8 +556,8 @@
   animation: none;
 }
 
-/* GSmartSol: native Formularfelder â€” gleiches Muster wie Arena (keine weiÃŸen System-Selects).
-   !important: Input-Komponente nutzt lange Tailwind-Ketten (.bg-background â€¦) mit hÃ¶herer SpezifitÃ¤t als ein Layout-Selektor. */
+/* GSmartSol: native Formularfelder — gleiches Muster wie Arena (keine weißen System-Selects).
+   !important: Input-Komponente nutzt lange Tailwind-Ketten (.bg-background …) mit höherer Spezifität als ein Layout-Selektor. */
 :root[data-layout="gsmartsol"] input:not([type='checkbox']):not([type='radio']):not([type='range']),
 :root[data-layout="gsmartsol"] textarea {
   border-color: rgba(0, 212, 255, 0.22) !important;
@@ -589,7 +594,7 @@
   color: var(--foreground);
 }
 
-/* Datum: Kalender-Popup + KlickflÃ¤che (Wizard Schritt 1, GSmartSol) */
+/* Datum: Kalender-Popup + Klickfläche (Wizard Schritt 1, GSmartSol) */
 :root[data-layout="gsmartsol"] input[type='date'],
 html[data-layout='gsmartsol'] input[type='date'] {
   color-scheme: dark;
@@ -895,9 +900,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 /*
- * GSmartSol â€” zweite Zeile ganz am Ende der Datei:
- * Utility-Klassen aus der gebauten CSS-Reihenfolge kÃ¶nnen obige Regeln noch Ã¼berlagern.
- * html[] selbst = :root; explizit + !important fÃ¼r dieselben Deklarationen.
+ * GSmartSol — zweite Zeile ganz am Ende der Datei:
+ * Utility-Klassen aus der gebauten CSS-Reihenfolge können obige Regeln noch überlagern.
+ * html[] selbst = :root; explizit + !important für dieselben Deklarationen.
  */
 html[data-layout='gsmartsol'] input:not([type='checkbox']):not([type='radio']):not([type='range']),
 html[data-layout='gsmartsol'] textarea {

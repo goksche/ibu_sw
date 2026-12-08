@@ -1,0 +1,231 @@
+/* ============================================================
+   Kickoff Pass 2 — Typo / Hatch / Tabs / Badge / Card hierarchy
+   Lokal nachgebaut (Barlow Condensed ≈ Industry athletic condensed).
+   ============================================================ */
+
+[data-layout="kickoff"] {
+  --fs-font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --fs-font-body: 'Barlow', system-ui, sans-serif;
+}
+
+/* --- 1) Typography --- */
+[data-layout="kickoff"] .fs-hd {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-stretch: condensed;
+  letter-spacing: 0.01em;
+}
+
+[data-layout="kickoff"] .fs-h1 {
+  font-size: 72px;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  font-stretch: condensed;
+}
+
+[data-layout="kickoff"] .fs-lb {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--fs-text-2, #C9D0E0);
+}
+
+[data-layout="kickoff"] .fs-h3-card {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+[data-layout="kickoff"] .fs-card-meta {
+  font-family: var(--fs-font-body);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  gap: 1px;
+  color: #9AA3B8;
+}
+
+[data-layout="kickoff"] .fs-card-meta span:first-child {
+  color: #Aeb6c8;
+  font-weight: 400;
+}
+
+[data-layout="kickoff"] .fs-card-meta span:last-child {
+  color: #7f8799;
+  font-weight: 400;
+  font-size: 11.5px;
+}
+
+[data-layout="kickoff"] .fs-card-note {
+  font-family: var(--fs-font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Sidebar labels: bold italic condensed */
+[data-layout="kickoff"] .fs-nav a,
+[data-layout="kickoff"] .sidebar-nav-item {
+  font-family: var(--fs-font-display) !important;
+  font-style: italic !important;
+  font-weight: 800 !important;
+  font-stretch: condensed;
+  letter-spacing: 0.05em;
+}
+
+/* --- 2) Hintergrund EXAKT 1× auf äusserstem Wrapper (.fs-root) --- */
+[data-layout="kickoff"] .fs-root.kickoff-shell,
+[data-layout="kickoff"] .fs-root {
+  background:
+    radial-gradient(900px 520px at 88% -8%, rgba(198, 255, 0, 0.12), transparent 60%),
+    radial-gradient(700px 420px at 20% 60%, rgba(25, 227, 255, 0.07), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 22px),
+    #0A0C12 !important;
+  background-attachment: fixed !important;
+}
+
+/* Keine zweiten Hatch-Schichten an body / main / content */
+[data-layout="kickoff"] body::before,
+[data-layout="kickoff"] body::after,
+[data-layout="kickoff"] .kickoff-main::before,
+[data-layout="kickoff"] .kickoff-main::after,
+[data-layout="kickoff"] .fs-content::before,
+[data-layout="kickoff"] .fs-content::after,
+[data-layout="kickoff"] .fs-main::before,
+[data-layout="kickoff"] main::before {
+  content: none !important;
+  background: none !important;
+  display: none !important;
+}
+
+[data-layout="kickoff"] .kickoff-main,
+[data-layout="kickoff"] .fs-content,
+[data-layout="kickoff"] .fs-main,
+[data-layout="kickoff"] main {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Karten / Spalten / Sidebar deckend (kein Hatch durchscheinen) */
+[data-layout="kickoff"] .fs-card {
+  background-color: #141824 !important;
+  background-image: none !important;
+}
+
+[data-layout="kickoff"] .fs-col {
+  background-color: #0D1018 !important;
+  background-image: none !important;
+}
+
+[data-layout="kickoff"] .fs-aside,
+[data-layout="kickoff"] .sidebar-shell {
+  background-color: #0D1018 !important;
+  background-image: none !important;
+}
+
+/* Suchfeld: Rahmen nur am Container; Input leer + Autofill deckend */
+:root[data-layout="kickoff"] .fs-search {
+  background: #141824 !important;
+  border: 2px solid #2A3042 !important;
+}
+
+:root[data-layout="kickoff"] .fs-search input,
+:root[data-layout="kickoff"] .fs-search input:focus,
+:root[data-layout="kickoff"] .fs-search input:focus-visible {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-width: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+}
+
+:root[data-layout="kickoff"] .fs-search input:-webkit-autofill,
+:root[data-layout="kickoff"] .fs-search input:-webkit-autofill:hover,
+:root[data-layout="kickoff"] .fs-search input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #F2F5FA !important;
+  caret-color: #F2F5FA;
+  transition: background-color 99999s ease-out;
+  -webkit-box-shadow: 0 0 0 1000px #141824 inset !important;
+  box-shadow: 0 0 0 1000px #141824 inset !important;
+}
+
+/* --- 3) Active filter pill: lime + skew depth --- */
+[data-layout="kickoff"] .fs-pill {
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+
+[data-layout="kickoff"] .fs-pill[aria-pressed='true'] {
+  background: #C6FF00;
+  color: #0A0C12;
+  box-shadow:
+    4px 4px 0 rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+}
+
+/* --- 4) Column count badge: centered in box --- */
+[data-layout="kickoff"] .fs-col-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 34px;
+  padding: 0 12px;
+  line-height: 1;
+  text-align: center;
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 22px;
+}
+
+/* --- 5) Tighter card hierarchy + clearer STARTEN arrow --- */
+[data-layout="kickoff"] .fs-card {
+  padding: 12px 14px 14px;
+  gap: 8px;
+}
+
+[data-layout="kickoff"] .fs-card .fs-h3-card {
+  margin: 0;
+}
+
+[data-layout="kickoff"] .fs-card .fs-card-meta {
+  margin-top: 4px !important;
+}
+
+[data-layout="kickoff"] .fs-card .fs-card-note {
+  margin-top: 4px !important;
+}
+
+[data-layout="kickoff"] .fs-mini--status {
+  gap: 8px;
+  padding-right: 16px;
+}
+
+[data-layout="kickoff"] .fs-mini--status svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke-width: 3.6;
+}
+
+[data-layout="kickoff"] .fs-col {
+  gap: 12px;
+  padding: 14px 12px 16px;
+}
+
+@media (max-width: 900px) {
+  [data-layout="kickoff"] .fs-h1 {
+    font-size: clamp(36px, 11vw, 52px);
+  }
+}

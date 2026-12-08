@@ -1,0 +1,1437 @@
+/* Kickoff Turnier-Detail Tabs K4–K8 — gemeinsame Bausteine + Seitenstile
+   Nur unter html[data-layout="kickoff"]. Login/Sidebar/Kopf unverändert. */
+
+html[data-layout='kickoff'] {
+  --ko-lime: #C6FF00;
+  --ko-cyan: #19E3FF;
+  --ko-amber: #FFB800;
+  --ko-magenta: #FF2E88;
+  --ko-card: #141824;
+  --ko-surface: #1E2433;
+  --ko-plaque: #2A3042;
+  --ko-border: #3A4157;
+  --ko-text: #F2F5FA;
+  --ko-text-2: #C9D0E0;
+  --ko-muted: #9AA3B8;
+  --ko-dim: #7E8799;
+  --ko-ink: #0A0C12;
+  --ko-line: #232A3B;
+  --ko-font-d: var(--fs-font-display), 'Barlow Condensed', sans-serif;
+  --ko-font-b: var(--fs-font-body), 'Barlow', system-ui, sans-serif;
+}
+
+/* --- Section head --- */
+html[data-layout='kickoff'] .kickoff-tab-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-eyebrow {
+  margin: 0 0 4px;
+  font-family: var(--ko-font-d);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ko-muted);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-h2 {
+  margin: 0;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 44px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ko-text);
+  line-height: 1;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-h2-sm {
+  margin: 0;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ko-text);
+  line-height: 1;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* --- Cards --- */
+html[data-layout='kickoff'] .kickoff-tab-card {
+  background: var(--ko-card);
+  border-top: 4px solid var(--ko-lime);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-card--cyan { border-top-color: var(--ko-cyan); }
+html[data-layout='kickoff'] .kickoff-tab-card--amber { border-top-color: var(--ko-amber); }
+html[data-layout='kickoff'] .kickoff-tab-card--magenta { border-top-color: var(--ko-magenta); }
+html[data-layout='kickoff'] .kickoff-tab-card--lime { border-top-color: var(--ko-lime); }
+
+html[data-layout='kickoff'] .kickoff-tab-card--corner-20 {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+}
+html[data-layout='kickoff'] .kickoff-tab-card--corner-16 {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+html[data-layout='kickoff'] .kickoff-tab-card--corner-26 {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
+}
+
+/* --- Buttons --- */
+html[data-layout='kickoff'] .kickoff-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn-primary {
+  height: 52px;
+  padding: 0 28px;
+  background: var(--ko-lime);
+  color: var(--ko-ink);
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn-primary--pad-30 {
+  padding: 0 30px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn-primary-sm {
+  height: 48px;
+  padding: 0 26px;
+  background: var(--ko-lime);
+  color: var(--ko-ink);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn-cyan {
+  height: 52px;
+  padding: 0 28px;
+  background: var(--ko-cyan);
+  color: var(--ko-ink);
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn-secondary {
+  height: 52px;
+  padding: 0 26px;
+  background: var(--ko-surface);
+  color: #FFFFFF;
+  font-size: 19px;
+  letter-spacing: 0.06em;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn-outline {
+  height: 48px;
+  padding: 0 24px;
+  background: transparent;
+  color: var(--ko-text);
+  border: 2px solid var(--ko-border);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn-outline-sm {
+  height: 36px;
+  padding: 0 14px;
+  background: transparent;
+  color: var(--ko-text);
+  border: 2px solid var(--ko-border);
+  font-family: var(--ko-font-b);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn-action {
+  height: 40px;
+  padding: 0 20px;
+  font-size: 17px;
+  letter-spacing: 0.08em;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn-action--enter {
+  background: var(--ko-lime);
+  color: var(--ko-ink);
+  border: 2px solid var(--ko-lime);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn-action--edit {
+  background: transparent;
+  color: var(--ko-text);
+  border: 2px solid var(--ko-border);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn-action--disabled {
+  background: var(--ko-surface);
+  color: var(--ko-dim);
+  border: 2px solid var(--ko-surface);
+  cursor: not-allowed;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-btn:disabled,
+html[data-layout='kickoff'] .kickoff-tab-btn-primary:disabled,
+html[data-layout='kickoff'] .kickoff-tab-btn-cyan:disabled,
+html[data-layout='kickoff'] .kickoff-tab-btn-primary-sm:disabled {
+  background: var(--ko-plaque);
+  color: var(--ko-dim);
+  cursor: not-allowed;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-icon-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ko-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 !important;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-icon-btn--sm {
+  width: 36px;
+  height: 36px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-icon-btn--danger:hover {
+  color: var(--ko-magenta);
+}
+
+/* --- View toggle --- */
+html[data-layout='kickoff'] .kickoff-tab-toggle {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-toggle-btn {
+  height: 48px;
+  padding: 0 24px;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--ko-surface);
+  color: var(--ko-text-2);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  border-radius: 0 !important;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-toggle-btn[aria-pressed='true'] {
+  background: var(--ko-lime);
+  color: var(--ko-ink);
+}
+
+/* --- Chips --- */
+html[data-layout='kickoff'] .kickoff-tab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-chip {
+  height: 44px;
+  min-width: 64px;
+  padding: 0 20px;
+  border: 2px solid var(--ko-border);
+  background: transparent;
+  color: var(--ko-text);
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 0 !important;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-chip[aria-pressed='true'] {
+  background: var(--ko-lime);
+  border-color: var(--ko-lime);
+  color: var(--ko-ink);
+}
+
+/* --- Inputs --- */
+html[data-layout='kickoff'] .kickoff-tab-input {
+  height: 48px;
+  padding: 0 16px;
+  background: var(--ko-ink);
+  border: 2px solid var(--ko-border);
+  color: var(--ko-text);
+  font-family: var(--ko-font-b);
+  font-size: 17px;
+  border-radius: 0 !important;
+  box-sizing: border-box;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-input:focus {
+  border-color: var(--ko-lime);
+  outline: none;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-select {
+  height: 40px;
+  min-width: 150px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--ko-surface);
+  color: var(--ko-text);
+  font-family: var(--ko-font-b);
+  font-size: 15px;
+  border-radius: 0 !important;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-label {
+  margin: 0;
+  font-family: var(--ko-font-d);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ko-muted);
+}
+
+/* --- Number plaque --- */
+html[data-layout='kickoff'] .kickoff-tab-plaque {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  background: var(--ko-plaque);
+  color: var(--ko-text-2);
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-plaque--participant {
+  width: 46px;
+  font-size: 20px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-plaque--group {
+  width: 36px;
+  font-size: 17px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-plaque--rank {
+  width: 34px;
+  height: 30px;
+  font-size: 19px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-plaque--rank-1 {
+  background: var(--ko-lime);
+  color: var(--ko-ink);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-plaque--rank-2 {
+  background: var(--ko-cyan);
+  color: var(--ko-ink);
+}
+
+/* ========== K4 Participants ========== */
+html[data-layout='kickoff'] .kickoff-tab-participants {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-participants-card {
+  padding: 26px 28px 34px;
+  gap: 22px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-participants-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-participants-hint {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--ko-text-2);
+  line-height: 1.4;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-participant-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-participant-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  background: var(--ko-surface);
+  padding: 0 8px 0 0;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-participant-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.2;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-participant-name {
+  font-family: var(--ko-font-b);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ko-text);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-participant-club {
+  font-family: var(--ko-font-b);
+  font-size: 13px;
+  color: var(--ko-muted);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-seed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+  row-gap: 0;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-seed-col-head,
+html[data-layout='kickoff'] .kickoff-tab-seed-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 120px;
+  align-items: center;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-seed-col-head {
+  padding: 0 0 8px;
+  margin-bottom: 0;
+  border-bottom: 2px solid var(--ko-plaque);
+  font-family: var(--ko-font-d);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ko-muted);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-seed-row {
+  min-height: 52px;
+  border-bottom: 1px solid var(--ko-line);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-seed-nr {
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--ko-muted);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-seed-name {
+  font-family: var(--ko-font-b);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ko-text);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-seed-check {
+  justify-self: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--ko-border);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 0 !important;
+  color: var(--ko-ink);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-seed-check[aria-checked='true'] {
+  border-color: var(--ko-cyan);
+  background: var(--ko-cyan);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-seed-check:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Drawer add participants */
+html[data-layout='kickoff'] .kickoff-tab-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(5, 7, 12, 0.8);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  width: 520px;
+  max-width: 100%;
+  background: var(--ko-card);
+  border-left: 4px solid var(--ko-lime);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer-title {
+  margin: 0;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 34px;
+  text-transform: uppercase;
+  color: var(--ko-text);
+  line-height: 1;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 16px;
+  background: var(--ko-ink);
+  border: 2px solid var(--ko-plaque);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ko-text);
+  font-family: var(--ko-font-b);
+  font-size: 16px;
+  box-shadow: none;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer-tools select {
+  height: 40px;
+  background: var(--ko-surface);
+  border: 0;
+  color: var(--ko-text);
+  font-size: 15px;
+  padding: 0 12px;
+  border-radius: 0 !important;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer-tool-btn {
+  height: 40px;
+  padding: 0 14px;
+  background: transparent;
+  border: 2px solid var(--ko-border);
+  color: var(--ko-text);
+  font-family: var(--ko-font-b);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 0 !important;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0 14px;
+  background: #1A2030;
+  border: 0;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ko-text);
+  border-radius: 0 !important;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer-row[aria-pressed='true'] {
+  background: #232A3B;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer-check {
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ko-border);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer-row[aria-pressed='true'] .kickoff-tab-drawer-check {
+  background: var(--ko-lime);
+  border-color: var(--ko-lime);
+  color: var(--ko-ink);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer-empty {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ko-text-2);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-drawer-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--ko-plaque);
+  padding-top: 8px;
+  margin-top: auto;
+}
+
+/* ========== K5 Groups ========== */
+html[data-layout='kickoff'] .kickoff-tab-groups-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-card {
+  padding: 22px 24px 28px;
+  gap: 16px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-title {
+  margin: 0;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 32px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ko-text);
+  line-height: 1;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-badge {
+  padding: 3px 12px;
+  background: var(--ko-surface);
+  font-family: var(--ko-font-d);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ko-text-2);
+  white-space: nowrap;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-members-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-members-label {
+  margin: 0;
+  font-family: var(--ko-font-d);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ko-muted);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-members {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  background: var(--ko-surface);
+  padding: 0 12px 0 0;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-member-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ko-text);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-seeded-mark {
+  padding: 1px 8px;
+  background: var(--ko-cyan);
+  color: var(--ko-ink);
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-new-group-form {
+  background: var(--ko-card);
+  border-left: 4px solid var(--ko-cyan);
+  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-new-group-form .kickoff-tab-input {
+  width: 100%;
+  min-width: 200px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-add {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--ko-surface);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-group-add-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-empty {
+  margin: 0;
+  font-family: var(--ko-font-b);
+  font-size: 16px;
+  color: var(--ko-text-2);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-warn {
+  padding: 14px 16px;
+  background: rgba(255, 184, 0, 0.12);
+  border-left: 4px solid var(--ko-amber);
+  color: var(--ko-amber);
+  font-family: var(--ko-font-b);
+  font-size: 15px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-plus {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* ========== K6 Matches ========== */
+html[data-layout='kickoff'] .kickoff-tab-matches {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-card {
+  padding: 8px 24px 28px;
+  overflow-x: auto;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-table {
+  min-width: 860px;
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-head,
+html[data-layout='kickoff'] .kickoff-tab-match-row {
+  display: grid;
+  grid-template-columns: 80px 90px 130px minmax(0, 1fr) minmax(0, 1fr) 150px 180px;
+  align-items: center;
+  column-gap: 0;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-head {
+  height: 52px;
+  border-bottom: 2px solid var(--ko-plaque);
+  font-family: var(--ko-font-d);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ko-muted);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-head > :nth-child(6) { text-align: center; }
+html[data-layout='kickoff'] .kickoff-tab-match-head > :nth-child(7) { text-align: right; }
+
+html[data-layout='kickoff'] .kickoff-tab-match-row {
+  min-height: 64px;
+  border-bottom: 1px solid var(--ko-line);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-row.is-editing {
+  background: #1B2232;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-round,
+html[data-layout='kickoff'] .kickoff-tab-match-num {
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--ko-text-2);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-group-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  background: var(--ko-plaque);
+  font-family: var(--ko-font-d);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--ko-text-2);
+  vertical-align: middle;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-field {
+  font-size: 16px;
+  color: var(--ko-text-2);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-player {
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-player.is-winner {
+  color: var(--ko-lime);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-score {
+  text-align: center;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-score.is-empty {
+  color: var(--ko-dim);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-match-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-score-inputs {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-score-input {
+  width: 48px;
+  height: 40px;
+  text-align: center;
+  background: var(--ko-ink);
+  border: 2px solid var(--ko-lime);
+  color: var(--ko-text);
+  font-family: var(--ko-font-d);
+  font-weight: 800;
+  font-size: 22px;
+  border-radius: 0 !important;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-score-icon-btn {
+  width: 44px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  cursor: pointer;
+  border-radius: 0 !important;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-score-icon-btn--save {
+  background: var(--ko-lime);
+  color: var(--ko-ink);
+  border-color: var(--ko-lime);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-score-icon-btn--cancel {
+  background: transparent;
+  color: var(--ko-text);
+  border-color: var(--ko-border);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-decision-card {
+  margin-top: 10px;
+  padding: 24px 28px 32px;
+  gap: 14px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-decision-title {
+  margin: 0;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ko-text);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-decision-copy {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ko-text-2);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-decision-row {
+  display: grid;
+  grid-template-columns: 130px 1fr 1fr 150px;
+  align-items: center;
+  min-height: 60px;
+  background: var(--ko-surface);
+  padding: 0 16px;
+  gap: 12px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-decision-group {
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 20px;
+  text-transform: uppercase;
+  color: var(--ko-magenta);
+}
+
+/* ========== K7 Tables ========== */
+html[data-layout='kickoff'] .kickoff-tab-tables-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-table-card {
+  padding: 20px 22px 26px;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-table-title {
+  margin: 0 0 6px;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ko-text);
+  line-height: 1;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-standings {
+  min-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-standings-head,
+html[data-layout='kickoff'] .kickoff-tab-standings-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) repeat(4, 28px) repeat(2, 32px) 42px 40px;
+  align-items: center;
+  gap: 2px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-standings-head {
+  height: 36px;
+  border-bottom: 2px solid var(--ko-plaque);
+  font-family: var(--ko-font-d);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ko-muted);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-standings-row {
+  min-height: 48px;
+  border-bottom: 1px solid var(--ko-line);
+  font-size: 16px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-standings-player {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ko-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-standings-num {
+  text-align: center;
+  color: var(--ko-text-2);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-diff-pos { color: var(--ko-lime); font-weight: 600; }
+html[data-layout='kickoff'] .kickoff-tab-diff-neg { color: var(--ko-magenta); font-weight: 600; }
+html[data-layout='kickoff'] .kickoff-tab-diff-zero { color: var(--ko-text-2); font-weight: 600; }
+
+html[data-layout='kickoff'] .kickoff-tab-pts {
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 24px;
+  text-align: right;
+  color: var(--ko-text);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-pts--first {
+  color: var(--ko-lime);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-tie {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--ko-magenta);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-qual-card {
+  padding: 24px 28px 32px;
+  gap: 14px;
+  overflow-x: auto;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-qual-copy {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ko-text-2);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-qual-table {
+  min-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-qual-head,
+html[data-layout='kickoff'] .kickoff-tab-qual-row {
+  display: grid;
+  grid-template-columns: 70px 150px minmax(0, 1fr) 100px 70px 60px 60px 70px;
+  align-items: center;
+  gap: 6px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-qual-head {
+  height: 40px;
+  border-bottom: 2px solid var(--ko-plaque);
+  font-family: var(--ko-font-d);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ko-muted);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-qual-row {
+  min-height: 50px;
+  border-bottom: 1px solid var(--ko-line);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-qual-row.is-cutoff {
+  background: rgba(198, 255, 0, 0.06);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-status {
+  display: inline-block;
+  padding: 2px 12px;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-status--in {
+  background: var(--ko-lime);
+  color: var(--ko-ink);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-status--open {
+  background: var(--ko-plaque);
+  color: var(--ko-text-2);
+}
+
+/* ========== K8 KO ========== */
+html[data-layout='kickoff'] .kickoff-tab-ko-tree-outer {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-tree {
+  min-width: 1080px;
+  display: flex;
+  gap: 28px;
+  align-items: stretch;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-col-title {
+  margin: 0;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-col-title--lime { color: var(--ko-lime); }
+html[data-layout='kickoff'] .kickoff-tab-ko-col-title--cyan { color: var(--ko-cyan); }
+
+html[data-layout='kickoff'] .kickoff-tab-ko-col-games {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 18px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-game {
+  background: var(--ko-card);
+  border-top: 4px solid var(--ko-lime);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-game--cyan { border-top-color: var(--ko-cyan); }
+html[data-layout='kickoff'] .kickoff-tab-ko-game--amber { border-top-color: var(--ko-amber); }
+
+html[data-layout='kickoff'] .kickoff-tab-ko-game-band {
+  padding: 8px 16px;
+  background: var(--ko-surface);
+  color: var(--ko-text-2);
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-game-band--finale {
+  background: var(--ko-lime);
+  color: var(--ko-ink);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-player-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--ko-line);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ko-text);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-player-row.is-winner {
+  color: var(--ko-lime);
+  background: rgba(198, 255, 0, 0.1);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-player-row.is-open {
+  color: var(--ko-dim);
+  font-weight: 600;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-player-score {
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 26px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-game-actions {
+  padding: 10px 16px 18px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-game-actions .kickoff-tab-btn-action {
+  width: 100%;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-list-card {
+  padding: 20px 24px 26px;
+  gap: 8px;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-list-title {
+  margin: 0 0 6px;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ko-text);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-list-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 110px minmax(0, 1fr) 150px;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  border-bottom: 1px solid var(--ko-line);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-ko-list-matchname {
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ko-muted);
+}
+
+/* Dialog */
+html[data-layout='kickoff'] .kickoff-tab-dialog-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(5, 7, 12, 0.82);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-dialog {
+  width: 520px;
+  max-width: 100%;
+  background: var(--ko-card);
+  border-top: 4px solid var(--ko-lime);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
+  box-sizing: border-box;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-dialog-title {
+  margin: 0;
+  font-family: var(--ko-font-d);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 36px;
+  text-transform: uppercase;
+  color: var(--ko-text);
+  line-height: 1;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-dialog-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  gap: 12px 16px;
+  align-items: center;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-dialog-grid label {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ko-text);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-dialog-grid input {
+  width: 84px;
+  height: 52px;
+  text-align: center;
+  background: var(--ko-ink);
+  border: 2px solid var(--ko-border);
+  color: var(--ko-text);
+  font-family: var(--ko-font-d);
+  font-weight: 800;
+  font-size: 28px;
+  border-radius: 0 !important;
+}
+
+html[data-layout='kickoff'] .kickoff-tab-dialog-error {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ko-magenta);
+}
+
+html[data-layout='kickoff'] .kickoff-tab-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 900px) {
+  html[data-layout='kickoff'] .kickoff-tab-h2 {
+    font-size: clamp(34px, 9vw, 44px);
+  }
+
+  html[data-layout='kickoff'] .kickoff-tab-participant-grid,
+  html[data-layout='kickoff'] .kickoff-tab-seed-grid,
+  html[data-layout='kickoff'] .kickoff-tab-groups-grid,
+  html[data-layout='kickoff'] .kickoff-tab-tables-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-layout='kickoff'] .kickoff-tab-drawer {
+    width: 100%;
+  }
+}
