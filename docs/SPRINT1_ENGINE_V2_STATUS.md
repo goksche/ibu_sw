@@ -1,9 +1,15 @@
 # Sprint 1 Engine v2 — Status (lokal G3S)
 
 **Stand:** 2026-12-08 23:55 Europe/Zurich  
-**Branch:** `cursor/engine-v2-sprint1-p3-c4bd` (basiert auf `cursor/turnierengine-v2-offline`)  
+**Branch:** `cursor/engine-v2-sprint1-p3-c4bd` (Engine P3, PR #5) · FE-Hygiene: `cursor/engine-v2-fe-hygiene-c4bd` (PR #6)  
+**Basis:** `cursor/turnierengine-v2-offline`  
 **Stack:** FE http://127.0.0.1:3000 · BE http://localhost:8001 · PG :5433 · `ENGINE_V1_ENABLED=false` · Dev-Bypass/OTP_DEV ok  
 **Nicht:** Deploy A/B, Merge, Login/Cyber-Änderungen, Snapshots
+
+## PR-Split
+
+- Engine/P3 + Tests/Docs: [#5](https://github.com/goksche/ibu_sw/pull/5) (schlank für Sourcery/Review)
+- FE-Hygiene (fehlende App-Module): [#6](https://github.com/goksche/ibu_sw/pull/6)
 
 ## P2-Gate (O1–O14)
 
@@ -27,7 +33,7 @@
 ## Offene Gaps
 
 - End-to-End Transition mit gespielten Ligaspielen + Decision-Match-Erzeugung noch ohne DB-Integrationstest (Unit/Fixtures vorhanden)
-- Branch-Hygiene: fehlende FE-Module (App-Imports) lokal aus Tabs-Stash/`design-kickoff` nachgezogen — vor Merge bereinigen/committen
+- FE-Hygiene in PR #6; lokal für UI-Boot weiterhin nötig bis gemerged
 - Tabs-WIP liegt in Stashes auf `cursor/turnier-tabs-k4-k8-4f67` (`stash@{0}`, `stash@{1}`) — nicht verworfen
 - P4 Deploy B / Server A: bewusst nicht
 
