@@ -1,0 +1,137 @@
+/* Engine v2 Create — Workspace/Simple on Kickoff tokens (no wizard theme) */
+
+:root[data-layout='kickoff'] .engine-create-page {
+  color: var(--foreground);
+}
+
+:root[data-layout='kickoff'] .engine-create-page .kickoff-card {
+  /* Spec Create: clip corner ~22px */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+}
+
+:root[data-layout='kickoff'] .engine-create-meta-label {
+  font-family: var(--fs-font-body);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+  letter-spacing: 0.02em;
+}
+
+:root[data-layout='kickoff'] .engine-create-section-title {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fs-info);
+  font-size: 0.95rem;
+}
+
+:root[data-layout='kickoff'] .engine-create-btn-secondary {
+  min-height: 48px;
+  padding: 0 1.25rem;
+  background: #1e2433;
+  color: var(--foreground);
+  border: 2px solid var(--border);
+  border-radius: 0 !important;
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  clip-path: none;
+}
+
+:root[data-layout='kickoff'] .engine-create-btn-secondary:hover {
+  border-color: var(--fs-info);
+}
+
+:root[data-layout='kickoff'] .engine-create-btn-primary {
+  background: var(--primary);
+  color: #0a0c12;
+  border: 0;
+  padding: 0 1.35rem;
+}
+
+:root[data-layout='kickoff'] .engine-create-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  margin: 2px;
+  background: #1e2433;
+  border: 1px solid var(--fs-info);
+  border-radius: 0;
+  color: var(--foreground);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: var(--fs-font-body);
+}
+
+:root[data-layout='kickoff'] .engine-create-chip.active {
+  background: rgba(198, 255, 0, 0.15);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+:root[data-layout='kickoff'] .engine-create-cell {
+  min-height: 52px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  background: #1e2433;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+:root[data-layout='kickoff'] .engine-create-cell:hover {
+  border-color: var(--fs-info);
+}
+
+:root[data-layout='kickoff'] .engine-create-grid {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+:root[data-layout='kickoff'] .engine-create-grid th,
+:root[data-layout='kickoff'] .engine-create-grid td {
+  border: 1px solid var(--border);
+  padding: 10px;
+  vertical-align: top;
+}
+
+:root[data-layout='kickoff'] .engine-create-grid th {
+  background: #0d1018;
+  color: var(--muted-foreground);
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+}
+
+:root[data-layout='kickoff'] .engine-create-row-label {
+  font-family: var(--fs-font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--fs-info);
+  white-space: nowrap;
+}
+
+:root[data-layout='kickoff'] .engine-create-toggle.is-active {
+  background: var(--primary) !important;
+  color: #0a0c12 !important;
+}
+
+:root[data-layout='kickoff'] .engine-create-alert {
+  border: 1px solid var(--destructive);
+  background: rgba(255, 46, 136, 0.2);
+  padding: 12px;
+  color: var(--foreground);
+  border-radius: 0;
+}
