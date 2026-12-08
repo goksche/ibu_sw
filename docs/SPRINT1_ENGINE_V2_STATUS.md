@@ -41,7 +41,7 @@
 
 ```bash
 cd .worktrees/turnierengine-v2-offline
-docker compose --env-file .env.local-g3s up -d postgres backend
+docker compose -f docker-compose.yml -f docker-compose.g3s.yml --env-file .env.local-g3s up -d postgres backend
 cd frontend && npm run dev -- --port 3000 --host 127.0.0.1
 # .env.local: VITE_API_URL=http://localhost:8001, VITE_PROXY_TARGET=http://localhost:8001, VITE_PROXY_FALLBACK=off
 node scripts/offline_ui_abnahme_engine_v2.mjs

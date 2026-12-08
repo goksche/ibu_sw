@@ -93,7 +93,26 @@ db.commit(); print('attached', ${tournamentId}, len(${JSON.stringify(participant
   return (r.stdout || '') + (r.stderr || '');
 }
 
+function assertLocalFeOrigin(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    throw new Error(`FE_URL ungültig: ${url}`);
+  }
+  const okHost = u.hostname === '127.0.0.1' || u.hostname === 'localhost';
+  if (!okHost || (u.protocol !== 'http:' && u.protocol !== 'https:')) {
+    throw new Error(`FE_URL nicht erlaubt (nur lokales http/https): ${url}`);
+  }
+}
+
+async function seedSpaToken(page, token) {
+  assertLocalFeOrigin(FE);
+  await page.evaluate((t) => localStorage.setItem('token', t), token);
+}
+
 async function main() {
+  assertLocalFeOrigin(FE);
   const health = await fetch('http://localhost:8001/health').then((r) => r.json());
   const pwLogin = await api('POST', '/auth/login', null, { username: 'admin', password: 'admin123' });
   if (pwLogin.status !== 200) throw new Error('password login failed');
@@ -112,6 +131,8 @@ async function main() {
   const otp = otpSend.data?.dev_otp_code;
   if (!otp) throw new Error(`OTP missing: ${JSON.stringify(otpSend)}`);
 
+  let otpUiOk = false;
+  let otpUiError = null;
   try {
     await page.locator('input[type="email"]').fill(EMAIL);
     await page.getByRole('button').filter({ hasText: /code|otp|senden|send|weiter|anfordern/i }).first().click();
@@ -119,34 +140,38 @@ async function main() {
     await page.locator('input').last().fill(String(otp));
     await page.getByRole('button').filter({ hasText: /anmelden|login|verify|bestätigen|einloggen|code/i }).last().click();
     await page.waitForTimeout(1500);
+    otpUiOk = !page.url().includes('/login');
+    if (!otpUiOk) otpUiError = `still on login after OTP: ${page.url()}`;
   } catch (e) {
-    console.log('OTP UI flow skipped:', e.message || e);
+    otpUiError = e.message || String(e);
+    otpUiOk = false;
   }
-  // Always seed JWT for SPA (API login already verified) — G3S uses BE :8001
-  await page.evaluate((t) => localStorage.setItem('token', t), token);
+
+  // Password-login token seeds SPA for later O* steps only — does not mark O1 OTP as pass
+  await seedSpaToken(page, token);
   await page.goto(`${FE}/dashboard`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
   if (page.url().includes('/login')) {
-    await page.evaluate((t) => localStorage.setItem('token', t), token);
+    await seedSpaToken(page, token);
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForTimeout(1200);
   }
   await shot(page, 'O1-dashboard');
+  const o1Pass = cyberOk && String(health.version).startsWith('1.95') && otpUiOk;
   note(
     'O1',
-    cyberOk && String(health.version).startsWith('1.95') ? 'pass' : 'partial',
-    `version=${health.version}; cyberLogin=${cyberOk}; url=${page.url()}`,
+    o1Pass ? 'pass' : 'fail',
+    `version=${health.version}; cyberLogin=${cyberOk}; otpUiOk=${otpUiOk}; otpErr=${otpUiError || '-'}; url=${page.url()}`,
     loginShot,
   );
 
-  // Ensure token for SPA
-  await page.evaluate((t) => localStorage.setItem('token', t), token);
+  await seedSpaToken(page, token);
   await page.goto(`${FE}/tournaments/create`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
   try {
     await page.getByRole('button', { name: /Workspace/i }).waitFor({ timeout: 15000 });
   } catch {
-    await page.evaluate((t) => localStorage.setItem('token', t), token);
+    await seedSpaToken(page, token);
     await page.goto(`${FE}/tournaments/create`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(2000);
   }
