@@ -1,9 +1,20 @@
-"""DB/API E2E: Decision matches + Transitions (top_n / advance_all_1to1) via Generate."""
+"""DB/API E2E: Decision matches + Transitions (top_n / advance_all_1to1) via Generate.
+
+Requires the local G3S Postgres volume (schema already migrated), default:
+POSTGRES_HOST=localhost POSTGRES_PORT=5433 USE_SQLITE=0.
+"""
 from __future__ import annotations
 
+import os
+from collections import Counter
 from datetime import date
+from types import SimpleNamespace
 
 import pytest
+from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.engine import URL
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import sessionmaker
 
 from app.core.engine_v2 import mirror_config_to_legacy_fields, validate_engine_config
 from app.models.group import Group, GroupParticipant
@@ -20,8 +31,129 @@ from app.models.tournament import (
 )
 from app.services.engine_v2_generate import generate_next
 
-
 DECISION_TB = ["wins", "legs", "direct_encounter", "decision_match"]
+
+_UNAVAILABLE_MARKERS = (
+    "could not connect",
+    "connection refused",
+    "connection timed out",
+    "timeout expired",
+    "server closed the connection",
+    "network is unreachable",
+    "no route to host",
+    "name or service not known",
+    "nodename nor servname",
+)
+
+
+def _apply_e2e_pg_env() -> None:
+    """Only for this module's fixtures — does not live in root conftest."""
+    os.environ.setdefault("POSTGRES_HOST", "localhost")
+    os.environ.setdefault("POSTGRES_PORT", "5433")
+    os.environ.setdefault("POSTGRES_DB", "ibu_turniere")
+    os.environ.setdefault("POSTGRES_USER", "ibu_admin")
+    os.environ.setdefault("POSTGRES_PASSWORD", "changeme")
+    os.environ.setdefault("ENGINE_V1_ENABLED", "false")
+    # Must be set before app.core.database is imported by TestClient.
+    os.environ["USE_SQLITE"] = "0"
+
+
+def _database_url() -> URL:
+    return URL.create(
+        "postgresql",
+        username=os.environ["POSTGRES_USER"],
+        password=os.environ["POSTGRES_PASSWORD"],
+        host=os.environ["POSTGRES_HOST"],
+        port=int(os.environ["POSTGRES_PORT"]),
+        database=os.environ["POSTGRES_DB"],
+    )
+
+
+@pytest.fixture(scope="module")
+def pg_engine():
+    _apply_e2e_pg_env()
+    engine = create_engine(_database_url(), pool_pre_ping=True)
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except OperationalError as exc:
+        msg = str(exc).lower()
+        if any(m in msg for m in _UNAVAILABLE_MARKERS):
+            pytest.skip(f"Postgres nicht erreichbar ({exc})")
+        raise
+    if not inspect(engine).has_table("tournaments"):
+        pytest.skip(
+            "Postgres erreichbar, aber Schema fehlt "
+            "(G3S Stack mit INIT_DB / migrate vorausgesetzt — siehe SPRINT1 Status)"
+        )
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def db_session(pg_engine):
+    Session = sessionmaker(autocommit=False, autoflush=False, bind=pg_engine)
+    session = Session()
+    try:
+        yield session
+    finally:
+        session.rollback()
+        session.close()
+
+
+@pytest.fixture
+def api_client(db_session, monkeypatch):
+    """FastAPI TestClient with auth + DB overrides; no durable API log rows."""
+    _apply_e2e_pg_env()
+    from fastapi.testclient import TestClient
+
+    from app.core.database import get_db
+    from app.core.dependencies import require_user_or_admin
+    from app.main import app
+    from app.models.user import UserRole
+    import app.main as main_mod
+
+    class _NullSession:
+        def add(self, *args, **kwargs):
+            return None
+
+        def commit(self):
+            return None
+
+        def rollback(self):
+            return None
+
+        def close(self):
+            return None
+
+    monkeypatch.setattr(main_mod, "SessionLocal", lambda: _NullSession())
+
+    fake_user = SimpleNamespace(id=1, username="e2e_tester", role=UserRole.ADMIN, is_active=True)
+
+    def _override_db():
+        try:
+            yield db_session
+        finally:
+            pass
+
+    def _override_user():
+        return fake_user
+
+    previous = {
+        get_db: app.dependency_overrides.get(get_db),
+        require_user_or_admin: app.dependency_overrides.get(require_user_or_admin),
+    }
+    app.dependency_overrides[get_db] = _override_db
+    app.dependency_overrides[require_user_or_admin] = _override_user
+    client = TestClient(app)
+    try:
+        yield client
+    finally:
+        for dep, old in previous.items():
+            if old is None:
+                app.dependency_overrides.pop(dep, None)
+            else:
+                app.dependency_overrides[dep] = old
 
 
 def _phase_league(pid="quali", order=1, groups=1, tb=None):
@@ -132,10 +264,19 @@ def _cleanup_tournament(db, tournament_id: int):
     db.commit()
 
 
-def _complete_group_with_decision_tie(db, tournament: Tournament):
+def _put_group_score(api_client, match_id: int, score1: int, score2: int):
+    resp = api_client.put(
+        f"/api/v1/matches/groups/{match_id}",
+        json={"score1": score1, "score2": score2},
+    )
+    assert resp.status_code == 200, resp.text
+    return resp.json()
+
+
+def _complete_group_with_decision_tie(db, api_client, tournament: Tournament):
     """
-    3 players, 1 group:
-    A clear 1st; B/C tied on points/wins/legs/direct_encounter → decision decides 2nd.
+    3 players, 1 group via Match-Update-API:
+    A clear 1st; B/C tied → decision_matches service creates DM; we score higher-id wins.
     Returns (first_id, decision_winner_id, decision_loser_id, group_id).
     """
     group = db.query(Group).filter(Group.tournament_id == tournament.id).one()
@@ -157,41 +298,36 @@ def _complete_group_with_decision_tie(db, tournament: Tournament):
     )
     assert len(matches) == 3
 
-    def _set(m: GroupMatch, winner: int, loser: int, s_w=1, s_l=0):
-        if m.player1_id == winner and m.player2_id == loser:
-            m.score1, m.score2 = s_w, s_l
-        elif m.player1_id == loser and m.player2_id == winner:
-            m.score1, m.score2 = s_l, s_w
-        else:
-            raise AssertionError(f"Match {m.id} is not {winner} vs {loser}")
-
     for m in matches:
         pair = {m.player1_id, m.player2_id}
         if pair == {a, b}:
-            _set(m, a, b)
+            s1, s2 = (1, 0) if m.player1_id == a else (0, 1)
         elif pair == {a, c}:
-            _set(m, a, c)
+            s1, s2 = (1, 0) if m.player1_id == a else (0, 1)
         elif pair == {b, c}:
-            m.score1, m.score2 = 0, 0  # draw → B/C remain tied
+            s1, s2 = 0, 0
         else:
             raise AssertionError(pair)
+        _put_group_score(api_client, m.id, s1, s2)
 
-    # Decision: higher-id (c) beats lower-id (b) so ranking diverges from id fallback.
-    max_round = max(m.round for m in matches)
-    max_no = max(m.match_no for m in matches)
-    dm = GroupMatch(
-        tournament_id=tournament.id,
-        group_id=group.id,
-        round=max_round + 1,
-        match_no=max_no + 1,
-        player1_id=b,
-        player2_id=c,
-        score1=0,
-        score2=1,
-        is_decision_match=True,
+    db.expire_all()
+    decision = (
+        db.query(GroupMatch)
+        .filter(
+            GroupMatch.tournament_id == tournament.id,
+            GroupMatch.group_id == group.id,
+            GroupMatch.is_decision_match.is_(True),
+        )
+        .one()
     )
-    db.add(dm)
-    db.commit()
+    assert {decision.player1_id, decision.player2_id} == {b, c}
+
+    # Higher-id (c) wins so ranking diverges from id fallback.
+    if decision.player1_id == c:
+        _put_group_score(api_client, decision.id, 1, 0)
+    else:
+        _put_group_score(api_client, decision.id, 0, 1)
+
     return a, c, b, group.id
 
 
@@ -224,7 +360,9 @@ def test_e2e_decision_top_n_generate_next_api(db_session, api_client):
 
         db_session.expire_all()
         t = db_session.query(Tournament).filter(Tournament.id == tid).one()
-        first, decision_winner, decision_loser, _ = _complete_group_with_decision_tie(db_session, t)
+        first, decision_winner, decision_loser, _ = _complete_group_with_decision_tie(
+            db_session, api_client, t
+        )
 
         r2 = api_client.post(f"/api/v1/tournaments/{tid}/generate-next")
         assert r2.status_code == 200, r2.text
@@ -282,8 +420,7 @@ def test_e2e_advance_all_1to1_generate_next_api(db_session, api_client):
         )
         assert matches
         for m in matches:
-            m.score1, m.score2 = 1, 0
-        db_session.commit()
+            _put_group_score(api_client, m.id, 1, 0)
 
         all_ids = sorted(
             r.participant_id
@@ -297,6 +434,7 @@ def test_e2e_advance_all_1to1_generate_next_api(db_session, api_client):
         body2 = r2.json()
         assert body2.get("phase_id") == "p2"
         assert body2.get("kind") == "winner_loser"
+        assert body2.get("best_of") == 3
         assert body2.get("matches_created", 0) > 0
 
         db_session.expire_all()
@@ -305,7 +443,13 @@ def test_e2e_advance_all_1to1_generate_next_api(db_session, api_client):
         qualified = runtime.get("qualified_for_p2") or []
         assert sorted(qualified) == all_ids
 
-        # Contract: W/L + multi_match remain on KO phase config after generate
+        ko = db_session.query(KnockoutMatch).filter(KnockoutMatch.tournament_id == tid).all()
+        legs_by_slot = Counter((m.round, m.match_no) for m in ko)
+        assert legs_by_slot
+        assert min(legs_by_slot.values()) == 3
+        assert max(legs_by_slot.values()) == 3
+        assert body2["matches_created"] == sum(legs_by_slot.values())
+
         ko_phase = next(p for p in t.engine_config["phases"] if p["id"] == "p2")
         assert set(ko_phase["cells"]["scoring"]["blocks"]) == {"winner_loser", "multi_match"}
     finally:
@@ -333,12 +477,13 @@ def test_e2e_apply_transition_endpoint_uses_decision(db_session, api_client):
     t = _build_tournament(db_session, name="e2e_apply_tr", config=cfg, participant_count=3)
     tid = t.id
     try:
-        # Service generate for league (same code path as API) then apply via HTTP.
         gen = generate_next(db_session, t)
         assert gen.get("phase_id") == "quali"
         db_session.expire_all()
         t = db_session.query(Tournament).filter(Tournament.id == tid).one()
-        first, decision_winner, decision_loser, _ = _complete_group_with_decision_tie(db_session, t)
+        first, decision_winner, decision_loser, _ = _complete_group_with_decision_tie(
+            db_session, api_client, t
+        )
 
         resp = api_client.post(f"/api/v1/tournaments/{tid}/transitions/tr_top_n/apply")
         assert resp.status_code == 200, resp.text
