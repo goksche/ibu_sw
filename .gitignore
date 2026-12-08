@@ -69,3 +69,8 @@ backups/
 # Build artifacts
 dist/
 build/
+
+# local G3S
+.env.local-g3s
+frontend/.env.local
+
