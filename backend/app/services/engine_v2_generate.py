@@ -11,13 +11,41 @@ from app.core.engine_v2 import get_phase, next_transition
 from app.models.group import Group, GroupParticipant
 from app.models.match import GroupMatch, KnockoutMatch
 from app.models.participant import TournamentParticipant
-from app.models.tournament import Tournament
+from app.models.tournament import LeagueScoringSystem, Tournament
+from app.services.decision_matches import compute_group_ranking_with_rules
 from app.services.ko_bracket import (
     generate_aggregate_ko_bracket,
     generate_double_elimination_bracket,
     generate_ko_bracket_from_participants,
 )
 from app.services.round_robin import generate_round_robin_rounds
+
+
+def _map_tie_break_rules(tie_break_order: Optional[List[str]]) -> List[str]:
+    """Map engine-v2 tie_break keys (legs) onto decision_matches rule keys (diff)."""
+    mapped: List[str] = []
+    for key in tie_break_order or []:
+        if key == "legs":
+            mapped.append("diff")
+        else:
+            mapped.append(key)
+    return mapped
+
+
+def rank_group_from_matches(
+    matches: List[Dict[str, Any]],
+    participant_ids: List[int],
+    scoring_block: str = "points",
+    tie_break_order: Optional[List[str]] = None,
+) -> List[int]:
+    """Pure ranking helper for fixtures/tests and qualification standings."""
+    scoring = (
+        LeagueScoringSystem.DIFFERENCE
+        if scoring_block == "legs"
+        else LeagueScoringSystem.POINTS
+    )
+    rules = _map_tie_break_rules(tie_break_order or ["wins", "legs", "direct_encounter"])
+    return compute_group_ranking_with_rules(matches, participant_ids, scoring, rules)
 
 
 def _participant_ids(db: Session, tournament_id: int) -> List[int]:
@@ -233,16 +261,30 @@ def apply_transition(
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="from_phase unbekannt")
 
     from_mode = ((from_phase.get("cells") or {}).get("mode") or {}).get("block")
+    scoring_block, tie_break_order = _phase_scoring_and_tb(from_phase)
     all_ids = _participant_ids(db, tournament.id)
 
     if mode == "advance_all_1to1":
         selected = list(all_ids)
     elif mode == "top_n_per_group":
         per_group = int(quali.get("per_group") or 1)
-        selected = _top_n_per_group(db, tournament.id, per_group)
+        selected = _top_n_per_group(
+            db,
+            tournament.id,
+            per_group,
+            scoring_block=scoring_block,
+            tie_break_order=tie_break_order,
+        )
     elif mode == "top_n":
         slots = int(quali.get("slots") or 0)
-        selected = _top_n_overall(db, tournament.id, slots, from_mode)
+        selected = _top_n_overall(
+            db,
+            tournament.id,
+            slots,
+            from_mode,
+            scoring_block=scoring_block,
+            tie_break_order=tie_break_order,
+        )
     else:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=f"Quali-Mode {mode} nicht unterstützt")
 
@@ -264,69 +306,128 @@ def apply_transition(
     }
 
 
-def _group_standings(db: Session, tournament_id: int, group_id: int) -> List[Tuple[int, int, int]]:
-    """Return list of (participant_id, points, legs_diff) sorted best first."""
-    members = [
-        gp.participant_id
-        for gp in db.query(GroupParticipant).filter(GroupParticipant.group_id == group_id).all()
+def _phase_scoring_and_tb(phase: Optional[Dict[str, Any]]) -> Tuple[str, List[str]]:
+    cells = (phase or {}).get("cells") or {}
+    scoring_blocks = (cells.get("scoring") or {}).get("blocks") or ["points"]
+    scoring_block = "legs" if "legs" in scoring_blocks else "points"
+    rules = (cells.get("rules") or {}).get("tie_break_order") or [
+        "wins",
+        "legs",
+        "direct_encounter",
     ]
-    stats = {pid: {"pts": 0, "gf": 0, "ga": 0, "wins": 0} for pid in members}
+    return scoring_block, list(rules)
+
+
+def _group_match_dicts(db: Session, tournament_id: int, group_id: int) -> List[Dict[str, Any]]:
     matches = (
         db.query(GroupMatch)
         .filter(GroupMatch.tournament_id == tournament_id, GroupMatch.group_id == group_id)
         .all()
     )
-    for m in matches:
-        if m.score1 is None or m.score2 is None:
-            continue
-        if m.player1_id not in stats or m.player2_id not in stats:
-            continue
-        stats[m.player1_id]["gf"] += m.score1
-        stats[m.player1_id]["ga"] += m.score2
-        stats[m.player2_id]["gf"] += m.score2
-        stats[m.player2_id]["ga"] += m.score1
-        if m.score1 > m.score2:
-            stats[m.player1_id]["pts"] += 3
-            stats[m.player1_id]["wins"] += 1
-        elif m.score2 > m.score1:
-            stats[m.player2_id]["pts"] += 3
-            stats[m.player2_id]["wins"] += 1
-        else:
-            stats[m.player1_id]["pts"] += 1
-            stats[m.player2_id]["pts"] += 1
-
-    ranked = sorted(
-        members,
-        key=lambda pid: (
-            stats[pid]["pts"],
-            stats[pid]["wins"],
-            stats[pid]["gf"] - stats[pid]["ga"],
-            stats[pid]["gf"],
-        ),
-        reverse=True,
-    )
     return [
-        (pid, stats[pid]["pts"], stats[pid]["gf"] - stats[pid]["ga"])
-        for pid in ranked
+        {
+            "player1_id": m.player1_id,
+            "player2_id": m.player2_id,
+            "score1": m.score1,
+            "score2": m.score2,
+            "is_decision_match": bool(getattr(m, "is_decision_match", False)),
+        }
+        for m in matches
+        if m.score1 is not None and m.score2 is not None
     ]
 
 
-def _top_n_per_group(db: Session, tournament_id: int, per_group: int) -> List[int]:
+def _group_standings(
+    db: Session,
+    tournament_id: int,
+    group_id: int,
+    scoring_block: str = "points",
+    tie_break_order: Optional[List[str]] = None,
+) -> List[Tuple[int, int, int]]:
+    """Return list of (participant_id, points_or_diff, legs_diff) sorted best first."""
+    members = [
+        gp.participant_id
+        for gp in db.query(GroupParticipant).filter(GroupParticipant.group_id == group_id).all()
+    ]
+    match_dicts = _group_match_dicts(db, tournament_id, group_id)
+    ranked_ids = rank_group_from_matches(
+        match_dicts,
+        members,
+        scoring_block=scoring_block,
+        tie_break_order=tie_break_order,
+    )
+
+    # Secondary tuple values for callers that still inspect pts/diff
+    stats = {pid: {"pts": 0, "gf": 0, "ga": 0} for pid in members}
+    for m in match_dicts:
+        if m.get("is_decision_match"):
+            continue
+        p1, p2 = m["player1_id"], m["player2_id"]
+        if p1 not in stats or p2 not in stats:
+            continue
+        s1, s2 = m["score1"], m["score2"]
+        stats[p1]["gf"] += s1
+        stats[p1]["ga"] += s2
+        stats[p2]["gf"] += s2
+        stats[p2]["ga"] += s1
+        if s1 > s2:
+            stats[p1]["pts"] += 3
+        elif s2 > s1:
+            stats[p2]["pts"] += 3
+        else:
+            stats[p1]["pts"] += 1
+            stats[p2]["pts"] += 1
+
+    ordered = ranked_ids + [pid for pid in members if pid not in ranked_ids]
+    return [
+        (
+            pid,
+            stats[pid]["pts"] if scoring_block != "legs" else stats[pid]["gf"] - stats[pid]["ga"],
+            stats[pid]["gf"] - stats[pid]["ga"],
+        )
+        for pid in ordered
+    ]
+
+
+def _top_n_per_group(
+    db: Session,
+    tournament_id: int,
+    per_group: int,
+    scoring_block: str = "points",
+    tie_break_order: Optional[List[str]] = None,
+) -> List[int]:
     selected: List[int] = []
     groups = db.query(Group).filter(Group.tournament_id == tournament_id).order_by(Group.id).all()
     for g in groups:
-        ranked = _group_standings(db, tournament_id, g.id)
+        ranked = _group_standings(
+            db, tournament_id, g.id, scoring_block=scoring_block, tie_break_order=tie_break_order
+        )
         selected.extend([pid for pid, _, _ in ranked[:per_group]])
     return selected
 
 
-def _top_n_overall(db: Session, tournament_id: int, slots: int, from_mode: str) -> List[int]:
+def _top_n_overall(
+    db: Session,
+    tournament_id: int,
+    slots: int,
+    from_mode: str,
+    scoring_block: str = "points",
+    tie_break_order: Optional[List[str]] = None,
+) -> List[int]:
     if from_mode == "league":
-        # Take best from each group in serpentine then fill by points
+        # Take best from each group in serpentine then fill by standings
         groups = db.query(Group).filter(Group.tournament_id == tournament_id).order_by(Group.id).all()
         buckets: List[List[Tuple[int, int, int]]] = []
         for g in groups:
-            buckets.append(_group_standings(db, tournament_id, g.id))
+            buckets.append(
+                _group_standings(
+                    db,
+                    tournament_id,
+                    g.id,
+                    scoring_block=scoring_block,
+                    tie_break_order=tie_break_order,
+                )
+            )
         selected: List[int] = []
         place = 0
         while len(selected) < slots:

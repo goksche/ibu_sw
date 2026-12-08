@@ -1,0 +1,5 @@
+﻿# Lokales Port-Override fuer G3S: Host :8000 ist belegt
+services:
+  backend:
+    ports:
+      - "8001:8000"

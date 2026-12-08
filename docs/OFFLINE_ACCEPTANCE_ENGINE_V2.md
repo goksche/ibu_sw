@@ -3,9 +3,10 @@
 **Branch:** `cursor/turnierengine-v2-offline`  
 **PR:** https://github.com/goksche/ibu_sw/pull/3  
 **App-Version:** 1.95.0  
-**Stand:** 2026-12-06 19:05 Europe/Zurich  
+**Stand:** 2026-12-08 23:55 Europe/Zurich (Re-Verify Sprint 1)  
 **Maschine:** G3S (lokal)  
-**Contract:** Project Store `docs/contract-turnierengine-v2.md` (Store hier nicht gemountet)
+**Contract:** Project Store `docs/contract-turnierengine-v2.md` (Store hier nicht gemountet)  
+**Re-Verify:** O1–O14 erneut **14/14 grün** — siehe `docs/SPRINT1_ENGINE_V2_STATUS.md`
 
 ## Umgebung (G3S)
 

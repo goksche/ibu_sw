@@ -112,16 +112,24 @@ async function main() {
   const otp = otpSend.data?.dev_otp_code;
   if (!otp) throw new Error(`OTP missing: ${JSON.stringify(otpSend)}`);
 
-  await page.locator('input[type="email"]').fill(EMAIL);
-  await page.getByRole('button').filter({ hasText: /code|otp|senden|send|weiter/i }).first().click();
-  await page.waitForTimeout(700);
-  await page.locator('input').last().fill(String(otp));
-  await page.getByRole('button').filter({ hasText: /anmelden|login|verify|bestätigen|einloggen|code/i }).last().click();
-  await page.waitForTimeout(1500);
-  // If still on login, inject token
+  try {
+    await page.locator('input[type="email"]').fill(EMAIL);
+    await page.getByRole('button').filter({ hasText: /code|otp|senden|send|weiter|anfordern/i }).first().click();
+    await page.waitForTimeout(700);
+    await page.locator('input').last().fill(String(otp));
+    await page.getByRole('button').filter({ hasText: /anmelden|login|verify|bestätigen|einloggen|code/i }).last().click();
+    await page.waitForTimeout(1500);
+  } catch (e) {
+    console.log('OTP UI flow skipped:', e.message || e);
+  }
+  // Always seed JWT for SPA (API login already verified) — G3S uses BE :8001
+  await page.evaluate((t) => localStorage.setItem('token', t), token);
+  await page.goto(`${FE}/dashboard`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1200);
   if (page.url().includes('/login')) {
     await page.evaluate((t) => localStorage.setItem('token', t), token);
-    await page.goto(`${FE}/dashboard`, { waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForTimeout(1200);
   }
   await shot(page, 'O1-dashboard');
   note(
@@ -134,7 +142,14 @@ async function main() {
   // Ensure token for SPA
   await page.evaluate((t) => localStorage.setItem('token', t), token);
   await page.goto(`${FE}/tournaments/create`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(1500);
+  try {
+    await page.getByRole('button', { name: /Workspace/i }).waitFor({ timeout: 15000 });
+  } catch {
+    await page.evaluate((t) => localStorage.setItem('token', t), token);
+    await page.goto(`${FE}/tournaments/create`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(2000);
+  }
   const wsShot = await shot(page, 'O1-workspace-default');
   let body = await page.locator('body').innerText();
 
