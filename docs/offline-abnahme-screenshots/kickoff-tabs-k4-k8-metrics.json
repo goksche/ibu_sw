@@ -1,0 +1,142 @@
+[
+  {
+    "tab": "k4-teilnehmer",
+    "width": 1440,
+    "file": "e:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-screenshots\\kickoff-tabs-k4-teilnehmer-1440.png",
+    "metrics": {
+      "h2Size": "34px",
+      "cardBorderTop": "rgb(198, 255, 0)",
+      "cardPadding": "26px 28px 34px 28px",
+      "btnHeight": "52px",
+      "nameSize": "17px",
+      "gridGap": "10px",
+      "scrollOk": true
+    }
+  },
+  {
+    "tab": "k4-teilnehmer",
+    "width": 390,
+    "file": "e:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-screenshots\\kickoff-tabs-k4-teilnehmer-390.png",
+    "metrics": {
+      "h2Size": "34px",
+      "cardBorderTop": "rgb(198, 255, 0)",
+      "cardPadding": "26px 28px 34px 28px",
+      "btnHeight": "52px",
+      "nameSize": "17px",
+      "gridGap": "10px",
+      "scrollOk": true
+    }
+  },
+  {
+    "tab": "k5-gruppen",
+    "width": 1440,
+    "file": "e:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-screenshots\\kickoff-tabs-k5-gruppen-1440.png",
+    "metrics": {
+      "h2Size": "44px",
+      "cardBorderTop": "rgb(198, 255, 0)",
+      "cardPadding": "22px 24px 28px 24px",
+      "btnHeight": "52px",
+      "nameSize": "32px",
+      "gridGap": "20px",
+      "scrollOk": true
+    }
+  },
+  {
+    "tab": "k5-gruppen",
+    "width": 390,
+    "file": "e:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-screenshots\\kickoff-tabs-k5-gruppen-390.png",
+    "metrics": {
+      "h2Size": "35.1px",
+      "cardBorderTop": "rgb(198, 255, 0)",
+      "cardPadding": "22px 24px 28px 24px",
+      "btnHeight": "52px",
+      "nameSize": "32px",
+      "gridGap": "20px",
+      "scrollOk": true
+    }
+  },
+  {
+    "tab": "k6-gruppenspiele",
+    "width": 1440,
+    "file": "e:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-screenshots\\kickoff-tabs-k6-gruppenspiele-1440.png",
+    "metrics": {
+      "h2Size": "44px",
+      "cardBorderTop": "rgb(198, 255, 0)",
+      "cardPadding": "8px 24px 28px 24px",
+      "btnHeight": "48px",
+      "nameSize": "18px",
+      "gridGap": "8px",
+      "scrollOk": true
+    }
+  },
+  {
+    "tab": "k6-gruppenspiele",
+    "width": 390,
+    "file": "e:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-screenshots\\kickoff-tabs-k6-gruppenspiele-390.png",
+    "metrics": {
+      "h2Size": "35.1px",
+      "cardBorderTop": "rgb(198, 255, 0)",
+      "cardPadding": "8px 24px 28px 24px",
+      "btnHeight": "48px",
+      "nameSize": "18px",
+      "gridGap": "8px",
+      "scrollOk": true
+    }
+  },
+  {
+    "tab": "k7-tabellen",
+    "width": 1440,
+    "file": "e:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-screenshots\\kickoff-tabs-k7-tabellen-1440.png",
+    "metrics": {
+      "h2Size": "44px",
+      "cardBorderTop": "rgb(198, 255, 0)",
+      "cardPadding": "20px 22px 26px 22px",
+      "btnHeight": null,
+      "nameSize": "17px",
+      "gridGap": "20px",
+      "scrollOk": true
+    }
+  },
+  {
+    "tab": "k7-tabellen",
+    "width": 390,
+    "file": "e:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-screenshots\\kickoff-tabs-k7-tabellen-390.png",
+    "metrics": {
+      "h2Size": "35.1px",
+      "cardBorderTop": "rgb(198, 255, 0)",
+      "cardPadding": "20px 22px 26px 22px",
+      "btnHeight": null,
+      "nameSize": "17px",
+      "gridGap": "20px",
+      "scrollOk": true
+    }
+  },
+  {
+    "tab": "k8-ko",
+    "width": 1440,
+    "file": "e:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-screenshots\\kickoff-tabs-k8-ko-1440.png",
+    "metrics": {
+      "h2Size": "44px",
+      "cardBorderTop": null,
+      "cardPadding": null,
+      "btnHeight": "48px",
+      "nameSize": null,
+      "gridGap": null,
+      "scrollOk": true
+    }
+  },
+  {
+    "tab": "k8-ko",
+    "width": 390,
+    "file": "e:\\Projects\\finalstage.ch\\.worktrees\\turnierengine-v2-offline\\docs\\offline-abnahme-screenshots\\kickoff-tabs-k8-ko-390.png",
+    "metrics": {
+      "h2Size": "35.1px",
+      "cardBorderTop": null,
+      "cardPadding": null,
+      "btnHeight": "48px",
+      "nameSize": null,
+      "gridGap": null,
+      "scrollOk": true
+    }
+  }
+]

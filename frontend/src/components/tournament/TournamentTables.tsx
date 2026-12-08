@@ -3,9 +3,33 @@ import { useState, useEffect } from 'react';
 import { Tournament } from '../../types';
 import { tableService, GroupTable, TournamentStandings } from '../../services/tableService';
 import { groupService, GroupWithParticipants } from '../../services/groupService';
-import { qualificationService, QualificationTable } from '../../services/qualificationService';
+import { qualificationService, QualificationTable, QualificationCandidate } from '../../services/qualificationService';
+import { useIsKickoffLayout } from '@/hooks/useLayoutPreset';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui';
+
+const TABLE_CARD_COLORS = ['lime', 'cyan', 'amber', 'magenta'] as const;
+
+function formatDiff(diff: number): { text: string; className: string } {
+  if (diff > 0) return { text: `+${diff}`, className: 'kickoff-tab-diff-pos' };
+  if (diff < 0) return { text: `\u2212${Math.abs(diff)}`, className: 'kickoff-tab-diff-neg' };
+  return { text: '0', className: 'kickoff-tab-diff-zero' };
+}
+
+function koRoundLabel(round?: string | null): string {
+  switch (round) {
+    case 'round_of_16':
+      return 'Achtelfinale';
+    case 'quarterfinal':
+      return 'Viertelfinale';
+    case 'semifinal':
+      return 'Halbfinale';
+    case 'final':
+      return 'Finale';
+    default:
+      return round || 'KO-Phase';
+  }
+}
 
 // Qualification Table View Component
 interface QualificationTableViewProps {
@@ -600,23 +624,27 @@ interface TournamentTablesProps {
 }
 
 export default function TournamentTables({ tournamentId, tournament }: TournamentTablesProps) {
+  const isKickoff = useIsKickoffLayout();
   const [groups, setGroups] = useState<GroupWithParticipants[]>([]);
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [groupTable, setGroupTable] = useState<GroupTable | null>(null);
+  const [allGroupTables, setAllGroupTables] = useState<GroupTable[]>([]);
   const [tournamentStandings, setTournamentStandings] = useState<TournamentStandings | null>(null);
   const [qualificationTable, setQualificationTable] = useState<QualificationTable | null>(null);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'groups' | 'qualification'>('groups');
 
   useEffect(() => {
+    setLoading(true);
     loadData();
-  }, [tournamentId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tournamentId, isKickoff]);
 
   useEffect(() => {
-    if (selectedGroupId) {
+    if (selectedGroupId && !isKickoff) {
       loadGroupTable();
     }
-  }, [selectedGroupId]);
+  }, [selectedGroupId, isKickoff]);
 
   const loadData = async () => {
     try {
@@ -629,6 +657,23 @@ export default function TournamentTables({ tournamentId, tournament }: Tournamen
         
         if (fullGroups.length > 0 && !selectedGroupId) {
           setSelectedGroupId(fullGroups[0].id);
+        }
+
+        if (isKickoff && fullGroups.length > 0) {
+          const tables = await Promise.all(
+            fullGroups.map(async (g) => {
+              try {
+                return await tableService.getGroupTable(g.id);
+              } catch {
+                return {
+                  group_id: g.id,
+                  group_name: g.name,
+                  table: [],
+                } as GroupTable;
+              }
+            })
+          );
+          setAllGroupTables(tables);
         }
       }
       
@@ -682,6 +727,232 @@ export default function TournamentTables({ tournamentId, tournament }: Tournamen
   }, [showQualificationTab, viewMode]);
 
   if (loading) return <div className="text-muted-foreground">Wird geladen...</div>;
+
+  if (isKickoff) {
+    const showPts = tournament.league_scoring_system === 'points';
+    const qualRows: Array<QualificationCandidate & { statusLabel: string }> = [];
+    if (qualificationTable) {
+      qualificationTable.group_qualifiers.forEach((gq) => {
+        gq.basis_qualifiers.forEach((c) => {
+          qualRows.push({
+            ...c,
+            group_name: c.group_name || gq.group_name,
+            statusLabel: c.qualified ? 'Qualifiziert' : 'Offen',
+          });
+        });
+      });
+      qualificationTable.fallback_candidates.forEach((rule) => {
+        rule.candidates.forEach((c) => {
+          const selected =
+            (rule.manual_selected_ids && rule.manual_selected_ids.includes(c.participant_id)) ||
+            qualificationTable.all_qualified_participants.includes(c.participant_id);
+          qualRows.push({
+            ...c,
+            qualified: selected || c.qualified,
+            statusLabel: selected || c.qualified ? 'Qualifiziert' : 'Offen',
+          });
+        });
+      });
+    }
+    const qualifiedCount = qualificationTable?.qualified_count ?? 0;
+    const lastQualifiedIndex = (() => {
+      let seen = 0;
+      let idx = -1;
+      qualRows.forEach((row, i) => {
+        if (row.statusLabel === 'Qualifiziert') {
+          seen += 1;
+          if (seen === qualifiedCount) idx = i;
+        }
+      });
+      return idx;
+    })();
+
+    return (
+      <div className="kickoff-tab-section">
+        <div className="kickoff-tab-section-head">
+          <h2 className="kickoff-tab-h2">Tabellen</h2>
+        </div>
+
+        {allGroupTables.length === 0 ? (
+          <p className="kickoff-tab-drawer-empty">Noch keine Gruppen vorhanden.</p>
+        ) : (
+          <div className="kickoff-tab-tables-grid">
+            {allGroupTables.map((table, index) => {
+              const color = TABLE_CARD_COLORS[index % TABLE_CARD_COLORS.length];
+              return (
+                <section
+                  key={table.group_id}
+                  className={`kickoff-tab-card kickoff-tab-card--${color} kickoff-tab-card--corner-20 kickoff-tab-table-card`}
+                >
+                  <h3 className="kickoff-tab-table-title">{table.group_name}</h3>
+                  <div className="kickoff-tab-standings">
+                    <div className="kickoff-tab-standings-head">
+                      <span>Rang</span>
+                      <span>Spieler</span>
+                      <span className="kickoff-tab-standings-num">Sp</span>
+                      <span className="kickoff-tab-standings-num">S</span>
+                      <span className="kickoff-tab-standings-num">U</span>
+                      <span className="kickoff-tab-standings-num">N</span>
+                      <span className="kickoff-tab-standings-num">LF</span>
+                      <span className="kickoff-tab-standings-num">LA</span>
+                      <span className="kickoff-tab-standings-num">Diff</span>
+                      <span className="kickoff-tab-standings-num">Pkt</span>
+                    </div>
+                    {table.table.map((row) => {
+                      const diff = formatDiff(row.diff);
+                      const rankClass =
+                        row.rank === 1
+                          ? 'kickoff-tab-plaque kickoff-tab-plaque--rank kickoff-tab-plaque--rank-1'
+                          : row.rank === 2
+                            ? 'kickoff-tab-plaque kickoff-tab-plaque--rank kickoff-tab-plaque--rank-2'
+                            : 'kickoff-tab-plaque kickoff-tab-plaque--rank';
+                      return (
+                        <div key={row.participant_id} className="kickoff-tab-standings-row">
+                          <span className={rankClass}>{row.rank}</span>
+                          <span className="kickoff-tab-standings-player" title={row.name}>
+                            {row.name}
+                          </span>
+                          <span className="kickoff-tab-standings-num">{row.games}</span>
+                          <span className="kickoff-tab-standings-num">{row.wins}</span>
+                          <span className="kickoff-tab-standings-num">{(row as any).draws ?? 0}</span>
+                          <span className="kickoff-tab-standings-num">{row.losses}</span>
+                          <span className="kickoff-tab-standings-num">{row.goals_for}</span>
+                          <span className="kickoff-tab-standings-num">{row.goals_against}</span>
+                          <span className={`kickoff-tab-standings-num ${diff.className}`}>{diff.text}</span>
+                          <span className={cn('kickoff-tab-pts', row.rank === 1 && 'kickoff-tab-pts--first')}>
+                            {showPts ? (row.points ?? 0) : '–'}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {table.table.some((r) => r.is_in_tie_group) && (
+                    <p className="kickoff-tab-tie">
+                      Gleichstand mit{' '}
+                      {Math.max(
+                        ...table.table.filter((r) => r.is_in_tie_group).map((r) => r.tie_group_size || 0),
+                        0
+                      )}{' '}
+                      Teilnehmern
+                    </p>
+                  )}
+                  {table.tie_break_mini_tables && table.tie_break_mini_tables.length > 0 && (
+                    <MiniTableSection
+                      tieMiniTables={table.tie_break_mini_tables}
+                      tournament={tournament}
+                      selectedGroupId={table.group_id}
+                      onResolved={() => {
+                        loadData();
+                      }}
+                    />
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
+
+        {qualificationTable && (
+          <section className="kickoff-tab-card kickoff-tab-card--lime kickoff-tab-qual-card">
+            <h2 className="kickoff-tab-h2-sm">Qualifikationsplan</h2>
+            <p className="kickoff-tab-qual-copy">
+              Die besten {qualificationTable.qualified_count} Spieler aller Gruppen erreichen das{' '}
+              {koRoundLabel(tournament.ko_start_round)}.
+            </p>
+            <div className="kickoff-tab-qual-table">
+              <div className="kickoff-tab-qual-head">
+                <span>Rang</span>
+                <span>Status</span>
+                <span>Spieler</span>
+                <span>Gruppe</span>
+                <span>Diff</span>
+                <span>LF</span>
+                <span>LA</span>
+                <span>Pkt</span>
+              </div>
+              {qualRows.map((row, idx) => {
+                const diff = formatDiff(row.stats.diff);
+                return (
+                  <div
+                    key={`${row.participant_id}-${idx}`}
+                    className={cn('kickoff-tab-qual-row', idx === lastQualifiedIndex && 'is-cutoff')}
+                  >
+                    <span className="kickoff-tab-match-round">{row.position || idx + 1}</span>
+                    <span>
+                      <span
+                        className={cn(
+                          'kickoff-tab-status',
+                          row.statusLabel === 'Qualifiziert'
+                            ? 'kickoff-tab-status--in'
+                            : 'kickoff-tab-status--open'
+                        )}
+                      >
+                        {row.statusLabel}
+                      </span>
+                    </span>
+                    <span className="kickoff-tab-standings-player">{row.name}</span>
+                    <span className="kickoff-tab-standings-num" style={{ textAlign: 'left' }}>
+                      {row.group_name || '–'}
+                    </span>
+                    <span className={`kickoff-tab-standings-num ${diff.className}`}>{diff.text}</span>
+                    <span className="kickoff-tab-standings-num">{row.stats.goals_for}</span>
+                    <span className="kickoff-tab-standings-num">{row.stats.goals_against}</span>
+                    <span className="kickoff-tab-pts">{row.stats.points ?? 0}</span>
+                  </div>
+                );
+              })}
+            </div>
+            {/* Existing manual fallback controls remain available via non-kickoff Qualifikation view;
+                keep actions usable: open classic QualificationTableView below if fallback rules exist */}
+            {qualificationTable.fallback_candidates.some((r) => r.selection === 'manual' || (r.candidates?.length ?? 0) > 0) && (
+              <div style={{ marginTop: 16 }}>
+                <QualificationTableView
+                  qualificationTable={qualificationTable}
+                  tournament={tournament}
+                  onRefresh={async () => {
+                    try {
+                      const qualTable = await qualificationService.getQualificationTable(tournamentId);
+                      setQualificationTable(qualTable);
+                    } catch (err) {
+                      console.error('Failed to refresh qualification table:', err);
+                    }
+                  }}
+                />
+              </div>
+            )}
+          </section>
+        )}
+
+        {tournament.has_ko_phase && tournamentStandings && tournamentStandings.standings.length > 0 && (
+          <section className="kickoff-tab-card kickoff-tab-card--magenta kickoff-tab-card--corner-20 kickoff-tab-table-card">
+            <h3 className="kickoff-tab-table-title">Gesamtrangliste</h3>
+            <div className="kickoff-tab-standings" style={{ gridTemplateColumns: undefined }}>
+              {tournamentStandings.standings.map((standing) => (
+                <div
+                  key={standing.participant_id}
+                  className="kickoff-tab-standings-row"
+                  style={{ gridTemplateColumns: '40px minmax(0,1fr)' }}
+                >
+                  <span
+                    className={
+                      standing.rank === 1
+                        ? 'kickoff-tab-plaque kickoff-tab-plaque--rank kickoff-tab-plaque--rank-1'
+                        : standing.rank === 2
+                          ? 'kickoff-tab-plaque kickoff-tab-plaque--rank kickoff-tab-plaque--rank-2'
+                          : 'kickoff-tab-plaque kickoff-tab-plaque--rank'
+                    }
+                  >
+                    {standing.rank}
+                  </span>
+                  <span className="kickoff-tab-standings-player">{standing.name}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div>

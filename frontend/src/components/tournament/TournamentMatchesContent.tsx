@@ -859,7 +859,7 @@ export default function TournamentMatchesContent({ tournamentId, tournament, vie
           <button
             type="button"
             className="kickoff-tab-btn kickoff-tab-btn-primary"
-            onClick={handleGenerateKo}
+            onClick={handleGenerateKOBracket}
           >
             KO-Bracket generieren
           </button>
